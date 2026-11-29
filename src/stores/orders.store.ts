@@ -140,29 +140,22 @@ export const useOrdersStore = defineStore('orders', () => {
     }
   }
 
+  // No toca `isLoading` ni `error`: son el estado de carga de la página, y el
+  // detalle la reemplazaría entera por "status code 409". El error de una acción
+  // se relanza y lo muestra quien la llamó.
   async function updateOrderStatus(id: number, status: OrderStatus) {
-    try {
-      isLoading.value = true
-      error.value = null
+    const response = await ordersApi.updateOrderStatus(id, status)
 
-      const response = await ordersApi.updateOrderStatus(id, status)
-
-      if (response.success) {
-        // Re-fetch the order to get properly transformed data
-        await fetchOrder(id)
-        // Also refresh the list to reflect the status change
-        await fetchOrders()
-
-        return currentOrder.value
-      } else {
-        throw new Error(response.message || 'Error al actualizar estado')
-      }
-    } catch (err) {
-      error.value = err instanceof Error ? err.message : 'Error desconocido'
-      throw err
-    } finally {
-      isLoading.value = false
+    if (!response.success) {
+      throw new Error(response.message || 'Error al actualizar estado')
     }
+
+    // Re-fetch the order to get properly transformed data
+    await fetchOrder(id)
+    // Also refresh the list to reflect the status change
+    await fetchOrders()
+
+    return currentOrder.value
   }
 
   /**

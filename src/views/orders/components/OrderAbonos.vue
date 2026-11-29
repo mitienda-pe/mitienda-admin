@@ -155,6 +155,17 @@ const canSubmitResolve = computed(() =>
     : resolution.value.note.trim() !== ''
 )
 
+/**
+ * El API no deja cancelar un pedido con abonos vigentes: abre el diálogo para
+ * decir qué pasó con el dinero. Devuelve false si no hay nada que resolver.
+ */
+async function resolveBeforeCancel(): Promise<boolean> {
+  await load()
+  if (!canResolve.value) return false
+  openResolve()
+  return true
+}
+
 async function submitResolve() {
   if (!canSubmitResolve.value || isSaving.value) return
   isSaving.value = true
@@ -177,7 +188,7 @@ async function submitResolve() {
     toast.add({
       severity: 'success',
       summary: r.outcome === 'devuelto' ? 'Devolución registrada' : 'Retención registrada',
-      detail: 'Ya puedes cancelar el pedido.',
+      detail: 'Ahora puedes pulsar Rechazar para cancelar el pedido.',
       life: 4000
     })
   } catch (err: any) {
@@ -198,7 +209,7 @@ onMounted(() => {
   if (props.orderId) load()
 })
 
-defineExpose({ reload: load })
+defineExpose({ reload: load, resolveBeforeCancel })
 </script>
 
 <template>

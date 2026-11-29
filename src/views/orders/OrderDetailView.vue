@@ -342,6 +342,8 @@ async function handleConfirmPayment() {
   }
 }
 
+const abonosRef = ref<InstanceType<typeof OrderAbonos> | null>(null)
+
 async function handleRejectPayment() {
   if (!order.value || isUpdatingPayment.value) return
   if (!window.confirm('¿Estás seguro de rechazar este pago? El pedido será marcado como cancelado.')) return
@@ -351,7 +353,11 @@ async function handleRejectPayment() {
     toast.add({ severity: 'warn', summary: 'Pago rechazado', detail: 'El pedido fue marcado como rechazado', life: 3000 })
   } catch (err: any) {
     // 409 abonos_sin_resolver: el pedido tiene pagos parciales y hay que decir
-    // antes qué pasó con ese dinero (tarjeta de Pago → "Registrar devolución").
+    // antes qué pasó con ese dinero. Se abre directamente ese diálogo.
+    if (
+      err?.response?.data?.messages?.error_tipo === 'abonos_sin_resolver' &&
+      await abonosRef.value?.resolveBeforeCancel()
+    ) return
     const detail = err?.response?.data?.messages?.mensaje || err.message || 'No se pudo rechazar el pago'
     toast.add({ severity: 'error', summary: 'Error', detail, life: 6000 })
   } finally {
@@ -2183,6 +2189,7 @@ const handleDebugPayments = async () => {
 
                 <OrderAbonos
                   v-if="order.id"
+                  ref="abonosRef"
                   :order-id="order.id"
                   :status="order.status"
                   class="pt-3 border-t border-gray-200"
