@@ -3,6 +3,16 @@
 Generado con `scripts/changelog.sh` desde los conventional commits.
 No editar a mano: los cambios se pierden en la siguiente regeneracion.
 
+## [v2.98.1] - 2026-11-29
+
+### Novedades
+
+- **productos:** filtrar el listado por subcategoría ([`1b57120`](https://github.com/mitienda-pe/mitienda-admin/commit/1b5712079e5cf63626d54629830ddcec721aa2cf))
+
+### Correcciones
+
+- **pedidos:** al rechazar con abonos, abrir el diálogo de devolución ([`57762b6`](https://github.com/mitienda-pe/mitienda-admin/commit/57762b65c919ee5e1f2a11a3cc54d57cee8fd751))
+
 ## [v2.98.0] - 2026-11-27
 
 ### Novedades
