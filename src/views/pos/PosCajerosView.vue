@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { usePosStore } from '@/stores/pos.store'
 import DataTable from 'primevue/datatable'
@@ -40,6 +40,10 @@ const isDeleting = ref(false)
 onMounted(() => {
   store.fetchCajeros()
 })
+
+// Cupo del plan lleno: el alta se frena en el servidor igual; esto evita que el
+// comerciante llene el formulario para enterarse recién al guardar.
+const cupoLleno = computed(() => !!store.cupo?.limited && !store.cupo.can_add)
 
 function fullName(c: PosCajero): string {
   return `${c.empleado_nombres ?? ''} ${c.empleado_apellidos ?? ''}`.trim()
@@ -117,8 +121,30 @@ async function handleDelete() {
       <Button
         label="Nuevo cajero"
         icon="pi pi-user-plus"
+        :disabled="cupoLleno"
         @click="router.push('/pos/cajeros/nuevo')"
       />
+    </div>
+
+    <!-- Cupo del plan -->
+    <div
+      v-if="!store.isLoading && store.cupo?.limited"
+      class="flex items-start gap-3 rounded-xl p-4 border"
+      :class="cupoLleno ? 'bg-amber-50 border-amber-200' : 'bg-gray-50 border-gray-200'"
+    >
+      <i class="pi pi-users mt-0.5" :class="cupoLleno ? 'text-amber-500' : 'text-primary'" />
+      <div class="text-sm" :class="cupoLleno ? 'text-amber-800' : 'text-gray-700'">
+        <p>
+          <strong>{{ store.cupo.active }} de {{ store.cupo.limit }}</strong>
+          empleados activos en el POS.
+          Tu plan {{ store.cupo.plan_name ?? '' }} incluye {{ store.cupo.included }}<span
+            v-if="store.cupo.extra > 0"
+          > y tienes {{ store.cupo.extra }} {{ store.cupo.extra === 1 ? 'adicional' : 'adicionales' }}</span>.
+        </p>
+        <p v-if="cupoLleno" class="mt-1">
+          Para sumar otro, desactiva uno o contáctanos para agregar cajeros adicionales.
+        </p>
+      </div>
     </div>
 
     <!-- PINs fallidos -->

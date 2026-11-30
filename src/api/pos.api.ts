@@ -7,7 +7,8 @@ import type {
   PosSucursal,
   PosSucursalesNetsuiteConfigResponse,
   PosSucursalNetsuiteUpdate,
-  CheckPinResult
+  CheckPinResult,
+  PosEmpleadosCupo
 } from '@/types/pos.types'
 import type { LoginActivity } from '@/types/login-activity.types'
 
@@ -23,13 +24,14 @@ export const posApi = {
 
   async listCajeros(
     tiendaId: number
-  ): Promise<ApiResponse<PosCajero[]> & { pinFallidos30d: number }> {
+  ): Promise<ApiResponse<PosCajero[]> & { pinFallidos30d: number; cupo: PosEmpleadosCupo | null }> {
     const response = await apiClient.get('/pos-empleados', { params: { tienda_id: tiendaId } })
     const data = unwrap<PosCajero[]>(response.data)
     return {
       success: true,
       data: Array.isArray(data) ? data : [],
-      pinFallidos30d: Number(response.data?.pin_fallidos_30d ?? 0)
+      pinFallidos30d: Number(response.data?.pin_fallidos_30d ?? 0),
+      cupo: (response.data?.cupo as PosEmpleadosCupo | undefined) ?? null
     }
   },
 

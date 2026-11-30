@@ -5,6 +5,22 @@ export interface PosCajeroSucursal {
   tiendadireccion_nombresucursal: string
 }
 
+/**
+ * Cupo de empleados del POS: incluidos en el plan + adicionales comprados.
+ * Cuentan todos los empleados activos, sin importar el rol. `limited` false =
+ * sin límite (limit y available vienen en null).
+ */
+export interface PosEmpleadosCupo {
+  limited: boolean
+  included: number
+  extra: number
+  limit: number | null
+  active: number
+  available: number | null
+  can_add: boolean
+  plan_name: string | null
+}
+
 export interface PosCajero {
   empleado_id: number
   tienda_id: number
