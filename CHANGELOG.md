@@ -3,6 +3,12 @@
 Generado con `scripts/changelog.sh` desde los conventional commits.
 No editar a mano: los cambios se pierden en la siguiente regeneracion.
 
+## [v2.98.2] - 2026-11-30
+
+### Novedades
+
+- **ventas:** intentos de cobro de ProntoPaga en el detalle de la venta ([`8699bb5`](https://github.com/mitienda-pe/mitienda-admin/commit/8699bb5ee3483d24a9e0ce3118ebe26466e9f75d))
+
 ## [v2.98.1] - 2026-11-29
 
 ### Novedades
