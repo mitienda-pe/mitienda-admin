@@ -3,6 +3,12 @@
 Generado con `scripts/changelog.sh` desde los conventional commits.
 No editar a mano: los cambios se pierden en la siguiente regeneracion.
 
+## [v2.99.0] - 2026-11-30
+
+### Novedades
+
+- **pos:** mostrar el cupo de empleados del POS en Cajeros ([`d384dbb`](https://github.com/mitienda-pe/mitienda-admin/commit/d384dbb5c320db25e4891867df68b791027aebba))
+
 ## [v2.98.2] - 2026-11-30
 
 ### Novedades
