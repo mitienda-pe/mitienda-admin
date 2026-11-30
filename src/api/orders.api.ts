@@ -369,6 +369,7 @@ export const ordersApi = {
         payment_method: rawData.payment_method || 'unknown',
         payment_gateway: rawData.payment_gateway || 'No especificado',
         payments: rawData.payments || [], // POS sales may have multiple payments
+        gateway_attempts: rawData.gateway_attempts || undefined,
         gateway_code: rawData.gateway_code || undefined,
         gateway_error_user: rawData.gateway_error_user || undefined,
         gateway_error_store: rawData.gateway_error_store || undefined,

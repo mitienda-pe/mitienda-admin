@@ -22,6 +22,8 @@ export interface Order {
   payment_status: string
   payment_gateway?: string
   payments?: OrderPayment[] // For POS sales with multiple payment methods
+  /** Intentos de cobro en la pasarela (hoy solo ProntoPaga). Solo en el detalle. */
+  gateway_attempts?: GatewayAttempt[]
   gateway_code?: string
   gateway_error_user?: string
   gateway_error_store?: string
@@ -139,6 +141,22 @@ export interface OrderAbonosSummary {
   settled: boolean
   can_register: boolean
   payments: OrderAbono[]
+}
+
+/**
+ * Un intento de cobro en ProntoPaga. `uid` y `reference` son los datos que pide
+ * su soporte para revisar o cambiar el estado de un pago.
+ */
+export interface GatewayAttempt {
+  uid: string | null
+  reference: string | null
+  order: string
+  method: 'tarjeta' | 'qr' | 'pagoefectivo' | 'codigo_bcp' | string
+  status: string
+  amount: number
+  cip: string | null
+  error: string | null
+  created_at: string | null
 }
 
 export interface OrderAbonoPayload {

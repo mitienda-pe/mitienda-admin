@@ -1128,6 +1128,28 @@ const totalPayments = computed(() => {
   return order.value.payments.reduce((sum, payment) => sum + parseFloat(payment.amount || '0'), 0)
 })
 
+// ProntoPaga: intentos de cobro de la venta (uno por método elegido).
+const GATEWAY_ATTEMPT_METHODS: Record<string, string> = {
+  tarjeta: 'Tarjeta',
+  qr: 'QR',
+  pagoefectivo: 'PagoEfectivo',
+  codigo_bcp: 'Código de pago BCP',
+}
+const GATEWAY_ATTEMPT_STATUS: Record<string, { label: string; class: string }> = {
+  success: { label: 'Pagado', class: 'bg-green-100 text-green-800' },
+  new: { label: 'Creado', class: 'bg-gray-100 text-gray-700' },
+  created: { label: 'Iniciado', class: 'bg-yellow-100 text-yellow-800' },
+  pending: { label: 'Pendiente', class: 'bg-yellow-100 text-yellow-800' },
+  rejected: { label: 'Rechazado', class: 'bg-red-100 text-red-800' },
+  canceled: { label: 'Cancelado', class: 'bg-red-100 text-red-800' },
+  expired: { label: 'Vencido', class: 'bg-gray-100 text-gray-700' },
+  error: { label: 'No se creó', class: 'bg-red-100 text-red-800' },
+}
+const gatewayAttempts = computed(() => order.value?.gateway_attempts ?? [])
+function attemptStatus(status: string) {
+  return GATEWAY_ATTEMPT_STATUS[status] ?? { label: status || '—', class: 'bg-gray-100 text-gray-700' }
+}
+
 // Promociones que tocan una línea. Puede haber varias: una promo V2 con el mismo
 // producto en dos efectos genera dos filas para la misma línea (y el comprador
 // pagó la suma). Tomar solo la primera ocultaba parte del descuento cobrado.
@@ -2133,6 +2155,46 @@ const handleDebugPayments = async () => {
                 <div v-else-if="order.payment_method">
                   <p class="text-sm text-gray-500">Método de pago</p>
                   <p class="font-semibold text-gray-900 capitalize">{{ order.payment_method }}</p>
+                </div>
+
+                <!-- ProntoPaga: intentos de cobro. uid y reference son lo que pide su soporte. -->
+                <div v-if="gatewayAttempts.length > 0" class="pt-3 border-t border-gray-200 space-y-2">
+                  <p class="text-sm text-gray-500 font-medium">
+                    {{ gatewayAttempts.length > 1 ? 'Intentos de cobro en ProntoPaga' : 'Cobro en ProntoPaga' }}
+                  </p>
+                  <div
+                    v-for="attempt in gatewayAttempts"
+                    :key="attempt.order"
+                    class="p-3 bg-gray-50 rounded-lg border border-gray-200 space-y-1"
+                  >
+                    <div class="flex items-center justify-between gap-2">
+                      <p class="font-semibold text-gray-900">
+                        {{ GATEWAY_ATTEMPT_METHODS[attempt.method] ?? attempt.method }}
+                      </p>
+                      <span class="text-xs font-medium px-2 py-0.5 rounded-full" :class="attemptStatus(attempt.status).class">
+                        {{ attemptStatus(attempt.status).label }}
+                      </span>
+                    </div>
+                    <p v-if="attempt.created_at" class="text-xs text-gray-500">
+                      <i class="pi pi-calendar mr-1"></i>{{ formatDateTime(attempt.created_at) }}
+                    </p>
+                    <p v-if="attempt.uid" class="text-xs text-gray-500 flex items-center gap-1">
+                      ID (uid): <span class="font-mono text-gray-800 break-all">{{ attempt.uid }}</span>
+                      <button type="button" class="text-primary hover:opacity-80" title="Copiar uid" aria-label="Copiar uid" @click="copyToClipboard(attempt.uid)">
+                        <i class="pi pi-copy text-xs"></i>
+                      </button>
+                    </p>
+                    <p v-if="attempt.reference" class="text-xs text-gray-500 flex items-center gap-1">
+                      Referencia: <span class="font-mono text-gray-800">{{ attempt.reference }}</span>
+                      <button type="button" class="text-primary hover:opacity-80" title="Copiar referencia" aria-label="Copiar referencia" @click="copyToClipboard(attempt.reference)">
+                        <i class="pi pi-copy text-xs"></i>
+                      </button>
+                    </p>
+                    <p v-if="attempt.cip" class="text-xs text-gray-500">
+                      Código de pago: <span class="font-mono text-gray-800">{{ attempt.cip }}</span>
+                    </p>
+                    <p v-if="attempt.error" class="text-xs text-red-600">{{ attempt.error }}</p>
+                  </div>
                 </div>
 
                 <!-- Motivo de anulación (POS void) -->
