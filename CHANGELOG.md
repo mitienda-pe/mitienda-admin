@@ -3,6 +3,12 @@
 Generado con `scripts/changelog.sh` desde los conventional commits.
 No editar a mano: los cambios se pierden en la siguiente regeneracion.
 
+## [v2.99.2] - 2026-12-01
+
+### Novedades
+
+- **envios:** cobrar al cliente la tarifa de Urbaner en el checkout ([`00bfe74`](https://github.com/mitienda-pe/mitienda-admin/commit/00bfe74e0401003446a71d0ebf28fffbf94338d5))
+
 ## [v2.99.1] - 2026-12-01
 
 ### Novedades
