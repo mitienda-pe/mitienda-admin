@@ -138,6 +138,13 @@
               <label class="block text-sm font-medium text-secondary-700 mb-1">Longitud</label>
               <InputText v-model="form.longitude" class="w-full" placeholder="-77.0428" />
             </div>
+            <div class="md:col-span-2">
+              <label class="block text-sm font-medium text-secondary-700 mb-1">Punto de recojo en el mapa</label>
+              <CoordinatePicker
+                v-model:latitude="form.latitude"
+                v-model:longitude="form.longitude"
+              />
+            </div>
           </div>
 
           <Divider />
@@ -164,9 +171,29 @@
           </div>
         </div>
 
+        <!-- Tarifa del courier en el checkout -->
+        <CourierCheckoutQuoteCard
+          ref="quoteCard"
+          class="mt-6"
+          code="urbaner"
+          courier-name="Urbaner"
+          :service-options="quoteServiceOptions"
+          :origin-filled="originFilled"
+          @update:draft="quoteDraft = $event"
+        />
+
         <!-- Price Simulator -->
         <div class="bg-white rounded-lg shadow p-6 mt-6" v-if="isConfigured">
-          <h3 class="text-lg font-semibold text-secondary-700 mb-4">Simulador de Precio</h3>
+          <h3 class="text-lg font-semibold text-secondary-700 mb-1">Simulador de precio</h3>
+          <p class="text-sm text-secondary-500 mb-4">
+            Marca un destino para ver cuánto cobra Urbaner y cuánto pagaría tu cliente con la
+            configuración de arriba (aunque todavía no la hayas guardado).
+          </p>
+          <CoordinatePicker
+            v-model:latitude="simDestLat"
+            v-model:longitude="simDestLng"
+            class="mb-4"
+          />
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
             <div>
               <label class="block text-sm font-medium text-secondary-700 mb-1">Latitud destino</label>
@@ -183,9 +210,40 @@
             :loading="isSimulating"
             @click="handleSimulate"
           />
-          <div v-if="simResult" class="mt-4 p-4 bg-secondary-50 rounded-lg">
-            <pre class="text-sm text-secondary-700 whitespace-pre-wrap">{{ JSON.stringify(simResult, null, 2) }}</pre>
+          <div v-if="simQuote" class="mt-4">
+            <div v-if="simQuote.ok" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="rounded-lg p-4 bg-secondary-50">
+                <p class="text-xs text-secondary-500">Urbaner cobra</p>
+                <p class="text-xl font-semibold text-secondary-700">{{ formatCurrency(simQuote.amount_courier) }}</p>
+              </div>
+              <div class="rounded-lg p-4 bg-primary-50">
+                <p class="text-xs text-secondary-500">Tu cliente paga</p>
+                <p class="text-xl font-semibold text-primary-700">{{ formatCurrency(simQuote.amount_charged) }}</p>
+              </div>
+              <div class="rounded-lg p-4 bg-secondary-50">
+                <p class="text-xs text-secondary-500">
+                  {{ simQuote.difference < 0 ? 'Tú subsidias' : 'Diferencia a tu favor' }}
+                </p>
+                <p
+                  class="text-xl font-semibold"
+                  :class="simQuote.difference < 0 ? 'text-orange-600' : 'text-secondary-700'"
+                >
+                  {{ formatCurrency(Math.abs(simQuote.difference)) }}
+                </p>
+              </div>
+            </div>
+            <p v-if="simQuote.ok && simQuote.distance_m" class="text-xs text-secondary-400 mt-2">
+              {{ (simQuote.distance_m / 1000).toFixed(1) }} km de recorrido
+            </p>
+            <div v-if="!simQuote.ok" class="rounded-lg p-3 bg-yellow-50 border border-yellow-200 text-sm text-yellow-700">
+              Urbaner no devolvió un precio para el servicio elegido ({{ simQuote.error }}).
+              En el checkout se cobraría tu tarifa por distrito.
+            </div>
           </div>
+          <details v-if="simResult" class="mt-4">
+            <summary class="text-xs text-secondary-400 cursor-pointer">Respuesta completa de Urbaner</summary>
+            <pre class="mt-2 p-3 text-xs text-secondary-700 bg-secondary-50 rounded-lg whitespace-pre-wrap">{{ JSON.stringify(simResult, null, 2) }}</pre>
+          </details>
         </div>
       </div>
 
@@ -251,10 +309,16 @@ import Checkbox from 'primevue/checkbox'
 import RadioButton from 'primevue/radiobutton'
 import Divider from 'primevue/divider'
 import { UnsavedChangesBar } from '@/components/ui'
+import CoordinatePicker from '@/components/map/CoordinatePicker.vue'
+import CourierCheckoutQuoteCard from '@/components/shipping/CourierCheckoutQuoteCard.vue'
+import { courierProvidersApi } from '@/api/courier-providers.api'
+import { useFormatters } from '@/composables/useFormatters'
+import type { CourierQuoteConfig, CourierQuotePreview } from '@/types/courier-provider.types'
 
 const router = useRouter()
 const store = useCourierProvidersStore()
 const toast = useToast()
+const { formatCurrency } = useFormatters()
 
 const environmentOptions = [
   { label: 'Producción', value: 'produccion' },
@@ -299,6 +363,17 @@ const simDestLat = ref('')
 const simDestLng = ref('')
 const isSimulating = ref(false)
 const simResult = ref<unknown>(null)
+const simQuote = ref<CourierQuotePreview | null>(null)
+
+// Tarifa del courier en el checkout
+const quoteCard = ref<InstanceType<typeof CourierCheckoutQuoteCard> | null>(null)
+const quoteDraft = ref<CourierQuoteConfig | null>(null)
+const quoteServiceOptions = availableServices.map(svc => ({ value: String(svc.id), label: svc.name }))
+const originFilled = computed(() => {
+  const lat = parseFloat(form.value.latitude)
+  const lng = parseFloat(form.value.longitude)
+  return Number.isFinite(lat) && Number.isFinite(lng) && !(lat === 0 && lng === 0)
+})
 
 const isConfigured = computed(() => store.currentConfig?.courier?.configured ?? false)
 
@@ -361,6 +436,8 @@ async function handleSave() {
     }
     toast.add({ severity: 'success', summary: 'Guardado', detail: 'Configuración guardada correctamente', life: 3000 })
     resetDirty()
+    // El punto de recojo es requisito para cobrar la tarifa en el checkout.
+    quoteCard.value?.refresh()
   } catch (err: any) {
     toast.add({
       severity: 'error',
@@ -395,7 +472,8 @@ async function handleSimulate() {
 
   try {
     isSimulating.value = true
-    simResult.value = await store.calculatePrice('urbaner', {
+    simQuote.value = null
+    const response = await courierProvidersApi.calculatePriceWithQuote('urbaner', {
       origin: {
         lat: parseFloat(form.value.latitude),
         lng: parseFloat(form.value.longitude),
@@ -405,7 +483,10 @@ async function handleSimulate() {
         lng: parseFloat(simDestLng.value),
       },
       vehicle_type: parseInt(form.value.vehicle_type),
+      ...(quoteDraft.value ? { quote_config: quoteDraft.value } : {}),
     })
+    simResult.value = response.data
+    simQuote.value = response.quote
   } catch (err: any) {
     toast.add({
       severity: 'error',

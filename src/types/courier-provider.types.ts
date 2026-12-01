@@ -192,3 +192,56 @@ export interface CabifyShippingTypesRequest {
   lat?: number
   lon?: number
 }
+
+// Cobrar al comprador la tarifa del courier en el checkout
+// (GET/PUT /courier-providers/{code}/quote-config)
+export interface CourierQuoteConfig {
+  quote_enabled: boolean
+  /** null = tarifa única (tienda sin tipos de servicio) */
+  service_type_id: number | null
+  /** Servicio del courier. Urbaner: 1 Express, 2 SameDay, 3 NextDay */
+  courier_service_code: string
+  /** null = el vehículo de la configuración del courier */
+  courier_vehicle: string | null
+  /** Con signo: positivo = recargo, negativo = subsidio */
+  ajuste_pct: number
+  ajuste_fijo: number
+  /** Redondeo hacia arriba: 0, 0.1, 0.5 o 1 */
+  redondeo: number
+  precio_minimo: number | null
+  precio_maximo: number | null
+  fallback: 'manual' | 'ocultar'
+}
+
+export interface CourierQuoteConfigResponse {
+  supported: boolean
+  configured: boolean
+  origin_configured: boolean
+  needs_coordinates: boolean
+  mapa_checkout: 'oculto' | 'opcional' | 'visible' | 'obligatorio'
+  config: CourierQuoteConfig
+}
+
+export interface SaveCourierQuoteConfigResponse {
+  config: CourierQuoteConfig
+  mapa_checkout: CourierQuoteConfigResponse['mapa_checkout']
+  map_forced: boolean
+}
+
+/** Lo que pagaría el comprador con una cotización del simulador. */
+export type CourierQuotePreview =
+  | {
+      ok: true
+      amount_courier: number
+      amount_charged: number
+      /** Positivo: la tienda gana; negativo: la tienda subsidia */
+      difference: number
+      eta_seconds: number | null
+      distance_m: number | null
+    }
+  | { ok: false; error: string }
+
+export interface CalculatePriceWithQuoteResponse {
+  data: unknown
+  quote: CourierQuotePreview | null
+}

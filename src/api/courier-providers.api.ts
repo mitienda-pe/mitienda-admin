@@ -7,6 +7,10 @@ import type {
   CreateOrderRequest,
   CabifyShippingType,
   CabifyShippingTypesRequest,
+  CourierQuoteConfig,
+  CourierQuoteConfigResponse,
+  SaveCourierQuoteConfigResponse,
+  CalculatePriceWithQuoteResponse,
 } from '@/types/courier-provider.types'
 
 export const courierProvidersApi = {
@@ -34,6 +38,29 @@ export const courierProvidersApi = {
 
   async calculatePrice(code: string, data: CalculatePriceRequest): Promise<unknown> {
     const response = await api.post(`/courier-providers/${code}/calculate-price`, data)
+    return response.data.data
+  },
+
+  /**
+   * Igual que calculatePrice, pero con `quote`: lo que pagaría el comprador
+   * en el checkout. `quote_config` permite previsualizar la config que se está
+   * editando antes de guardarla.
+   */
+  async calculatePriceWithQuote(
+    code: string,
+    data: CalculatePriceRequest & { quote_config?: Partial<CourierQuoteConfig> },
+  ): Promise<CalculatePriceWithQuoteResponse> {
+    const response = await api.post(`/courier-providers/${code}/calculate-price`, data)
+    return { data: response.data.data, quote: response.data.quote ?? null }
+  },
+
+  async getQuoteConfig(code: string): Promise<CourierQuoteConfigResponse> {
+    const response = await api.get(`/courier-providers/${code}/quote-config`)
+    return response.data.data
+  },
+
+  async saveQuoteConfig(code: string, data: CourierQuoteConfig): Promise<SaveCourierQuoteConfigResponse> {
+    const response = await api.put(`/courier-providers/${code}/quote-config`, data)
     return response.data.data
   },
 
