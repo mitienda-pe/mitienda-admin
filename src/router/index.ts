@@ -1104,6 +1104,12 @@ const routes: RouteRecordRaw[] = [
         name: 'store-subscription',
         meta: { title: 'Suscripción' },
         component: () => import('@/views/store/SubscriptionView.vue')
+      },
+      {
+        path: 'payments',
+        name: 'store-payments',
+        meta: { title: 'Pagos y facturas' },
+        component: () => import('@/views/store/PlatformBillingView.vue')
       }
     ]
   },

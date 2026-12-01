@@ -8,6 +8,10 @@
           Estado de tu plan, uso y historial de pagos
         </p>
       </div>
+      <router-link to="/store/payments" class="text-sm text-primary hover:underline flex items-center gap-1">
+        <i class="pi pi-file text-xs"></i>
+        Pagos y facturas
+      </router-link>
     </div>
 
     <!-- Loading -->

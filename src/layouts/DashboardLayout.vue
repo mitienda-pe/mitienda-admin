@@ -1284,6 +1284,7 @@ const simpleMenuItems = computed(() => visibleItems([
 // Items del grupo Tu Tienda
 const storeMenuItemsSource = [
   { label: 'Suscripcion', icon: 'pi pi-star', to: '/store/subscription' },
+  { label: 'Pagos y facturas', icon: 'pi pi-file', to: '/store/payments' },
   { label: 'Información', icon: 'pi pi-info-circle', to: '/store/info' },
   { label: 'Direcciones', icon: 'pi pi-map-marker', to: '/store/addresses' },
   { label: 'Configuración', icon: 'pi pi-cog', to: '/store/config' },
