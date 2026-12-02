@@ -164,7 +164,7 @@ function getDefaultDescription(code: string): string {
   const descriptions: Record<string, string> = {
     urbaner: 'Servicio de courier para envíos Express, Same Day y Next Day en Lima y ciudades principales.',
     '99minutos': 'Plataforma de logística para envíos Same Day y Next Day en Perú y Latinoamérica.',
-    chazki: 'Servicio de courier para envíos Regular, Express y Programado en Lima y ciudades principales.',
+    chazki: 'Envíos al día siguiente y en el mismo día en Lima y ciudades principales, con etiqueta y seguimiento.',
     nirex: 'Plataforma de logística last-mile para envíos en Lima Metropolitana y Callao.',
     urbano: 'Servicio de courier y logística a nivel nacional con distribución terrestre, aérea y puntos de recojo.',
     yango: 'Plataforma de delivery express con courier, express y cargo para entregas rápidas en la ciudad.',

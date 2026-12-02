@@ -106,6 +106,20 @@ export const dispatchApi = {
   },
 
   /**
+   * Crea el envío en Chazki (POST /shipments). Si ya existe con el mismo
+   * tracking, el backend lo recupera en vez de duplicarlo.
+   */
+  async redispatchChazki(orderId: number): Promise<ApiResponse<{
+    success: boolean
+    tracking_code: string | null
+    tracking_url: string | null
+    status: string | null
+  }>> {
+    const response = await apiClient.post(`/orders/${orderId}/chazki-redispatch`)
+    return response.data
+  },
+
+  /**
    * Crea/reintenta el pedido en Home Delivery (nuevo-pedido).
    * Devuelve el lpn / tracking_code.
    */

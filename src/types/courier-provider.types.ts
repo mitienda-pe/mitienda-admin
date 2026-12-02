@@ -51,6 +51,7 @@ export interface CalculatePriceRequest {
   service_type?: number
   weight?: number
   country?: string
+  package_size?: 'small' | 'medium' | 'large'
   taxi_class?: string
   package_value?: number
   height?: number
@@ -104,11 +105,12 @@ export interface Minutos99Credentials {
 }
 
 // Chazki-specific types
+// API de partners de Paquery: OAuth2 client_credentials.
 export interface ChazkiCredentials {
-  enterprise_key: string
-  store_id: string
-  branch_id: string
-  services: string // JSON array of enabled services
+  client_id: string
+  client_secret: string
+  scope: string
+  service_type: ChazkiServiceType
   sender_name: string
   sender_email: string
   sender_phone: string
@@ -119,7 +121,7 @@ export interface ChazkiCredentials {
   origin_longitude: string
 }
 
-export type ChazkiServiceType = 'Regular' | 'Express' | 'Programado'
+export type ChazkiServiceType = 'NEXTDAY' | 'SAMEDAY' | 'ONEWEEK' | 'TWOWEEKS' | 'PICKUP_STORE'
 
 // Urbano-specific types
 export interface UrbanoCredentials {

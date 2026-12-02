@@ -77,6 +77,14 @@ const isCabifyOrder = computed(() => order.value?.courier_id === CABIFY_COURIER_
 const cabifyHasTracking = computed(() => !!order.value?.tracking.code)
 const cabifyTrackingUrl = computed(() => order.value?.tracking.url || null)
 
+// Chazki manual dispatch
+const isRedispatchingChazki = ref(false)
+const CHAZKI_COURIER_ID = 4
+
+const isChazkiOrder = computed(() => order.value?.courier_id === CHAZKI_COURIER_ID)
+const chazkiHasTracking = computed(() => !!order.value?.tracking.code)
+const chazkiTrackingUrl = computed(() => order.value?.tracking.url || null)
+
 // Home Delivery manual dispatch
 const isRedispatchingHD = ref(false)
 const HOME_DELIVERY_COURIER_ID = 11
@@ -375,6 +383,72 @@ function openCabifyTracking() {
   }
 }
 
+async function redispatchChazki() {
+  if (!confirm('¿Crear el envío en Chazki para esta orden? Chazki programará el recojo.')) return
+
+  isRedispatchingChazki.value = true
+  try {
+    const response = await dispatchApi.redispatchChazki(orderId)
+    if (response.success && response.data?.tracking_code) {
+      toast.add({
+        severity: 'success',
+        summary: 'Envío creado en Chazki',
+        detail: `Tracking: ${response.data.tracking_code}`,
+        life: 4000
+      })
+      await loadOrder()
+    } else {
+      toast.add({
+        severity: 'warn',
+        summary: 'Chazki respondió sin tracking',
+        detail: response.message || 'Revisa el log',
+        life: 4000
+      })
+    }
+  } catch (err: unknown) {
+    const data = (err as { response?: { data?: { message?: string; data?: { error?: string } } } })
+      ?.response?.data
+    const detail = data?.data?.error || data?.message || 'No se pudo crear el envío en Chazki'
+    toast.add({ severity: 'error', summary: 'Error', detail, life: 5000 })
+  } finally {
+    isRedispatchingChazki.value = false
+  }
+}
+
+function openChazkiTracking() {
+  if (chazkiTrackingUrl.value) {
+    window.open(chazkiTrackingUrl.value, '_blank', 'noopener')
+  }
+}
+
+async function openChazkiLabel() {
+  try {
+    const response = await apiClient.get(`/orders/${orderId}/chazki-label`, { responseType: 'blob' })
+    const blob = new Blob([response.data], { type: 'application/pdf' })
+    const url = URL.createObjectURL(blob)
+    const header = (response.headers as Record<string, string | undefined>)?.['content-disposition']
+    const match = header?.match(/filename="?([^"]+)"?/i)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = match?.[1] || `etiqueta-chazki-${orderId}.pdf`
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+    setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  } catch (err: any) {
+    let detail = 'No se pudo descargar la etiqueta de Chazki'
+    if (err.response?.data instanceof Blob) {
+      try {
+        const body = JSON.parse(await err.response.data.text())
+        detail = body?.message || body?.messages?.error || detail
+      } catch {
+        // cuerpo no JSON: se queda el mensaje genérico
+      }
+    }
+    toast.add({ severity: 'error', summary: 'Error', detail, life: 5000 })
+  }
+}
+
 async function redispatchHomeDelivery() {
   if (!confirm('¿Crear/reintentar el pedido en Home Delivery para esta orden?')) return
 
@@ -628,6 +702,36 @@ onMounted(() => {
             severity="secondary"
             size="small"
             @click="openCabifyTracking"
+          />
+
+          <!-- Chazki: crear/reintentar envío -->
+          <Button
+            v-if="isChazkiOrder && !chazkiHasTracking && canEdit"
+            label="Crear envío en Chazki"
+            icon="pi pi-send"
+            severity="primary"
+            size="small"
+            :loading="isRedispatchingChazki"
+            @click="redispatchChazki"
+          />
+
+          <!-- Chazki: etiqueta y seguimiento (cuando ya hay envío) -->
+          <Button
+            v-if="isChazkiOrder && chazkiHasTracking"
+            label="Imprimir etiqueta"
+            icon="pi pi-print"
+            severity="secondary"
+            size="small"
+            @click="openChazkiLabel"
+          />
+          <Button
+            v-if="isChazkiOrder && chazkiHasTracking && chazkiTrackingUrl"
+            label="Ver seguimiento"
+            icon="pi pi-map-marker"
+            severity="secondary"
+            outlined
+            size="small"
+            @click="openChazkiTracking"
           />
 
           <!-- Home Delivery: crear/reintentar pedido -->

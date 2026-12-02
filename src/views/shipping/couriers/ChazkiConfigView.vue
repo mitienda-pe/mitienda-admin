@@ -35,46 +35,45 @@
       <!-- Main Form -->
       <div class="lg:col-span-2">
         <div class="bg-white rounded-lg shadow p-6 space-y-6">
-          <!-- Enterprise Key -->
-          <div>
-            <label class="block text-sm font-medium text-secondary-700 mb-1">Enterprise Key</label>
-            <Password
-              v-model="form.enterprise_key"
-              class="w-full"
-              :feedback="false"
-              toggleMask
-              placeholder="Ingresa tu Enterprise Key de Chazki"
-              inputClass="w-full"
-            />
-          </div>
-
-          <!-- Store ID & Branch ID -->
+          <!-- Credenciales OAuth (API de partners de Paquery) -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label class="block text-sm font-medium text-secondary-700 mb-1">Store ID</label>
-              <InputText v-model="form.store_id" class="w-full" placeholder="ID de tienda en Chazki" />
+              <label class="block text-sm font-medium text-secondary-700 mb-1">Client ID</label>
+              <InputText v-model="form.client_id" class="w-full" placeholder="Client ID que entrega Chazki" />
             </div>
             <div>
-              <label class="block text-sm font-medium text-secondary-700 mb-1">Branch ID</label>
-              <InputText v-model="form.branch_id" class="w-full" placeholder="ID de sucursal en Chazki" />
+              <label class="block text-sm font-medium text-secondary-700 mb-1">Client Secret</label>
+              <Password
+                v-model="form.client_secret"
+                class="w-full"
+                :feedback="false"
+                toggleMask
+                placeholder="Client Secret"
+                inputClass="w-full"
+              />
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-sm font-medium text-secondary-700 mb-1">Scope</label>
+              <InputText v-model="form.scope" class="w-full" :placeholder="DEFAULT_SCOPE" />
+              <p class="text-xs text-secondary-400 mt-1">Déjalo vacío salvo que Chazki te indique otro.</p>
             </div>
           </div>
 
           <Divider />
 
-          <!-- Services -->
+          <!-- Tipo de servicio por defecto -->
           <div>
-            <label class="block text-sm font-medium text-secondary-700 mb-2">Servicios habilitados</label>
-            <div class="flex flex-wrap gap-4">
-              <div v-for="svc in availableServices" :key="svc.id" class="flex items-center gap-2">
-                <Checkbox
-                  v-model="selectedServiceIds"
-                  :value="svc.id"
-                  :inputId="`svc-chazki-${svc.id}`"
-                />
-                <label :for="`svc-chazki-${svc.id}`" class="text-sm text-secondary-700">{{ svc.name }}</label>
-              </div>
-            </div>
+            <label class="block text-sm font-medium text-secondary-700 mb-1">Tipo de servicio por defecto</label>
+            <Dropdown
+              v-model="form.service_type"
+              :options="serviceTypeOptions"
+              optionLabel="label"
+              optionValue="value"
+              class="w-full md:w-80"
+            />
+            <p class="text-xs text-secondary-400 mt-1">
+              Los pedidos Express y Mismo día salen como «Mismo día»; los demás, con este tipo.
+            </p>
           </div>
 
           <Divider />
@@ -149,22 +148,32 @@
           </div>
         </div>
 
-        <!-- Coverage Check -->
+        <!-- Simulador de tarifas -->
         <div class="bg-white rounded-lg shadow p-6 mt-6" v-if="isConfigured">
-          <h3 class="text-lg font-semibold text-secondary-700 mb-4">Verificar Cobertura</h3>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-            <div>
-              <label class="block text-sm font-medium text-secondary-700 mb-1">Latitud destino</label>
-              <InputText v-model="simDestLat" class="w-full" placeholder="-12.1200" />
+          <h3 class="text-lg font-semibold text-secondary-700 mb-4">Consultar tarifas</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+            <div class="md:col-span-2">
+              <label class="block text-sm font-medium text-secondary-700 mb-1">Dirección de destino</label>
+              <InputText v-model="simAddress" class="w-full" placeholder="Av. Javier Prado Este 4200" />
             </div>
             <div>
-              <label class="block text-sm font-medium text-secondary-700 mb-1">Longitud destino</label>
-              <InputText v-model="simDestLng" class="w-full" placeholder="-77.0300" />
+              <label class="block text-sm font-medium text-secondary-700 mb-1">Distrito</label>
+              <InputText v-model="simDistrict" class="w-full" placeholder="Santiago de Surco" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-secondary-700 mb-1">Tamaño del paquete</label>
+              <Dropdown
+                v-model="simSize"
+                :options="packageSizeOptions"
+                optionLabel="label"
+                optionValue="value"
+                class="w-full"
+              />
             </div>
           </div>
           <Button
-            label="Verificar Cobertura"
-            icon="pi pi-map"
+            label="Consultar tarifas"
+            icon="pi pi-calculator"
             :loading="isSimulating"
             @click="handleSimulate"
           />
@@ -179,36 +188,25 @@
         <div class="bg-white rounded-lg shadow p-6">
           <h3 class="text-lg font-semibold text-secondary-700 mb-3">Sobre Chazki</h3>
           <p class="text-sm text-secondary-500 mb-4">
-            Chazki es un servicio de courier para envíos Regular, Express y Programado
-            en Lima y ciudades principales del Perú.
+            Chazki entrega en Lima y ciudades principales del Perú. La integración usa la API de
+            partners de Chazki (plataforma Paquery).
           </p>
           <h4 class="text-sm font-semibold text-secondary-700 mb-2">Pasos para configurar</h4>
           <ol class="text-sm text-secondary-500 space-y-2 list-decimal list-inside">
-            <li>Crea una cuenta en Chazki</li>
-            <li>Obtén tu Enterprise Key desde el panel de integraciones</li>
-            <li>Obtén el Store ID y Branch ID de tu cuenta</li>
-            <li>Ingresa las credenciales en esta configuración</li>
-            <li>Selecciona los servicios disponibles</li>
-            <li>Ingresa los datos de remitente y dirección de origen</li>
+            <li>Pide a Chazki tu Client ID y Client Secret de la API de partners</li>
+            <li>Ingrésalos en esta configuración</li>
+            <li>Elige el tipo de servicio por defecto</li>
+            <li>Completa los datos del remitente y la dirección de recojo</li>
+            <li>Asigna Chazki a tus zonas en Reglas de envío</li>
           </ol>
 
           <Divider />
 
-          <h4 class="text-sm font-semibold text-secondary-700 mb-2">Servicios disponibles</h4>
-          <ul class="text-sm text-secondary-500 space-y-1">
-            <li><strong>Regular:</strong> Entrega al día siguiente</li>
-            <li><strong>Express:</strong> Entrega en ~3 horas</li>
-            <li><strong>Programado:</strong> Entrega en horario específico</li>
-          </ul>
-
-          <Divider />
-
-          <h4 class="text-sm font-semibold text-secondary-700 mb-2">Horarios programados</h4>
-          <ul class="text-sm text-secondary-500 space-y-1">
-            <li>9:00 - 13:00</li>
-            <li>13:00 - 17:00</li>
-            <li>17:00 - 21:00</li>
-          </ul>
+          <h4 class="text-sm font-semibold text-secondary-700 mb-2">Cómo se crean los envíos</h4>
+          <p class="text-sm text-secondary-500">
+            Desde el panel de Despacho, con «Crear envío en Chazki». Ahí también descargas la
+            etiqueta. El estado del envío se actualiza solo cada 15 minutos.
+          </p>
         </div>
       </div>
     </div>
@@ -232,24 +230,36 @@ import chazkiLogo from '@/assets/images/logo-chazki.webp'
 import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
 import Password from 'primevue/password'
-import Checkbox from 'primevue/checkbox'
+import Dropdown from 'primevue/dropdown'
 import Divider from 'primevue/divider'
 import { UnsavedChangesBar } from '@/components/ui'
+import type { ChazkiCredentials, ChazkiServiceType } from '@/types/courier-provider.types'
 
 const router = useRouter()
 const store = useCourierProvidersStore()
 const toast = useToast()
 
-const availableServices = [
-  { id: 1, name: 'Regular' },
-  { id: 2, name: 'Express' },
-  { id: 3, name: 'Programado' },
+const DEFAULT_SCOPE = 'api:partner api:shipments api:rates'
+
+const serviceTypeOptions: { label: string; value: ChazkiServiceType }[] = [
+  { label: 'Día siguiente (NEXTDAY)', value: 'NEXTDAY' },
+  { label: 'Mismo día (SAMEDAY)', value: 'SAMEDAY' },
+  { label: 'Semana siguiente (ONEWEEK)', value: 'ONEWEEK' },
+  { label: 'Dos semanas (TWOWEEKS)', value: 'TWOWEEKS' },
+  { label: 'Recojo en punto (PICKUP_STORE)', value: 'PICKUP_STORE' },
 ]
 
-const form = ref({
-  enterprise_key: '',
-  store_id: '',
-  branch_id: '',
+const packageSizeOptions: { label: string; value: 'small' | 'medium' | 'large' }[] = [
+  { label: 'Pequeño', value: 'small' },
+  { label: 'Mediano', value: 'medium' },
+  { label: 'Grande', value: 'large' },
+]
+
+const form = ref<ChazkiCredentials>({
+  client_id: '',
+  client_secret: '',
+  scope: '',
+  service_type: 'NEXTDAY',
   sender_name: '',
   sender_email: '',
   sender_phone: '',
@@ -260,16 +270,12 @@ const form = ref({
   origin_longitude: '',
 })
 
-const selectedServiceIds = ref<number[]>([1, 2, 3])
-
-const { isDirty, reset: resetDirty } = useDirtyForm(() => ({
-  form: form.value,
-  selectedServiceIds: selectedServiceIds.value
-}))
+const { isDirty, reset: resetDirty } = useDirtyForm(() => ({ form: form.value }))
 
 // Simulator
-const simDestLat = ref('')
-const simDestLng = ref('')
+const simAddress = ref('')
+const simDistrict = ref('')
+const simSize = ref<'small' | 'medium' | 'large'>('small')
 const isSimulating = ref(false)
 const simResult = ref<unknown>(null)
 
@@ -279,9 +285,12 @@ const isConfigured = computed(() => store.currentConfig?.courier?.configured ?? 
 watch(() => store.currentConfig, (config) => {
   if (config?.credentials) {
     const c = config.credentials
-    form.value.enterprise_key = (c.enterprise_key as string) || ''
-    form.value.store_id = (c.store_id as string) || ''
-    form.value.branch_id = (c.branch_id as string) || ''
+    const validTypes = serviceTypeOptions.map((o) => o.value)
+    const savedType = String(c.service_type || '').toUpperCase() as ChazkiServiceType
+    form.value.client_id = (c.client_id as string) || ''
+    form.value.client_secret = (c.client_secret as string) || ''
+    form.value.scope = (c.scope as string) || ''
+    form.value.service_type = validTypes.includes(savedType) ? savedType : 'NEXTDAY'
     form.value.sender_name = (c.sender_name as string) || ''
     form.value.sender_email = (c.sender_email as string) || ''
     form.value.sender_phone = (c.sender_phone as string) || ''
@@ -290,40 +299,17 @@ watch(() => store.currentConfig, (config) => {
     form.value.origin_reference = (c.origin_reference as string) || ''
     form.value.origin_latitude = (c.origin_latitude as string) || ''
     form.value.origin_longitude = (c.origin_longitude as string) || ''
-
-    try {
-      const servicesData = JSON.parse((c.services as string) || '{}')
-      if (servicesData.servicios) {
-        selectedServiceIds.value = servicesData.servicios
-          .filter((s: { estado: string | number }) => s.estado === '1' || s.estado === 1)
-          .map((s: { id: number | string }) => Number(s.id))
-      }
-    } catch {
-      selectedServiceIds.value = [1, 2, 3]
-    }
   }
   resetDirty()
 }, { immediate: true })
 
-function buildServicesJson(): string {
-  const servicios = availableServices.map((svc) => ({
-    id: svc.id,
-    tipo: svc.name.toUpperCase(),
-    estado: selectedServiceIds.value.includes(svc.id) ? '1' : '0',
-  }))
-  return JSON.stringify({ servicios })
-}
-
 async function handleSave() {
-  if (!form.value.enterprise_key.trim()) {
-    toast.add({ severity: 'warn', summary: 'Requerido', detail: 'Enterprise Key es obligatoria', life: 3000 })
+  if (!form.value.client_id.trim() || !form.value.client_secret.trim()) {
+    toast.add({ severity: 'warn', summary: 'Requerido', detail: 'Client ID y Client Secret son obligatorios', life: 3000 })
     return
   }
 
-  const credentials = {
-    ...form.value,
-    services: buildServicesJson(),
-  }
+  const credentials = { ...form.value }
 
   try {
     if (isConfigured.value) {
@@ -360,28 +346,26 @@ async function handleDelete() {
 }
 
 async function handleSimulate() {
-  if (!simDestLat.value || !simDestLng.value) {
-    toast.add({ severity: 'warn', summary: 'Requerido', detail: 'Ingresa coordenadas de destino', life: 3000 })
+  if (!simAddress.value.trim() || !simDistrict.value.trim()) {
+    toast.add({ severity: 'warn', summary: 'Requerido', detail: 'Ingresa la dirección y el distrito de destino', life: 3000 })
     return
   }
 
   try {
     isSimulating.value = true
     simResult.value = await store.calculatePrice('chazki', {
-      origin: {
-        lat: parseFloat(form.value.origin_latitude),
-        lng: parseFloat(form.value.origin_longitude),
-      },
+      origin: {},
       destination: {
-        lat: parseFloat(simDestLat.value),
-        lng: parseFloat(simDestLng.value),
+        address: simAddress.value.trim(),
+        district: simDistrict.value.trim(),
       },
+      package_size: simSize.value,
     })
   } catch (err: any) {
     toast.add({
       severity: 'error',
       summary: 'Error',
-      detail: err.response?.data?.messages?.error || 'Error al verificar cobertura',
+      detail: err.response?.data?.messages?.error || 'Error al consultar tarifas',
       life: 5000,
     })
   } finally {
