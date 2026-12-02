@@ -145,6 +145,9 @@ export interface StoreConfig {
   tiendageneral_sw_verificacion_edad: number
   tiendageneral_edad_minima: number
   tiendageneral_texto_verificacion_edad: string | null
+  // Rótulo legal del modal de edad. Se sube/borra con su propio endpoint,
+  // no viaja en el PUT de configuración.
+  tiendageneral_imagen_verificacion_edad: string | null
   // Notificaciones de venta: incluir copia al correo de la tienda
   sw_notif_incluir_email_tienda: number
   // Kardex de inventario multi-almacén (opt-in, módulo mod_stock_sucursal)

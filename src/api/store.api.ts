@@ -156,6 +156,18 @@ export const storeApi = {
     return { success: true, data: response.data.data || response.data }
   },
 
+  async uploadAgeGateImage(file: File): Promise<ApiResponse<{ image_url: string }>> {
+    const formData = new FormData()
+    formData.append('file', file)
+    const response = await apiClient.post('/store-config/age-gate-image', formData)
+    return { success: true, data: response.data.data || response.data }
+  },
+
+  async deleteAgeGateImage(): Promise<ApiResponse<{ image_url: null }>> {
+    const response = await apiClient.delete('/store-config/age-gate-image')
+    return { success: true, data: response.data.data || response.data }
+  },
+
   // ─── Store Messages ───
 
   async getMessages(): Promise<ApiResponse<StoreMessages>> {

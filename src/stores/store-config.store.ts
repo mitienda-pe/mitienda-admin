@@ -31,6 +31,7 @@ const DEFAULT_CONFIG: StoreConfig = {
   tiendageneral_sw_verificacion_edad: 0,
   tiendageneral_edad_minima: 18,
   tiendageneral_texto_verificacion_edad: null,
+  tiendageneral_imagen_verificacion_edad: null,
   sw_notif_incluir_email_tienda: 1,
   tiendageneral_sw_inventario: 0,
   tiendageneral_sw_lotes: 0,
@@ -52,6 +53,7 @@ export const useStoreConfigStore = defineStore('store-config', () => {
   const isLoading = ref(false)
   const isSaving = ref(false)
   const isUploadingBanner = ref(false)
+  const isUploadingAgeGateImage = ref(false)
   const error = ref<string | null>(null)
   const isLoaded = ref(false)
 
@@ -244,6 +246,39 @@ export const useStoreConfigStore = defineStore('store-config', () => {
     }
   }
 
+  async function uploadAgeGateImage(file: File): Promise<boolean> {
+    isUploadingAgeGateImage.value = true
+    error.value = null
+    try {
+      const response = await storeApi.uploadAgeGateImage(file)
+      if (response.success && response.data) {
+        savedConfig.value.tiendageneral_imagen_verificacion_edad = response.data.image_url
+        draftConfig.value.tiendageneral_imagen_verificacion_edad = response.data.image_url
+      }
+      return true
+    } catch (e: unknown) {
+      error.value = e instanceof Error ? e.message : 'Error al subir la imagen'
+      return false
+    } finally {
+      isUploadingAgeGateImage.value = false
+    }
+  }
+
+  async function deleteAgeGateImage(): Promise<boolean> {
+    error.value = null
+    try {
+      const response = await storeApi.deleteAgeGateImage()
+      if (response.success) {
+        savedConfig.value.tiendageneral_imagen_verificacion_edad = null
+        draftConfig.value.tiendageneral_imagen_verificacion_edad = null
+      }
+      return true
+    } catch (e: unknown) {
+      error.value = e instanceof Error ? e.message : 'Error al eliminar la imagen'
+      return false
+    }
+  }
+
   function updateField<K extends keyof StoreConfig>(field: K, value: StoreConfig[K]) {
     ;(draftConfig.value as Record<string, unknown>)[field] = value
   }
@@ -276,6 +311,7 @@ export const useStoreConfigStore = defineStore('store-config', () => {
     isLoading,
     isSaving,
     isUploadingBanner,
+    isUploadingAgeGateImage,
     error,
     isLoaded,
     hasChanges,
@@ -295,6 +331,8 @@ export const useStoreConfigStore = defineStore('store-config', () => {
     fetchCountryConfig,
     uploadBanner,
     deleteBanner,
+    uploadAgeGateImage,
+    deleteAgeGateImage,
     updateField,
     resetConfig,
     clearConfig

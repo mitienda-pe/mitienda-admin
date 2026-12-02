@@ -28,6 +28,7 @@ const whatsappConsultaChanged = computed(() => {
 })
 
 const bannerRules = IMAGE_VALIDATION_RULES.storeDisabledBanner
+const ageGateImageRules = IMAGE_VALIDATION_RULES.ageGateImage
 
 const DEFAULT_SCHEDULE: StoreScheduleDay[] = [
   { day: 'lunes', active: true, open: '09:00', close: '18:00' },
@@ -195,6 +196,24 @@ async function handleBannerDelete() {
   const ok = await store.deleteBanner()
   if (ok) {
     toast.add({ severity: 'success', summary: 'Banner eliminado', life: 3000 })
+  } else {
+    toast.add({ severity: 'error', summary: 'Error', detail: store.error, life: 5000 })
+  }
+}
+
+async function handleAgeGateImageUpload(file: File) {
+  const ok = await store.uploadAgeGateImage(file)
+  if (ok) {
+    toast.add({ severity: 'success', summary: 'Imagen actualizada', life: 3000 })
+  } else {
+    toast.add({ severity: 'error', summary: 'Error', detail: store.error, life: 5000 })
+  }
+}
+
+async function handleAgeGateImageDelete() {
+  const ok = await store.deleteAgeGateImage()
+  if (ok) {
+    toast.add({ severity: 'success', summary: 'Imagen eliminada', life: 3000 })
   } else {
     toast.add({ severity: 'error', summary: 'Error', detail: store.error, life: 5000 })
   }
@@ -586,6 +605,17 @@ watch(
                   class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-primary focus:ring-1 focus:ring-primary"
                   placeholder="Debes ser mayor de edad para acceder a esta tienda."
                   @input="store.updateField('tiendageneral_texto_verificacion_edad', ($event.target as HTMLTextAreaElement).value || null)"
+                />
+              </div>
+              <div>
+                <BrandingUploader
+                  :currentUrl="store.draftConfig.tiendageneral_imagen_verificacion_edad"
+                  :isUploading="store.isUploadingAgeGateImage"
+                  :rules="ageGateImageRules"
+                  label="Imagen de advertencia (opcional)"
+                  hint="Rótulo legal que se muestra en el aviso, p. ej. el de Indecopi para productos con nicotina o alcohol. Se guarda al subirla. JPG, PNG o WebP."
+                  @upload="handleAgeGateImageUpload"
+                  @delete="handleAgeGateImageDelete"
                 />
               </div>
             </div>

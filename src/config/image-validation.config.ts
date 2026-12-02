@@ -91,6 +91,16 @@ export const IMAGE_VALIDATION_RULES: Record<string, ImageValidationRules> = {
     aspectRatio: null
   },
 
+  // Rótulo legal del modal de verificación de edad (p. ej. advertencia de
+  // nicotina de Indecopi). Suelen ser franjas anchas y bajas: alto mínimo chico.
+  ageGateImage: {
+    minWidth: 300,
+    minHeight: 60,
+    maxFileSize: 5 * 1024 * 1024, // 5MB
+    allowedFormats: ['image/jpeg', 'image/png', 'image/webp'],
+    aspectRatio: null
+  },
+
   // OpenGraph image (social sharing)
   ogImage: {
     minWidth: 1200,
