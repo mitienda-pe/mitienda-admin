@@ -37,12 +37,32 @@
           </span>
         </div>
 
+        <div
+          v-if="hasFrames"
+          class="mt-3 flex gap-3 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-800"
+          role="alert"
+        >
+          <i class="pi pi-exclamation-triangle mt-0.5" aria-hidden="true" />
+          <div class="space-y-1">
+            <p class="font-medium">Este HTML incluye un iframe y no se va a mostrar</p>
+            <p>
+              Los bloques interactivos no pueden cargar otras páginas dentro (iframe, object o embed): el navegador
+              las reemplaza por el aviso “This content is blocked”. Si es un contador, un formulario o un widget
+              externo, hay que armarlo con HTML y JavaScript dentro del bloque.
+            </p>
+          </div>
+        </div>
+
         <div class="mt-3 rounded-lg bg-gray-50 border border-gray-200 p-4 text-sm text-secondary-600 space-y-1">
           <p class="font-medium text-secondary-700">Cómo preparar el HTML</p>
           <ul class="list-disc pl-5 space-y-1">
             <li>Todo en un solo archivo: los estilos y el JavaScript van dentro del HTML, no en archivos aparte.</li>
             <li>Las imágenes y fuentes van por URL completa (<code>https://…</code>).</li>
             <li>No puede cargar scripts externos ni enviar datos a otros servidores.</li>
+            <li>
+              No admite iframes: contadores, mapas, videos o formularios de otros sitios no se muestran. Todo tiene
+              que estar hecho con el HTML y JavaScript del bloque.
+            </li>
             <li>
               Para llevar al cliente a un producto, usa enlaces que empiecen con <code>/</code>
               (por ejemplo <code>/producto/silla-doro</code>). Los enlaces a otros sitios se abren en una pestaña nueva.
@@ -153,6 +173,12 @@ const isPublished = computed({
 
 const sizeKb = computed(() => Math.ceil(new Blob([formData.html]).size / 1024))
 const isTooBig = computed(() => sizeKb.value > MAX_KB)
+// El CSP del documento (EmbedDocumentService::CSP) trae frame-src 'none' y
+// default-src 'none' (que cubre object-src): todo esto sale bloqueado. Se
+// ignoran los comentarios HTML para no avisar por un iframe comentado.
+const hasFrames = computed(() =>
+  /<(iframe|frame|object|embed)\b/i.test(formData.html.replace(/<!--[\s\S]*?-->/g, ''))
+)
 const canSave = computed(() => formData.name.trim() !== '' && formData.html.trim() !== '' && !isTooBig.value)
 
 const previewFrame = ref<HTMLIFrameElement | null>(null)
