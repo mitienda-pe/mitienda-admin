@@ -3,6 +3,13 @@
 Generado con `scripts/changelog.sh` desde los conventional commits.
 No editar a mano: los cambios se pierden en la siguiente regeneracion.
 
+## [v2.99.3] - 2026-12-02
+
+### Novedades
+
+- **chazki:** configuración OAuth y despacho desde el panel ([`2c35010`](https://github.com/mitienda-pe/mitienda-admin/commit/2c3501055a5c2ecbac19a38119ffb3f9cd661dd7))
+- **config:** subir imagen de advertencia para la verificación de edad ([`c32b672`](https://github.com/mitienda-pe/mitienda-admin/commit/c32b672c802c50879862b9a04ae771cab7213a7a))
+
 ## [v2.99.2] - 2026-12-01
 
 ### Novedades
