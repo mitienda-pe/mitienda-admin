@@ -28,6 +28,11 @@ const imageUrl = ref<string>('')
 const isCropping = ref(false)
 const errorMessage = ref('')
 
+// El canvas re-codifica a resolución completa y sin la paleta del original:
+// un PNG de 6000x6000 que pesaba 3.5 MB salía en ~12 MB y el API (tope 10 MB)
+// respondía 400. La tienda sirve hasta 1280 px, así que 3000 sobra.
+const canvasOptions = { maxWidth: 3000, maxHeight: 3000 }
+
 // Load image URL
 const loadImage = () => {
   if (props.imageFile) {
@@ -99,6 +104,7 @@ const stencilProps = computed(() => ({
         ref="cropper"
         :src="imageUrl"
         :stencil-props="stencilProps"
+        :canvas="canvasOptions"
         class="cropper"
       />
     </div>

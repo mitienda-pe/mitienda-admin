@@ -202,7 +202,8 @@ const handleUpload = async () => {
 
   } catch (error: any) {
     console.error('Error uploading image:', error)
-    errorMessage.value = error.response?.data?.message || error.message || 'Error al subir la imagen'
+    const data = error.response?.data
+    errorMessage.value = data?.messages?.error || data?.message || error.message || 'Error al subir la imagen'
     emit('upload-error', errorMessage.value)
   } finally {
     isUploading.value = false
