@@ -492,6 +492,13 @@ export interface ProductVariant {
   unlimited_stock: boolean
   image_id: number | null
   image_url: string | null
+  /**
+   * Todas las fotos de la variante, en orden (la primera = image_id). El
+   * storefront muestra solo estas (más las fotos sin variante) al elegirla.
+   * Opcional: las variantes recién generadas no lo traen.
+   */
+  image_ids?: number[]
+  images?: { id: number; url: string | null }[]
   details: VariantDetail[]
 }
 
@@ -527,6 +534,8 @@ export interface SaveVariantsPayload {
     stock: number
     unlimited_stock: boolean
     image_id: number | null
+    /** Fotos de la variante en orden; la primera es la principal (= image_id). */
+    image_ids: number[]
     details: {
       store_attribute_id: number
       option_id: number

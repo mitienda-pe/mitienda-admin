@@ -18,6 +18,13 @@
               class="w-12 h-12 object-cover rounded border cursor-pointer hover:ring-2 hover:ring-primary"
               :alt="data.names"
             />
+            <span
+              v-if="variantImageIds(data).length > 1"
+              class="absolute -bottom-1 -right-1 rounded-full bg-primary text-white text-[10px] leading-none px-1.5 py-0.5"
+              :title="`${variantImageIds(data).length} fotos`"
+            >
+              +{{ variantImageIds(data).length - 1 }}
+            </span>
             <div
               v-else
               class="w-12 h-12 rounded border border-dashed border-secondary-300 flex items-center justify-center cursor-pointer hover:border-primary hover:bg-primary/5"
@@ -155,26 +162,40 @@
     <!-- Image Picker Overlay -->
     <OverlayPanel ref="imagePickerRef">
       <div class="p-2" style="width: 280px">
-        <p class="text-sm font-medium text-secondary-700 mb-2">Seleccionar imagen</p>
+        <p class="text-sm font-medium text-secondary-700">Fotos de la variante</p>
+        <p class="text-xs text-secondary-500 mb-2">
+          Puedes elegir varias. La 1 es la principal. En la tienda, al elegir esta
+          variante se ven sus fotos y las que no son de ninguna variante.
+        </p>
         <div class="grid grid-cols-4 gap-2">
-          <!-- No image option -->
+          <!-- Quitar todas -->
           <div
             class="w-14 h-14 rounded border-2 flex items-center justify-center cursor-pointer hover:border-primary"
-            :class="!editingVariant?.image_id ? 'border-primary bg-primary/5' : 'border-secondary-200'"
-            @click="selectImage(null)"
+            :class="editingIds.length === 0 ? 'border-primary bg-primary/5' : 'border-secondary-200'"
+            title="Sin fotos"
+            @click="clearImages()"
           >
             <i class="pi pi-times text-secondary-400 text-xs" />
           </div>
-          <!-- Product images -->
+          <!-- Fotos del producto -->
           <div
             v-for="img in images"
             :key="img.id"
-            class="w-14 h-14 rounded border-2 overflow-hidden cursor-pointer hover:border-primary"
-            :class="Number(editingVariant?.image_id) === Number(img.id) ? 'border-primary ring-1 ring-primary' : 'border-secondary-200'"
-            @click="selectImage(img)"
+            class="relative w-14 h-14 rounded border-2 overflow-hidden cursor-pointer hover:border-primary"
+            :class="selectedPosition(img) > 0 ? 'border-primary ring-1 ring-primary' : 'border-secondary-200'"
+            @click="toggleImage(img)"
           >
             <img :src="img.url" class="w-full h-full object-cover" />
+            <span
+              v-if="selectedPosition(img) > 0"
+              class="absolute top-0.5 left-0.5 rounded-full bg-primary text-white text-[10px] leading-none w-4 h-4 flex items-center justify-center"
+            >
+              {{ selectedPosition(img) }}
+            </span>
           </div>
+        </div>
+        <div class="flex justify-end mt-2">
+          <Button label="Listo" size="small" @click="imagePickerRef?.hide()" />
         </div>
       </div>
     </OverlayPanel>
@@ -304,20 +325,49 @@ function openImagePicker(variant: ProductVariant, event: Event) {
   imagePickerRef.value?.toggle(event)
 }
 
-function selectImage(img: ProductImage | null) {
-  if (editingVariant.value) {
-    if (img) {
-      const key = Number(img.id)
-      editingVariant.value.image_id = Number.isFinite(key) ? key : null
-      // Guardamos también la URL para pintar la miniatura sin depender del imageMap.
-      editingVariant.value.image_url = img.url ?? null
-    } else {
-      editingVariant.value.image_id = null
-      editingVariant.value.image_url = null
-    }
-    emitUpdate()
+/**
+ * Fotos de la variante, en orden. Las variantes recién generadas (o de antes
+ * de que hubiera varias) solo traen `image_id`: cuenta como lista de una.
+ */
+function variantImageIds(variant: ProductVariant): number[] {
+  if (variant.image_ids) return variant.image_ids.map(Number)
+  const main = Number(variant.image_id)
+  return Number.isFinite(main) && main > 0 ? [main] : []
+}
+
+const editingIds = computed(() => (editingVariant.value ? variantImageIds(editingVariant.value) : []))
+
+/** Posición 1-based de la foto en la lista de la variante; 0 si no está. */
+function selectedPosition(img: ProductImage): number {
+  return editingIds.value.indexOf(Number(img.id)) + 1
+}
+
+function setImageIds(variant: ProductVariant, ids: number[]) {
+  const main = ids[0] ?? null
+  const sameMain = main !== null && main === Number(variant.image_id)
+  variant.image_ids = ids
+  variant.image_id = main
+  // La URL de la principal se guarda para pintar la miniatura sin depender del
+  // imageMap (ver variantThumb). Si la principal no cambió, se conserva la que ya
+  // resolvió el backend.
+  if (!sameMain) {
+    const known = variant.images?.find(i => Number(i.id) === main)?.url ?? null
+    variant.image_url = main === null ? null : (getImageUrl(main) ?? known)
   }
-  imagePickerRef.value?.hide()
+  emitUpdate()
+}
+
+function toggleImage(img: ProductImage) {
+  const variant = editingVariant.value
+  if (!variant) return
+  const key = Number(img.id)
+  if (!Number.isFinite(key) || key <= 0) return
+  const ids = variantImageIds(variant)
+  setImageIds(variant, ids.includes(key) ? ids.filter(id => id !== key) : [...ids, key])
+}
+
+function clearImages() {
+  if (editingVariant.value) setImageIds(editingVariant.value, [])
 }
 
 const storeConfigStore = useStoreConfigStore()

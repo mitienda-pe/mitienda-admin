@@ -582,6 +582,7 @@ async function handleSave(): Promise<boolean> {
       stock: v.stock,
       unlimited_stock: v.unlimited_stock,
       image_id: v.image_id,
+      image_ids: v.image_ids ?? (v.image_id ? [Number(v.image_id)] : []),
       details: v.details.map(d => ({
         store_attribute_id: d.store_attribute_id,
         option_id: d.option_id,
