@@ -3,6 +3,19 @@
 Generado con `scripts/changelog.sh` desde los conventional commits.
 No editar a mano: los cambios se pierden en la siguiente regeneracion.
 
+## [v2.99.4] - 2026-12-03
+
+### Novedades
+
+- **stock:** stock por almacén en solo lectura para tiendas con NetSuite ([`2f3098e`](https://github.com/mitienda-pe/mitienda-admin/commit/2f3098e57f5cdfaf8bcb563b851abf752225db0a))
+- **variantes:** elegir varias fotos por variante ([`f51b38b`](https://github.com/mitienda-pe/mitienda-admin/commit/f51b38b808822fa5d960d096c08a1864e88b988c))
+- **embeds:** avisar que los bloques interactivos no admiten iframes ([`09fcbf5`](https://github.com/mitienda-pe/mitienda-admin/commit/09fcbf5edc9e8f8444ef027a56a6bb4d9b657842))
+
+### Correcciones
+
+- **despacho:** nombrar el courier en los botones de etiqueta ([`bf9eab2`](https://github.com/mitienda-pe/mitienda-admin/commit/bf9eab2f75bb5379fc788e2cb52f716ec2c9525d))
+- **products:** limitar el recorte a 3000 px y mostrar el error real del API ([`5a644da`](https://github.com/mitienda-pe/mitienda-admin/commit/5a644da7e032cfc6cb613f882fe418ea300f349f))
+
 ## [v2.99.3] - 2026-12-02
 
 ### Novedades
