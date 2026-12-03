@@ -2133,7 +2133,7 @@ const handleDebugPayments = async () => {
                           {{ authorizationLabel(payment.method) }}: <span class="font-mono">{{ payment.authorization_number }}</span>
                         </p>
                       </div>
-                      <div v-if="payment.reference && !payment.authorization_number" class="mt-1">
+                      <div v-if="payment.reference && payment.reference !== payment.authorization_number" class="mt-1">
                         <p class="text-xs text-gray-500">
                           Ref: {{ payment.reference }}
                         </p>
