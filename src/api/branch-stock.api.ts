@@ -46,6 +46,41 @@ export interface BranchStockImportResult {
   errors: Array<{ row: number; message: string }>
 }
 
+/** Stock por almacén de una tienda con NetSuite (solo lectura). */
+export interface ErpBranchStockAlmacen {
+  id: number
+  nombre: string
+  netsuite_location_id: number | null
+}
+
+export interface ErpBranchStockItem {
+  producto_id: number
+  sku: string
+  nombre: string
+  publicado: boolean
+  tiene_variantes: boolean
+  stock_ilimitado: boolean
+  stock_total: number
+  /** id de almacén (como string) => stock */
+  stock_almacenes: Record<string, number>
+}
+
+export type ErpBranchStockResult =
+  | { erp: false }
+  | {
+      erp: true
+      synced_at: string | null
+      almacenes: ErpBranchStockAlmacen[]
+      items: ErpBranchStockItem[]
+      pagination: BranchStockPagination
+    }
+
+interface ErpBranchStockParams {
+  search?: string
+  page?: number
+  sin_stock_en?: number | null
+}
+
 interface BranchStockListParams {
   tiendadireccion_id: number
   search?: string
@@ -60,6 +95,21 @@ export const branchStockApi = {
     if (params.page) qs.append('page', String(params.page))
 
     const response = await apiClient.get(`/branch-stock?${qs.toString()}`)
+    const data = response.data?.data ?? response.data
+    return { success: true, data }
+  },
+
+  /**
+   * Tiendas con NetSuite: stock por almacén en solo lectura. Para el resto
+   * devuelve `{ erp: false }` y la pantalla sigue con la gestión nativa.
+   */
+  async erp(params: ErpBranchStockParams = {}): Promise<ApiResponse<ErpBranchStockResult>> {
+    const qs = new URLSearchParams()
+    if (params.search) qs.append('search', params.search)
+    if (params.page) qs.append('page', String(params.page))
+    if (params.sin_stock_en) qs.append('sin_stock_en', String(params.sin_stock_en))
+
+    const response = await apiClient.get(`/branch-stock/erp?${qs.toString()}`)
     const data = response.data?.data ?? response.data
     return { success: true, data }
   },

@@ -10,7 +10,8 @@ import AppButton from '@/components/ui/AppButton.vue'
 import AppBadge from '@/components/ui/AppBadge.vue'
 import AppEmptyState from '@/components/ui/AppEmptyState.vue'
 import { usePlanStore } from '@/stores/plan.store'
-import { branchStockApi, type BranchStockItem } from '@/api/branch-stock.api'
+import { branchStockApi, type BranchStockItem, type ErpBranchStockResult } from '@/api/branch-stock.api'
+import ErpBranchStockTable from './ErpBranchStockTable.vue'
 import { inventoryApi, type Warehouse } from '@/api/inventory.api'
 
 const toast = useToast()
@@ -21,6 +22,10 @@ const moduleEnabled = computed(() => planStore.isModuleEnabled('mod_stock_sucurs
 const activationLoading = ref(true)
 const activating = ref(false)
 const isActive = ref(false)
+
+// Tiendas con NetSuite: el stock por almacén lo manda el ERP y aquí solo se
+// consulta. Activar la gestión nativa no aplica (el API la rechaza con 400).
+const erpData = ref<Extract<ErpBranchStockResult, { erp: true }> | null>(null)
 
 const branches = ref<Warehouse[]>([])
 const selectedBranchId = ref<number | null>(null)
@@ -172,6 +177,16 @@ onMounted(async () => {
     activationLoading.value = false
     return
   }
+  try {
+    const erp = await branchStockApi.erp()
+    if (erp.data?.erp) {
+      erpData.value = erp.data
+      activationLoading.value = false
+      return
+    }
+  } catch {
+    // Sin la vista ERP se sigue con la gestión nativa.
+  }
   await loadActivation()
   if (isActive.value) {
     await loadBranches()
@@ -184,7 +199,10 @@ onMounted(async () => {
   <div class="p-6">
     <div class="mb-6">
       <h1 class="text-2xl font-bold text-gray-800">Stock por almacén</h1>
-      <p class="text-sm text-gray-500 mt-1">
+      <p v-if="erpData" class="text-sm text-gray-500 mt-1">
+        Stock de cada almacén según NetSuite. Para corregirlo, ajústalo en NetSuite.
+      </p>
+      <p v-else class="text-sm text-gray-500 mt-1">
         Gestiona el stock de cada almacén de forma independiente. El total del producto se calcula como la suma de sus almacenes.
       </p>
     </div>
@@ -201,6 +219,16 @@ onMounted(async () => {
     <div v-else-if="activationLoading" class="text-gray-500 py-10 text-center">
       <i class="pi pi-spin pi-spinner text-2xl"></i>
     </div>
+
+    <!-- Tienda con NetSuite: solo lectura -->
+    <ErpBranchStockTable
+      v-else-if="erpData"
+      :initial-almacenes="erpData.almacenes"
+      :initial-items="erpData.items"
+      :initial-total="erpData.pagination.total_items"
+      :initial-per-page="erpData.pagination.per_page"
+      :initial-synced-at="erpData.synced_at"
+    />
 
     <!-- Disponible pero no activado -->
     <div v-else-if="!isActive" class="bg-white rounded-lg shadow-sm p-6 max-w-2xl">
