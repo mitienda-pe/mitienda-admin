@@ -79,6 +79,7 @@ const cabifyTrackingUrl = computed(() => order.value?.tracking.url || null)
 
 // Chazki manual dispatch
 const isRedispatchingChazki = ref(false)
+const isCancellingChazki = ref(false)
 const CHAZKI_COURIER_ID = 4
 
 const isChazkiOrder = computed(() => order.value?.courier_id === CHAZKI_COURIER_ID)
@@ -415,6 +416,24 @@ async function redispatchChazki() {
   }
 }
 
+async function cancelChazki() {
+  if (!confirm('¿Cancelar el envío en Chazki? El código de seguimiento no se podrá volver a usar.')) return
+
+  isCancellingChazki.value = true
+  try {
+    await dispatchApi.cancelChazki(orderId)
+    toast.add({ severity: 'success', summary: 'Envío cancelado en Chazki', life: 4000 })
+    await loadOrder()
+  } catch (err: unknown) {
+    const data = (err as { response?: { data?: { message?: string; data?: { error?: string } } } })
+      ?.response?.data
+    const detail = data?.data?.error || data?.message || 'No se pudo cancelar el envío en Chazki'
+    toast.add({ severity: 'error', summary: 'Error', detail, life: 6000 })
+  } finally {
+    isCancellingChazki.value = false
+  }
+}
+
 function openChazkiTracking() {
   if (chazkiTrackingUrl.value) {
     window.open(chazkiTrackingUrl.value, '_blank', 'noopener')
@@ -732,6 +751,16 @@ onMounted(() => {
             outlined
             size="small"
             @click="openChazkiTracking"
+          />
+          <Button
+            v-if="isChazkiOrder && chazkiHasTracking && canEdit"
+            label="Cancelar envío"
+            icon="pi pi-times"
+            severity="danger"
+            text
+            size="small"
+            :loading="isCancellingChazki"
+            @click="cancelChazki"
           />
 
           <!-- Home Delivery: crear/reintentar pedido -->

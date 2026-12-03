@@ -120,6 +120,17 @@ export const dispatchApi = {
   },
 
   /**
+   * Cancela en Chazki el envío de la orden. 409 si su estado ya no lo permite.
+   */
+  async cancelChazki(orderId: number, reason?: string): Promise<ApiResponse<{
+    success: boolean
+    previous_status: string | null
+  }>> {
+    const response = await apiClient.post(`/orders/${orderId}/chazki-cancel`, reason ? { reason } : {})
+    return response.data
+  },
+
+  /**
    * Crea/reintenta el pedido en Home Delivery (nuevo-pedido).
    * Devuelve el lpn / tracking_code.
    */
