@@ -666,7 +666,7 @@ onMounted(() => {
           <!-- Olva: imprimir etiqueta (solo cuando ya hay tracking) -->
           <Button
             v-if="isOlvaOrder && olvaHasTracking"
-            label="Imprimir etiqueta"
+            label="Etiqueta Olva"
             icon="pi pi-print"
             severity="secondary"
             size="small"
@@ -718,7 +718,7 @@ onMounted(() => {
           <!-- Chazki: etiqueta y seguimiento (cuando ya hay envío) -->
           <Button
             v-if="isChazkiOrder && chazkiHasTracking"
-            label="Imprimir etiqueta"
+            label="Etiqueta Chazki"
             icon="pi pi-print"
             severity="secondary"
             size="small"
@@ -758,7 +758,7 @@ onMounted(() => {
           <!-- Home Delivery: imprimir etiqueta (cuando ya hay tracking) -->
           <Button
             v-if="isHomeDeliveryOrder && hdHasTracking"
-            label="Imprimir etiqueta"
+            label="Etiqueta Home Delivery"
             icon="pi pi-print"
             severity="secondary"
             size="small"
