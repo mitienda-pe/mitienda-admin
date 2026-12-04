@@ -1,8 +1,8 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { templateSectionsApi } from '@/api/template-sections.api'
-import { effectiveSectionWidth } from '@/types/template-section.types'
-import type { PageSection, SectionColumn, SectionWidth, BlockConfig, HomeModo, ZoneKey } from '@/types/template-section.types'
+import { templateSectionsApi, parseHomeModo, parseFooterModo } from '@/api/template-sections.api'
+import { effectiveSectionWidth, FOOTER_PAGE } from '@/types/template-section.types'
+import type { PageSection, SectionColumn, SectionWidth, BlockConfig, HomeModo, FooterModo, ZoneKey } from '@/types/template-section.types'
 
 const HOME_PAGE = 1
 
@@ -19,6 +19,8 @@ export const useTemplateSectionsStore = defineStore('template-sections', () => {
   const error = ref<string | null>(null)
   // Modo del Home (página 1). Ver HOME_MODES en los tipos.
   const homeModo = ref<HomeModo>('auto')
+  // Modo del pie de página (página 7). Ver FOOTER_MODES en los tipos.
+  const footerModo = ref<FooterModo>('estandar')
 
   // ── Load ───────────────────────────────────────────────────────────────────
 
@@ -31,7 +33,8 @@ export const useTemplateSectionsStore = defineStore('template-sections', () => {
       const { sections, modo } = await templateSectionsApi.getPage(page)
       pagesData.value.set(page, sections)
       loadedPages.value.add(page)
-      if (page === HOME_PAGE) homeModo.value = modo
+      if (page === HOME_PAGE) homeModo.value = parseHomeModo(modo)
+      if (page === FOOTER_PAGE) footerModo.value = parseFooterModo(modo)
     } catch (err: any) {
       // Solo el 404 significa "todavía no hay plantilla" y permite arrancar en
       // blanco. Cualquier otro error deja la página SIN cargar y con `error`
@@ -61,7 +64,9 @@ export const useTemplateSectionsStore = defineStore('template-sections', () => {
       isSaving.value = true
       error.value = null
       const sections = pagesData.value.get(page) ?? []
-      const modo = page === HOME_PAGE ? homeModo.value : undefined
+      const modo = page === HOME_PAGE
+        ? homeModo.value
+        : page === FOOTER_PAGE ? footerModo.value : undefined
       return await templateSectionsApi.savePage(page, sections, modo)
     } catch (err: any) {
       error.value = err.response?.data?.message || 'Error al guardar'
@@ -88,6 +93,10 @@ export const useTemplateSectionsStore = defineStore('template-sections', () => {
 
   function setHomeModo(modo: HomeModo) {
     homeModo.value = modo
+  }
+
+  function setFooterModo(modo: FooterModo) {
+    footerModo.value = modo
   }
 
   // ── Getters ────────────────────────────────────────────────────────────────
@@ -243,8 +252,10 @@ export const useTemplateSectionsStore = defineStore('template-sections', () => {
     isSaving,
     error,
     homeModo,
+    footerModo,
     loadedPages,
     setHomeModo,
+    setFooterModo,
     setLocalPage,
     getAllSections,
     loadPage,

@@ -55,33 +55,44 @@
       :empty-message="emptyZoneMessage"
     >
       <template #before>
-        <!-- Selector de modo (solo Home) -->
-        <div v-if="isHome" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <!-- Selector de modo (Home y Pie de página) -->
+        <div v-if="modeOptions.length" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <button
-            v-for="mode in HOME_MODES"
+            v-for="mode in modeOptions"
             :key="mode.value"
             type="button"
             class="text-left p-4 rounded-xl border-2 transition-all"
             :class="
-              homeModo === mode.value
+              currentModo === mode.value
                 ? 'border-primary bg-primary-50/40 shadow-sm'
                 : 'border-gray-200 bg-white hover:border-primary/40'
             "
-            @click="selectHomeModo(mode.value)"
+            @click="selectModo(mode.value)"
           >
             <div class="flex items-center gap-2.5 mb-1.5">
               <span
                 class="inline-flex items-center justify-center w-8 h-8 rounded-lg shrink-0"
-                :class="homeModo === mode.value ? 'bg-primary text-white' : 'bg-gray-100 text-secondary-400'"
+                :class="currentModo === mode.value ? 'bg-primary text-white' : 'bg-gray-100 text-secondary-400'"
               >
                 <i :class="mode.icon" class="text-sm"></i>
               </span>
               <span class="text-sm font-semibold text-secondary">{{ mode.label }}</span>
-              <i v-if="homeModo === mode.value" class="pi pi-check-circle text-primary ml-auto"></i>
+              <i v-if="currentModo === mode.value" class="pi pi-check-circle text-primary ml-auto"></i>
             </div>
             <p class="text-xs text-secondary-500 leading-relaxed">{{ mode.descripcion }}</p>
           </button>
         </div>
+
+        <!-- Pie de página estándar con bloques guardados: no se muestran, y
+             conviene decirlo antes de que alguien los edite y no vea nada. -->
+        <Message
+          v-if="isFooter && footerModo === 'estandar' && zoneSections('footer').length"
+          severity="info"
+          :closable="false"
+        >
+          Tienes bloques guardados para el pie de página, pero con «Estándar» no se muestran.
+          Elige «Estándar + bloques» o «A medida» para usarlos.
+        </Message>
       </template>
 
       <template #aside>
@@ -103,8 +114,8 @@ import { ref, computed, onMounted } from 'vue'
 import { useTemplateSectionsStore } from '@/stores/template-sections.store'
 import { useToast } from 'primevue/usetoast'
 import { useConfirm } from 'primevue/useconfirm'
-import { PAGE_DEFINITIONS, HOME_MODES } from '@/types/template-section.types'
-import type { SectionColumn, HomeModo, ZoneKey } from '@/types/template-section.types'
+import { PAGE_DEFINITIONS, HOME_MODES, FOOTER_MODES, FOOTER_PAGE } from '@/types/template-section.types'
+import type { SectionColumn, HomeModo, FooterModo, ZoneKey } from '@/types/template-section.types'
 import { useAuthStore } from '@/stores/auth.store'
 import HomeModePreview from '@/components/content/HomeModePreview.vue'
 import TemplateSectionsEditor from '@/components/content/TemplateSectionsEditor.vue'
@@ -124,6 +135,7 @@ const HOME_PAGE = 1
 const activePage = ref(PAGE_DEFINITIONS[0].id)
 const activePageDef = computed(() => PAGE_DEFINITIONS.find(p => p.id === activePage.value))
 const isHome = computed(() => activePage.value === HOME_PAGE)
+const isFooter = computed(() => activePage.value === FOOTER_PAGE)
 
 // En modo automático el Home solo acepta bloques HTML, así que la zona `footer`
 // (debajo del catálogo) tiene sentido; en modo a medida el storefront lee
@@ -151,8 +163,25 @@ async function selectPage(pageId: number) {
 const homeModo = computed<HomeModo>(() => sectionsStore.homeModo)
 
 // Los bloques predefinidos solo se ofrecen donde el storefront los va a pintar:
-// en el Home automático los aporta el propio layout, no la plantilla.
-const showPredefinedBlocks = computed(() => !isHome.value || homeModo.value === 'plantilla')
+// en el Home automático los aporta el propio layout, no la plantilla; en el
+// pie de página por ahora solo se pintan componentes HTML.
+const showPredefinedBlocks = computed(() =>
+  !isFooter.value && (!isHome.value || homeModo.value === 'plantilla'),
+)
+
+// ── Modo del pie de página ────────────────────────────────────────────────────
+
+const footerModo = computed<FooterModo>(() => sectionsStore.footerModo)
+
+// ── Selector de modo (común) ──────────────────────────────────────────────────
+
+const modeOptions = computed(() => (isHome.value ? HOME_MODES : isFooter.value ? FOOTER_MODES : []))
+const currentModo = computed<string>(() => (isHome.value ? homeModo.value : footerModo.value))
+
+function selectModo(modo: string) {
+  if (isHome.value) selectHomeModo(modo as HomeModo)
+  else if (isFooter.value) sectionsStore.setFooterModo(modo as FooterModo)
+}
 
 function selectHomeModo(modo: HomeModo) {
   if (modo === homeModo.value) return
@@ -181,6 +210,11 @@ function selectHomeModo(modo: HomeModo) {
 }
 
 function emptyZoneMessage(ubicacion: ZoneKey): string {
+  if (isFooter.value) {
+    return footerModo.value === 'estandar'
+      ? 'Tu pie de página se arma solo con los datos de tu tienda. Para agregar contenido propio, elige «Estándar + bloques» o «A medida».'
+      : 'Agrega una sección y elige un componente HTML para tu pie de página.'
+  }
   if (isHome.value && homeModo.value !== 'plantilla') {
     const arriba = homeModo.value === 'catalogo'
       ? 'Tu home ya muestra el carrusel y tu catálogo de productos. Agrega una sección si quieres poner contenido propio justo debajo del carrusel.'

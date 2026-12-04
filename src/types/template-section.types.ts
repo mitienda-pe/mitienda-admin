@@ -88,6 +88,35 @@ export const HOME_MODES: HomeModeDefinition[] = [
   },
 ]
 
+/**
+ * Modo del pie de página (página 7). La barra de abajo (copyright, razón
+ * social, políticas, libro de reclamaciones) se pinta siempre, en los tres.
+ */
+export type FooterModo = 'estandar' | 'bloques' | 'a_medida'
+
+export const FOOTER_PAGE = 7
+
+export const FOOTER_MODES: { value: FooterModo; label: string; icon: string; descripcion: string }[] = [
+  {
+    value: 'estandar',
+    label: 'Estándar',
+    icon: 'pi pi-bolt',
+    descripcion: 'Se arma solo con la descripción de tu tienda, tus datos de contacto, tus locales y tus medios de pago.',
+  },
+  {
+    value: 'bloques',
+    label: 'Estándar + bloques',
+    icon: 'pi pi-plus-circle',
+    descripcion: 'El pie de página estándar, con tus bloques encima. Ideal para un banner, sellos o un mensaje propio.',
+  },
+  {
+    value: 'a_medida',
+    label: 'A medida',
+    icon: 'pi pi-th-large',
+    descripcion: 'Tus bloques reemplazan el pie de página. Abajo siempre quedan el copyright, tu razón social, las políticas y el libro de reclamaciones.',
+  },
+]
+
 /** Bloques que arma el storefront solo, en orden, según el modo. */
 export const HOME_AUTO_BLOCKS: Record<'auto' | 'catalogo', { codigo: string; label: string; icon: string }[]> = {
   catalogo: [
@@ -189,6 +218,9 @@ export const PAGE_DEFINITIONS: PageDefinition[] = [
   { id: 4, label: 'Carrito', zones: ['header', 'footer'] },
   { id: 5, label: 'Checkout', zones: ['header', 'footer'] },
   { id: 6, label: 'Pago Confirmado', zones: ['header', 'footer'] },
+  // No es una página: es el pie de página común a todo el sitio. Una sola zona;
+  // `footer` es solo la clave en el JSON (en esta página no hay "contenido").
+  { id: FOOTER_PAGE, label: 'Pie de página', zones: ['footer'] },
 ]
 
 export interface ColumnLayout {
