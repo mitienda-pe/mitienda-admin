@@ -1634,6 +1634,36 @@ const handleDebugPayments = async () => {
     isDebugLoading.value = false
   }
 }
+
+// Reintento manual del sync a NetSuite. El backend es idempotente (no duplica
+// la factura si ya existe) y actualiza el estado ERP de la orden.
+const isRetryingErpSync = ref(false)
+
+const handleRetryErpSync = async () => {
+  if (!order.value || isRetryingErpSync.value) return
+
+  isRetryingErpSync.value = true
+  try {
+    await apiClient.post(`/netsuite/sync-order/${order.value.id}`)
+    toast.add({
+      severity: 'success',
+      summary: 'Sincronizado',
+      detail: 'La orden se sincronizó con NetSuite',
+      life: 4000
+    })
+  } catch (err: any) {
+    toast.add({
+      severity: 'error',
+      summary: 'No se pudo sincronizar',
+      detail: err?.response?.data?.messages?.error || err.message || 'Error al sincronizar con NetSuite',
+      life: 8000
+    })
+  } finally {
+    // Con éxito o error, el estado ERP de la orden cambió: recargar.
+    await ordersStore.fetchOrder(order.value.id)
+    isRetryingErpSync.value = false
+  }
+}
 </script>
 
 <template>
@@ -2891,7 +2921,17 @@ const handleDebugPayments = async () => {
                   <!-- Success/Error Status -->
                   <div v-if="erpSyncData">
                     <div v-if="!erpSyncData.success && erpSyncData.error" class="mb-3">
-                      <p class="text-sm text-gray-500 mb-1">Error</p>
+                      <div class="flex items-center justify-between mb-1">
+                        <p class="text-sm text-gray-500">Error</p>
+                        <Button
+                          v-if="order.erp_sync?.status === 'error'"
+                          label="Reintentar sync"
+                          icon="pi pi-refresh"
+                          size="small"
+                          :loading="isRetryingErpSync"
+                          @click="handleRetryErpSync"
+                        />
+                      </div>
                       <div class="bg-red-50 border border-red-200 rounded-lg p-3">
                         <p class="text-sm text-red-800">{{ erpSyncData.error }}</p>
                       </div>
