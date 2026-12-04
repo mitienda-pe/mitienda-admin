@@ -3,6 +3,17 @@
 Generado con `scripts/changelog.sh` desde los conventional commits.
 No editar a mano: los cambios se pierden en la siguiente regeneracion.
 
+## [v2.100.0] - 2026-12-04
+
+### Novedades
+
+- **plantilla:** pestaña «Pie de página» con modo estándar, bloques o a medida ([`cf70445`](https://github.com/mitienda-pe/mitienda-admin/commit/cf7044560fcfb537f4ed20366e402ee55687019c))
+- **despacho:** cancelar el envío de Chazki desde el panel ([`3126e94`](https://github.com/mitienda-pe/mitienda-admin/commit/3126e94c994343924e611f6d53e6cdb3f8642dde))
+
+### Correcciones
+
+- **pedidos:** mostrar la referencia de pago junto al código de autorización ([`dfbd51b`](https://github.com/mitienda-pe/mitienda-admin/commit/dfbd51b69f644ba4bbf6cca8ebdc8d8b7a1f9d54))
+
 ## [v2.99.4] - 2026-12-03
 
 ### Novedades
