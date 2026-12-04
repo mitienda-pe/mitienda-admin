@@ -16,6 +16,7 @@ import Dialog from 'primevue/dialog'
 import InputText from 'primevue/inputtext'
 import Dropdown from 'primevue/dropdown'
 import Checkbox from 'primevue/checkbox'
+import CustomerAnalyticsPanel from '@/components/customers/CustomerAnalyticsPanel.vue'
 import type { CustomerAddress, CustomerAddressFormData } from '@/types/customer.types'
 
 const route = useRoute()
@@ -432,7 +433,11 @@ const setDefaultAddress = async (addressId: number) => {
     </div>
 
     <!-- Contenido del Cliente -->
-    <div v-else class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <template v-else>
+      <!-- Mini-dashboard del cliente -->
+      <CustomerAnalyticsPanel :customer-id="customerId" />
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <!-- Columna Principal -->
       <div class="lg:col-span-2 space-y-6">
         <!-- Pedidos del Cliente -->
@@ -676,33 +681,9 @@ const setDefaultAddress = async (addressId: number) => {
           </template>
         </Card>
 
-        <!-- Estadísticas -->
-        <Card>
-          <template #title>
-            <div class="flex items-center gap-2">
-              <i class="pi pi-chart-bar text-primary"></i>
-              Estadísticas
-            </div>
-          </template>
-          <template #content>
-            <div class="space-y-3">
-              <div class="flex justify-between items-center">
-                <span class="text-sm text-gray-500">Total de pedidos</span>
-                <span class="font-bold text-lg text-primary">
-                  {{ customer.total_orders || customer.orders?.length || 0 }}
-                </span>
-              </div>
-              <div v-if="customer.total_spent" class="flex justify-between items-center">
-                <span class="text-sm text-gray-500">Total gastado</span>
-                <span class="font-bold text-lg text-green-600">
-                  {{ formatCurrency(customer.total_spent) }}
-                </span>
-              </div>
-            </div>
-          </template>
-        </Card>
       </div>
-    </div>
+      </div>
+    </template>
 
     <!-- Address Dialog -->
     <Dialog

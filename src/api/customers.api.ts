@@ -9,6 +9,10 @@ import type {
   DocumentLookupResult
 } from '@/types/customer.types'
 import type { ApiResponse, PaginatedResponse } from '@/types/api.types'
+import type {
+  CustomersAnalytics,
+  CustomerDetailAnalytics
+} from '@/types/customer-analytics.types'
 
 export interface CustomersFilters {
   page?: number
@@ -248,6 +252,44 @@ export const customersApi = {
   async getStats(): Promise<ApiResponse<CustomerStats>> {
     const response = await apiClient.get('/customers/stats')
     return response.data
+  },
+
+  // ==========================================
+  // Analytics (dashboards de clientes)
+  // ==========================================
+
+  /**
+   * Dashboard de la cartera de clientes (vista de listado).
+   * Importes en neto (sin IGV).
+   */
+  async getCustomersAnalytics(
+    filters: { date_from?: string; date_to?: string; dormant_days?: number } = {}
+  ): Promise<ApiResponse<CustomersAnalytics>> {
+    const params = new URLSearchParams()
+    if (filters.date_from) params.append('date_from', filters.date_from)
+    if (filters.date_to) params.append('date_to', filters.date_to)
+    if (filters.dormant_days) params.append('dormant_days', filters.dormant_days.toString())
+
+    const qs = params.toString()
+    const response = await apiClient.get(`/customers/analytics${qs ? `?${qs}` : ''}`)
+    const normalized = response.data
+    if (normalized?.success && normalized?.data) {
+      return { success: true, data: normalized.data }
+    }
+    return { success: false, message: normalized?.message || 'Error al obtener analíticas de clientes' }
+  },
+
+  /**
+   * Dashboard de un cliente (ficha de detalle).
+   * Importes en neto (sin IGV).
+   */
+  async getCustomerAnalytics(id: number): Promise<ApiResponse<CustomerDetailAnalytics>> {
+    const response = await apiClient.get(`/customers/${id}/analytics`)
+    const normalized = response.data
+    if (normalized?.success && normalized?.data) {
+      return { success: true, data: normalized.data }
+    }
+    return { success: false, message: normalized?.message || 'Error al obtener analíticas del cliente' }
   },
 
   // ==========================================

@@ -15,6 +15,7 @@ import Dialog from 'primevue/dialog'
 import Calendar from 'primevue/calendar'
 import SelectButton from 'primevue/selectbutton'
 import { useToast } from 'primevue/usetoast'
+import CustomersAnalyticsPanel from '@/components/customers/CustomersAnalyticsPanel.vue'
 import type { Customer } from '@/types/customer.types'
 
 const router = useRouter()
@@ -175,6 +176,9 @@ const totalCustomers = computed(() => customersStore.pagination.total)
         />
       </div>
     </div>
+
+    <!-- Mini-dashboard de la cartera -->
+    <CustomersAnalyticsPanel />
 
     <!-- Búsqueda y Filtros -->
     <div class="flex flex-wrap gap-3 items-center">
