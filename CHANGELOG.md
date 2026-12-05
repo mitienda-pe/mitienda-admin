@@ -3,6 +3,14 @@
 Generado con `scripts/changelog.sh` desde los conventional commits.
 No editar a mano: los cambios se pierden en la siguiente regeneracion.
 
+## [v2.100.1] - 2026-12-05
+
+### Novedades
+
+- **pagos-y-facturas:** mostrar solo el último año de comprobantes ([`ccbad45`](https://github.com/mitienda-pe/mitienda-admin/commit/ccbad456597982bc89e9222140ce3af44ea753e6))
+- **clientes:** mini-dashboards de analytics en listado y ficha ([`7d3c44e`](https://github.com/mitienda-pe/mitienda-admin/commit/7d3c44e7cb0f71aed76dd28d53d43632330b80fa))
+- **pedidos:** botón Reintentar sync en la tarjeta de Sincronización ERP ([`875f063`](https://github.com/mitienda-pe/mitienda-admin/commit/875f0637601c43fcf0a3a097294b6c38c65b051a))
+
 ## [v2.100.0] - 2026-12-04
 
 ### Novedades
