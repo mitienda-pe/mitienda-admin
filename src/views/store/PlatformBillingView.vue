@@ -86,7 +86,7 @@
       <AppEmptyState
         v-else-if="!loading && !invoices.length"
         title="Sin comprobantes"
-        :description="origin || status ? 'No hay comprobantes con estos filtros' : 'Todavía no se ha emitido ningún comprobante a tu tienda'"
+        :description="origin || status ? 'No hay comprobantes con estos filtros' : 'No hay comprobantes emitidos a tu tienda en el último año'"
         icon="pi pi-file"
       />
 
@@ -170,7 +170,10 @@
         </Column>
       </DataTable>
 
-      <p class="text-xs text-secondary-500 mt-4">
+      <p v-if="since" class="text-xs text-secondary-500 mt-4">
+        Se muestran los comprobantes del último año (desde el {{ formatDate(since) }}) y los que aún tienen saldo pendiente.
+      </p>
+      <p class="text-xs text-secondary-500 mt-1">
         ¿Pagaste y aún figura pendiente? Puede tardar unos días en conciliarse. Si tienes dudas, escríbenos a soporte.
       </p>
     </div>
@@ -243,6 +246,7 @@ const error = ref<string | null>(null)
 const origin = ref<PlatformInvoiceOrigin | null>(null)
 const status = ref<'pendiente' | 'pagado' | null>(null)
 const page = ref(1)
+const since = ref<string | null>(null)
 
 // Cada comprobante va en su propia moneda (PEN o USD), no en la de venta de
 // la tienda: por eso no se usa formatCurrency().
@@ -280,6 +284,7 @@ async function loadInvoices() {
     if (!res.success) throw new Error(res.message || 'No se pudieron cargar los comprobantes')
     invoices.value = res.data ?? []
     pagination.value = { total: res.pagination?.total ?? invoices.value.length }
+    since.value = res.since ?? null
   } catch (e: any) {
     error.value = e?.response?.data?.message || e?.message || 'No se pudieron cargar los comprobantes'
   } finally {

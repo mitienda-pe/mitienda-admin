@@ -53,6 +53,8 @@ export interface PlatformInvoicesQuery {
 
 export interface PlatformInvoicesResponse extends ApiResponse<PlatformInvoice[]> {
   pagination?: { page: number; per_page: number; total: number; pages: number }
+  /** Primer día visible (último año); lo anterior solo aparece si tiene saldo. */
+  since?: string
 }
 
 export const platformBillingApi = {
