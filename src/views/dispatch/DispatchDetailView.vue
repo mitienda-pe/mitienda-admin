@@ -417,7 +417,7 @@ async function redispatchChazki() {
 }
 
 async function cancelChazki() {
-  if (!confirm('¿Cancelar el envío en Chazki? El código de seguimiento no se podrá volver a usar.')) return
+  if (!confirm('¿Cancelar el envío en Chazki? Después podrás volver a crearlo con el mismo código.')) return
 
   isCancellingChazki.value = true
   try {
