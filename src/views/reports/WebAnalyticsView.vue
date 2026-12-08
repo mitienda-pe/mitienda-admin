@@ -31,6 +31,10 @@
           placeholder="Elige el rango"
           class="w-64"
         />
+        <AskAssistantButton
+          :prompt="aiPrompt"
+          :disabled="loading || notConfigured"
+        />
         <Button
           icon="pi pi-download"
           :label="exporting ? 'Exportando...' : 'Exportar'"
@@ -188,6 +192,7 @@ import { GridComponent, TooltipComponent, LegendComponent } from 'echarts/compon
 import { CanvasRenderer } from 'echarts/renderers'
 import { webAnalyticsApi, type AnalyticsStats, type MetricItem, type FunnelStep } from '@/api/web-analytics.api'
 import MetricsCard from '@/components/analytics/MetricsCard.vue'
+import AskAssistantButton from '@/components/assistant/AskAssistantButton.vue'
 
 use([LineChart, GridComponent, TooltipComponent, LegendComponent, CanvasRenderer])
 
@@ -298,6 +303,18 @@ function getDateRange(period: string) {
 
   return { startAt, endAt, unit: unitForSpan(endAt - startAt) }
 }
+
+const isoDay = (ms: number) => {
+  const d = new Date(ms)
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+}
+
+// El asistente recibe el mismo rango que se ve; las cifras las consulta él.
+const aiPrompt = computed(() => {
+  const { startAt, endAt } = getDateRange(selectedPeriod.value)
+  return `Interpreta mi analítica web del ${isoDay(startAt)} al ${isoDay(endAt)}.`
+})
 
 const exportMenuItems = [
   {

@@ -85,14 +85,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import Sidebar from 'primevue/sidebar'
 import { useHelpDocs } from '@/composables/useHelpDocs'
 import { useAssistant } from '@/composables/useAssistant'
 import AssistantPanel from '@/components/assistant/AssistantPanel.vue'
 
 const { html, loading, error, isOpen, fetchDoc } = useHelpDocs()
-const { isAvailable } = useAssistant()
+const { isAvailable, focusRequests } = useAssistant()
 
 const TABS = [
   { id: 'doc', label: 'Esta pantalla', icon: 'pi pi-book' },
@@ -101,6 +101,12 @@ const TABS = [
 
 // Abre en la documentación: es lo que la mayoría viene a buscar y no cuesta nada.
 const tab = ref<'doc' | 'asistente'>('doc')
+
+// Un botón de la pantalla ("Interpretar con IA") abrió el asistente: se muestra
+// la conversación, no la documentación.
+watch(focusRequests, () => {
+  tab.value = 'asistente'
+})
 </script>
 
 <style scoped>

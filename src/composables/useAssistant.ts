@@ -3,6 +3,7 @@ import { useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth.store'
 import { useAdminStore } from '@/stores/admin.store'
 import { getDocSlugForRoute } from '@/config/help-docs.config'
+import { useHelpDocs } from '@/composables/useHelpDocs'
 import { assistantChangesApi, type PendingChange } from '@/api/assistant-changes.api'
 import { assistantTurnsApi, type AssistantVote } from '@/api/assistant-turns.api'
 
@@ -48,21 +49,26 @@ const sessionId = ref(generateId())
 const lastError = ref<string | null>(null)
 const pendingChanges = ref<PendingChange[]>([])
 const resolvingChange = ref<number | null>(null)
+/** Sube cada vez que una pantalla pide abrir el asistente: el panel de ayuda lo mira para cambiar de pestaña. */
+const focusRequests = ref(0)
 
 export function useAssistant() {
   const route = useRoute()
   const authStore = useAuthStore()
   const adminStore = useAdminStore()
 
+  const helpDocs = useHelpDocs()
+
   /**
-   * Quién ve el asistente.
-   *
-   * Arranca solo para el equipo —cuenta de superadmin, o impersonando una
-   * tienda— mientras se mide con comerciantes de verdad. Ampliar es cambiar esta
-   * condición; dejarlo detrás de una sola línea es lo que hace que apagarlo
-   * también sea una sola línea.
+   * Quién ve el asistente: toda tienda seleccionada (desde 2026-12-08; antes,
+   * solo el equipo). El equipo lo sigue viendo al impersonar. El gasto lo acota
+   * el tope diario por tienda del backend (mitienda-rag, merchant/cuota.ts).
+   * Dejarlo detrás de una sola línea es lo que hace que apagarlo también sea
+   * una sola línea.
    */
-  const isAvailable = computed(() => authStore.isSuperAdmin || adminStore.isImpersonating)
+  const isAvailable = computed(
+    () => !!authStore.selectedStore || authStore.isSuperAdmin || adminStore.isImpersonating
+  )
 
   const hasConversation = computed(() => messages.value.length > 0)
 
@@ -182,6 +188,19 @@ export function useAssistant() {
         }),
       })
 
+      if (response.status === 429) {
+        messages.value = messages.value.filter((m) => m.id !== replyId)
+        let motivo = 'Llegaste al límite de preguntas de hoy. Mañana se renueva.'
+        try {
+          const body = await response.json()
+          if (typeof body?.error === 'string') motivo = body.error
+        } catch {
+          // sin cuerpo: queda el mensaje genérico
+        }
+        lastError.value = motivo
+        return
+      }
+
       if (response.status === 401) {
         messages.value = messages.value.filter((m) => m.id !== replyId)
         lastError.value = 'Tu sesión expiró. Vuelve a entrar al panel.'
@@ -266,6 +285,20 @@ export function useAssistant() {
     }
   }
 
+  /**
+   * Abre el asistente desde una pantalla y le hace una pregunta.
+   *
+   * Lo usan los botones "Interpretar con IA": la pregunta lleva el período que
+   * se ve en pantalla y el asistente consulta los datos por su cuenta, no toma
+   * las cifras del navegador.
+   */
+  function ask(text: string) {
+    if (!isAvailable.value) return
+    helpDocs.open()
+    focusRequests.value++
+    void send(text)
+  }
+
   return {
     messages,
     isLoading,
@@ -275,6 +308,8 @@ export function useAssistant() {
     hasConversation,
     currentScreen,
     send,
+    ask,
+    focusRequests,
     reset,
     rate,
     pendingChanges,

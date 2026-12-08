@@ -14,13 +14,19 @@
           </span>
         </p>
       </div>
-      <DateRangeFilter
-        :date-from="dashboardStore.filters.dateFrom"
-        :date-to="dashboardStore.filters.dateTo"
-        :compare-enabled="dashboardStore.filters.compare"
-        @update:date-range="dashboardStore.setDateRange"
-        @update:compare="onCompareToggle"
-      />
+      <div class="flex flex-wrap items-center gap-3">
+        <AskAssistantButton
+          :prompt="`Interpreta mi dashboard del ${dashboardStore.filters.dateFrom} al ${dashboardStore.filters.dateTo}.`"
+          :disabled="dashboardStore.isLoading"
+        />
+        <DateRangeFilter
+          :date-from="dashboardStore.filters.dateFrom"
+          :date-to="dashboardStore.filters.dateTo"
+          :compare-enabled="dashboardStore.filters.compare"
+          @update:date-range="dashboardStore.setDateRange"
+          @update:compare="onCompareToggle"
+        />
+      </div>
     </div>
 
     <BenefitSlot class="mb-6" placement="dashboard" />
@@ -98,6 +104,7 @@ import { useAuthStore } from '@/stores/auth.store'
 import { useDashboardStore } from '@/stores/dashboard.store'
 import { AppErrorState } from '@/components/ui'
 import DateRangeFilter from '@/components/dashboard/DateRangeFilter.vue'
+import AskAssistantButton from '@/components/assistant/AskAssistantButton.vue'
 import ScorecardGrid from '@/components/dashboard/ScorecardGrid.vue'
 import SalesTrendChart from '@/components/dashboard/SalesTrendChart.vue'
 import MonthlySalesChart from '@/components/dashboard/MonthlySalesChart.vue'
