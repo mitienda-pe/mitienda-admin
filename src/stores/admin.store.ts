@@ -148,6 +148,18 @@ export const useAdminStore = defineStore('admin', () => {
         permissionsStore.clearPermissions()
         await permissionsStore.fetchPermissions()
 
+        // El plan también: resetTenantStores lo vacía en memoria, pero
+        // `plan_info` sigue en localStorage con el de la tienda anterior y el
+        // router lo restaura sin volver a pedirlo. Pasó al impersonar 4359
+        // (PDV con precios por mayor concedidos) y luego 377 (Medium): la ficha
+        // de producto montaba el editor de precios por mayor, el API respondía
+        // 403 y salía el modal de "Funcionalidad no disponible" con "Plan
+        // actual: PDV" en cada producto.
+        const { usePlanStore } = await import('./plan.store')
+        const planStore = usePlanStore()
+        planStore.clearPlan()
+        await planStore.fetchPlan()
+
         return true
       }
 
@@ -191,6 +203,9 @@ export const useAdminStore = defineStore('admin', () => {
 
         const { usePermissionsStore } = await import('./permissions.store')
         usePermissionsStore().clearPermissions()
+
+        const { usePlanStore } = await import('./plan.store')
+        usePlanStore().clearPlan()
 
         return true
       }
