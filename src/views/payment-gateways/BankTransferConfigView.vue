@@ -26,7 +26,7 @@
                   <label class="block text-sm font-medium text-secondary-700 mb-2">Tipo de documento</label>
                   <Dropdown
                     v-model="formData.document_type"
-                    :options="documentTypes"
+                    :options="documentTypeOptions"
                     optionLabel="label"
                     optionValue="value"
                     placeholder="Seleccionar"
@@ -35,7 +35,7 @@
                 </div>
                 <div>
                   <label class="block text-sm font-medium text-secondary-700 mb-2">Número de documento</label>
-                  <InputText v-model="formData.document_number" placeholder="12345678901" class="w-full" />
+                  <InputText v-model="formData.document_number" :placeholder="countryConfig.documentPlaceholder" class="w-full" />
                 </div>
               </div>
             </div>
@@ -48,19 +48,28 @@
                 <div>
                   <label class="block text-sm font-medium text-secondary-700 mb-2">Banco <span class="text-red-500">*</span></label>
                   <Dropdown
-                    v-model="formData.bank"
-                    :options="banks"
+                    v-if="bankOptions.length > 1"
+                    v-model="selectedBank"
+                    :options="bankOptions"
                     optionLabel="label"
                     optionValue="value"
                     placeholder="Seleccionar banco"
+                    filter
                     class="w-full"
+                  />
+                  <InputText
+                    v-if="selectedBank === OTHER_BANK || bankOptions.length <= 1"
+                    v-model="customBank"
+                    placeholder="Nombre del banco"
+                    class="w-full"
+                    :class="{ 'mt-2': bankOptions.length > 1 }"
                   />
                 </div>
                 <div>
                   <label class="block text-sm font-medium text-secondary-700 mb-2">Tipo de cuenta</label>
                   <Dropdown
                     v-model="formData.account_type"
-                    :options="accountTypes"
+                    :options="countryConfig.accountTypes"
                     optionLabel="label"
                     optionValue="value"
                     placeholder="Seleccionar"
@@ -71,9 +80,9 @@
                   <label class="block text-sm font-medium text-secondary-700 mb-2">Número de cuenta <span class="text-red-500">*</span></label>
                   <InputText v-model="formData.account_number" placeholder="Número de cuenta" class="w-full" />
                 </div>
-                <div>
-                  <label class="block text-sm font-medium text-secondary-700 mb-2">CCI (opcional)</label>
-                  <InputText v-model="formData.cci" placeholder="Código Interbancario" class="w-full" />
+                <div v-if="countryConfig.interbankCode || formData.cci">
+                  <label class="block text-sm font-medium text-secondary-700 mb-2">{{ countryConfig.interbankCode?.label ?? 'Código interbancario' }} (opcional)</label>
+                  <InputText v-model="formData.cci" :placeholder="countryConfig.interbankCode?.placeholder ?? 'Código interbancario'" class="w-full" />
                 </div>
               </div>
             </div>
@@ -131,10 +140,17 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, computed, onMounted, watch } from 'vue'
+import { reactive, ref, computed, onMounted, watch } from 'vue'
 import { useToast } from 'primevue/usetoast'
 import { useConfirm } from 'primevue/useconfirm'
 import { usePaymentGatewaysStore } from '@/stores/payment-gateways.store'
+import { useStoreConfigStore } from '@/stores/store-config.store'
+import {
+  OTHER_BANK,
+  getBankTransferConfig,
+  resolveSavedBank,
+  resolveSavedDocumentType
+} from '@/config/bank-transfer.config'
 import { useDirtyForm } from '@/composables/useDirtyForm'
 import Button from 'primevue/button'
 import Card from 'primevue/card'
@@ -148,34 +164,40 @@ import { UnsavedChangesBar } from '@/components/ui'
 const toast = useToast()
 const confirm = useConfirm()
 const store = usePaymentGatewaysStore()
+const configStore = useStoreConfigStore()
 const GATEWAY_CODE = 'bank-transfer'
 
-const documentTypes = [
-  { label: 'RUC', value: 'RUC' },
-  { label: 'DNI', value: 'DNI' },
-  { label: 'CE', value: 'CE' }
-]
+// Bancos, documentos y código interbancario según el país de la tienda
+// (tiendabox.co, tiendabox.ec, Costa Rica...). Sin país cargado se asume Perú.
+const countryConfig = computed(() => getBankTransferConfig(configStore.countryConfig?.iso2 ?? 'PE'))
 
-const banks = [
-  { label: 'BCP', value: 'BCP' },
-  { label: 'BBVA', value: 'BBVA' },
-  { label: 'Interbank', value: 'Interbank' },
-  { label: 'Scotiabank', value: 'Scotiabank' },
-  { label: 'BanBif', value: 'BanBif' },
-  { label: 'Banco de la Nación', value: 'BN' },
-  { label: 'Otro', value: 'Otro' }
-]
+const bankOptions = computed(() => [
+  ...countryConfig.value.banks.map(b => ({ label: b.label, value: b.value })),
+  { label: 'Otro banco', value: OTHER_BANK }
+])
 
-const accountTypes = [
-  { label: 'Cuenta Corriente', value: 'Corriente' },
-  { label: 'Cuenta de Ahorros', value: 'Ahorros' }
-]
+// Un tipo guardado que el catálogo del país no conoce se muestra igual.
+const documentTypeOptions = computed(() => {
+  const opts = countryConfig.value.documentTypes.map(d => ({ label: d.label, value: d.value }))
+  const current = formData.document_type
+  if (current && !opts.some(o => o.value === current)) opts.push({ label: current, value: current })
+  return opts
+})
+
+// El banco se edita como selección + texto libre ("Otro"); a la API va un solo
+// string en `bank`, que es lo que el storefront le muestra al comprador.
+const selectedBank = ref('')
+const customBank = ref('')
 
 const formData = reactive({
   holder_name: '',
-  document_type: 'RUC',
+  document_type: '',
   document_number: '',
-  bank: '',
+  bank: computed(() =>
+    selectedBank.value === OTHER_BANK || bankOptions.value.length <= 1
+      ? customBank.value.trim()
+      : selectedBank.value
+  ),
   account_type: 'Corriente',
   account_number: '',
   cci: '',
@@ -186,20 +208,26 @@ const { isDirty, reset: resetDirty } = useDirtyForm(() => formData)
 
 const isConfigured = computed(() => store.currentConfig?.gateway?.configured || false)
 
-watch(() => store.currentConfig, (config) => {
-  if (config?.credentials) {
-    const c = config.credentials as Record<string, any>
-    formData.holder_name = c.holder_name ?? ''
-    formData.document_type = c.document_type ?? 'RUC'
-    formData.document_number = c.document_number ?? ''
-    formData.bank = c.bank ?? ''
-    formData.account_type = c.account_type ?? 'Corriente'
-    formData.account_number = c.account_number ?? ''
-    formData.cci = c.cci ?? ''
-    formData.instructions = c.instructions ?? ''
-  }
+function loadFromConfig() {
+  const c = (store.currentConfig?.credentials ?? {}) as Record<string, any>
+  const cfg = countryConfig.value
+  const bank = resolveSavedBank(cfg.banks, c.bank)
+  selectedBank.value = bank.bank
+  customBank.value = bank.custom
+  formData.holder_name = c.holder_name ?? ''
+  formData.document_type = resolveSavedDocumentType(cfg.documentTypes, c.document_type) || cfg.documentTypes[0]?.value || ''
+  formData.document_number = c.document_number ?? ''
+  formData.account_type = c.account_type || cfg.accountTypes[0]?.value || ''
+  formData.account_number = c.account_number ?? ''
+  formData.cci = c.cci ?? ''
+  formData.instructions = c.instructions ?? ''
   resetDirty()
-}, { immediate: true })
+}
+
+// El país puede llegar después que la config de la pasarela: se recarga con
+// el catálogo correcto (solo si no hay cambios sin guardar).
+watch(() => store.currentConfig, loadFromConfig, { immediate: true })
+watch(() => configStore.countryConfig?.iso2, () => { if (!isDirty.value) loadFromConfig() })
 
 onMounted(() => { store.clearMessages() })
 
