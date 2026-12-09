@@ -183,6 +183,40 @@ describe('plan.store', () => {
       store.planInfo = makePlanInfo()
       expect(store.isRouteAccessible('/some-unknown-route')).toBe(true)
     })
+
+    describe('vitrina de la prueba gratis', () => {
+      const sinIntegraciones = (isTrial: boolean) => makePlanInfo({
+        plan: {
+          id: 1, plan_id: 8, name: 'Prueba Gratis',
+          expires_at: '2026-12-31', days_remaining: 14,
+          is_trial: isTrial, status: isTrial ? 'trial' : 'active'
+        },
+        modules: [
+          { code: 'mod_integraciones', name: 'Integraciones', group: 'Integraciones', enabled: false, minimum_plan: 'Medium' }
+        ]
+      })
+
+      it('la prueba entra a proveedores y al asistente sin el módulo', () => {
+        const store = usePlanStore()
+        store.planInfo = sinIntegraciones(true)
+        expect(store.isRouteAccessible('/integrations/providers')).toBe(true)
+        expect(store.isRouteAccessible('/integrations/providers/mailchimp')).toBe(true)
+        expect(store.isRouteAccessible('/integrations/asistente/conocimiento')).toBe(true)
+      })
+
+      it('el resto de /integrations sigue cerrado en la prueba', () => {
+        const store = usePlanStore()
+        store.planInfo = sinIntegraciones(true)
+        expect(store.isRouteAccessible('/integrations/dashboard')).toBe(false)
+        expect(store.isRouteAccessible('/integrations/webhooks')).toBe(false)
+      })
+
+      it('un plan pagado sin el módulo no hereda la vitrina', () => {
+        const store = usePlanStore()
+        store.planInfo = sinIntegraciones(false)
+        expect(store.isRouteAccessible('/integrations/providers')).toBe(false)
+      })
+    })
   })
 
   // ── getModuleForRoute ─────────────────────────────────────

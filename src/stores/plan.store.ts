@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { planApi } from '@/api/plan.api'
 import type { StorePlanInfo, PlanModule, SubscriptionHistoryItem } from '@/types/plan.types'
-import { MODULE_ROUTE_MAP, ALWAYS_ACCESSIBLE_ROUTES } from '@/config/plan-modules.config'
+import { MODULE_ROUTE_MAP, ALWAYS_ACCESSIBLE_ROUTES, FREE_TRIAL_SHOWCASE_ROUTES } from '@/config/plan-modules.config'
 
 const CACHE_TTL = 5 * 60 * 1000 // 5 minutes
 const STORAGE_KEY = 'plan_info'
@@ -70,6 +70,9 @@ export const usePlanStore = defineStore('plan', () => {
 
     // Always-accessible routes
     if (ALWAYS_ACCESSIBLE_ROUTES.some(r => routeMatchesPrefix(routePath, r))) return true
+
+    // La prueba gratis recorre estas vitrinas aunque no tenga el módulo
+    if (isPlanTrial.value && FREE_TRIAL_SHOWCASE_ROUTES.some(r => routeMatchesPrefix(routePath, r))) return true
 
     // Check each module's routes
     for (const [moduleCode, paths] of Object.entries(MODULE_ROUTE_MAP)) {

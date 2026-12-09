@@ -2,6 +2,7 @@
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useIntegrationProvidersStore } from '@/stores/integration-providers.store'
+import { usePlanStore } from '@/stores/plan.store'
 import { useToast } from 'primevue/usetoast'
 import { AppButton, AppBadge, AppErrorState } from '@/components/ui'
 import InputText from 'primevue/inputtext'
@@ -9,10 +10,12 @@ import Password from 'primevue/password'
 import Checkbox from 'primevue/checkbox'
 import Dropdown from 'primevue/dropdown'
 import type { IntegrationProviderField } from '@/types/integration-provider.types'
+import type { PlanModule } from '@/types/plan.types'
 
 const route = useRoute()
 const router = useRouter()
 const store = useIntegrationProvidersStore()
+const planStore = usePlanStore()
 const toast = useToast()
 
 const code = computed(() => route.params.code as string)
@@ -93,6 +96,30 @@ const hasCredentialFields = computed(() => (provider.value?.config_fields?.lengt
  * providers el toggle es el alta, y el backend lo resuelve creando la fila prendida.
  */
 const canToggle = computed(() => isConfigured.value || !hasCredentialFields.value)
+
+/**
+ * El plan no alcanza para activarla (`can_activate`, resuelto por el backend).
+ * El caso típico es la prueba gratis: llega hasta acá para ver qué pide la
+ * integración, pero no la activa. Se esconden solo las acciones que prenden algo
+ * —«Activar» y el primer «Guardar»—: pausar o actualizar lo que ya estaba
+ * configurado tiene que seguir funcionando.
+ */
+const isPlanLocked = computed(() => provider.value?.can_activate === false)
+const showToggle = computed(() => canToggle.value && (isEnabled.value || !isPlanLocked.value))
+const showSave = computed(() => hasCredentialFields.value && (isConfigured.value || !isPlanLocked.value))
+
+function showUpgrade() {
+  const p = provider.value
+  if (!p) return
+  const synthetic: PlanModule = {
+    code: `integration_${p.code}`,
+    name: p.name,
+    group: 'Integraciones',
+    enabled: false,
+    minimum_plan: p.min_plan ?? null,
+  }
+  planStore.showUpgradeModal(synthetic)
+}
 
 /**
  * El Asistente IA indexa el catálogo en el backend RAG, y la API no publica el
@@ -300,7 +327,7 @@ async function handleDelete() {
               {{ isEnabled ? 'Activo' : 'Pausado' }}
             </AppBadge>
           </div>
-          <div v-if="canToggle" class="flex gap-2">
+          <div v-if="showToggle" class="flex gap-2">
             <AppButton
               :variant="isEnabled ? 'secondary' : 'primary'"
               size="small"
@@ -328,6 +355,33 @@ async function handleDelete() {
               </p>
             </div>
           </div>
+        </div>
+
+        <!-- El plan no alcanza: se puede mirar, no activar -->
+        <div
+          v-if="isPlanLocked"
+          class="bg-amber-50 border border-amber-200 rounded-lg p-4 flex items-start justify-between gap-4"
+        >
+          <div class="flex items-start gap-2">
+            <i class="pi pi-lock text-amber-500 mt-0.5" />
+            <div>
+              <p class="text-sm font-medium text-amber-800">
+                Disponible desde el plan {{ provider.min_plan }}
+              </p>
+              <p class="text-sm text-amber-700 mt-1">
+                <template v-if="planStore.isPlanTrial">
+                  Durante la prueba gratis puedes ver cómo funciona esta integración y qué
+                  datos pide, pero para activarla necesitas contratar un plan.
+                </template>
+                <template v-else>
+                  Tu plan actual no incluye esta integración. Cambia de plan para activarla.
+                </template>
+              </p>
+            </div>
+          </div>
+          <AppButton variant="primary" size="small" @click="showUpgrade">
+            Ver planes
+          </AppButton>
         </div>
 
         <!-- Activado pero el indexado no va a ocurrir: decirlo, no dejar un spinner -->
@@ -484,7 +538,7 @@ async function handleDelete() {
         <div class="flex items-center justify-between">
           <div class="flex gap-2">
             <AppButton
-              v-if="hasCredentialFields"
+              v-if="showSave"
               variant="primary"
               @click="handleSave"
               :loading="store.isSaving"

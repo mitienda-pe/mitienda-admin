@@ -113,3 +113,21 @@ export const ALWAYS_ACCESSIBLE_ROUTES = [
   // menos un reporte asignado, así que no hay ruta visible sin habilitación.
   '/reports/custom'
 ]
+
+/**
+ * Rutas que una tienda en prueba gratis puede abrir aunque su plan no traiga el
+ * módulo. Son vitrina: se ve todo lo que la plataforma ofrece y qué plan lo
+ * habilita, pero activar lo decide el backend proveedor por proveedor
+ * (`can_activate`). Por eso solo se abren pantallas cuyo backend ya niega la
+ * activación por su cuenta.
+ *
+ * `/integrations/asistente` va porque el Asistente IA, en beta, sí se puede
+ * activar en la prueba, y sus pantallas de conocimiento y conversaciones
+ * cuelgan de `/integrations`.
+ *
+ * Espejo de `ModuleRoutes::$freeTrialShowcase` en la API.
+ */
+export const FREE_TRIAL_SHOWCASE_ROUTES = [
+  '/integrations/providers',
+  '/integrations/asistente',
+]

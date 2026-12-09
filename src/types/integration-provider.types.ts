@@ -53,6 +53,13 @@ export interface IntegrationProvider extends IntegrationIndexingStatus {
    * también quien lo hace cumplir: esta vista pinta el candado, no lo decide.
    */
   min_plan?: string | null
+  /**
+   * Si ESTA tienda puede activarla, ya resuelto por `IntegrationPlanGate`. Es lo
+   * que cubre la prueba gratis, que no está en la escala Micro→Large: ve todo y
+   * solo activa lo que no tiene piso. Ausente en tarjetas que arma el panel
+   * (pasarelas, couriers), que tienen su propio gate.
+   */
+  can_activate?: boolean
   last_success_at?: string | null
   last_failure_at?: string | null
   last_error?: string | null

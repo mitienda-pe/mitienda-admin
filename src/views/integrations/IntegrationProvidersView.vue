@@ -54,11 +54,17 @@ const currentPlanRank = computed(() => {
 /**
  * ¿El plan de la tienda se queda corto para este proveedor?
  *
- * Fuera de la jerarquía (`Prueba Gratis`, `PDV`, `Plan a la medida`…) devuelve
- * false, igual que el backend: son 72 tiendas vigentes, 63 de ellas en prueba, y
- * rankearlas a ojo les cambiaría el acceso sin que nadie lo decidiera.
+ * Manda `can_activate`, que el backend resuelve para esta tienda: es lo que
+ * cubre la prueba gratis (ve todo, activa solo lo que no tiene piso), que no
+ * está en la escala Micro→Large y por ranking pasaría.
+ *
+ * El ranking queda para las tarjetas sin `can_activate`: hoy, ninguna con
+ * `min_plan` (pasarelas y couriers las arma el panel y no traen piso).
+ * Fuera de la jerarquía (`PDV`, `Plan a la medida`…) devuelve false, igual que
+ * el backend.
  */
 function planFallsShort(provider: IntegrationProvider): boolean {
+  if (provider.can_activate !== undefined) return !provider.can_activate
   const min = provider.min_plan
   if (!min) return false
   if (!currentPlanRank.value) return false
