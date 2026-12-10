@@ -218,7 +218,11 @@ export interface CatalogPreferences {
   /** Numeración en Productos → Orden: 0 = automática (1..N), 1 = propia */
   order_numbering?: number
   hide_out_of_stock: number
-  pricing_mode: number // 0 = con IGV (default), 1 = sin IGV
+  pricing_mode: number // cómo se cargan precios en la importación: 0 = con IGV (default), 1 = sin IGV
+  /** Desglose de IGV (subtotal sin IGV + IGV) al comprador y en el pedido: 1 = mostrar (default), 0 = ocultar. Solo presentación. */
+  show_tax_breakdown?: number
+  /** Solo lectura: la tienda emite comprobantes electrónicos, el desglose no se puede ocultar. */
+  tax_breakdown_locked?: boolean
   layout_width: number // 0 = contained (1280px), 1 = fluid (100%)
   pdp_layout: number // qué se fija: 0 = la info (default), 1 = las fotos, 2 = nada
   pdp_description: number // 0 = bajo las fotos (default), 1 = bajo la info
@@ -239,6 +243,7 @@ export const DEFAULT_CATALOG_PREFERENCES: CatalogPreferences = {
   product_order: 1,
   hide_out_of_stock: 1,
   pricing_mode: 0,
+  show_tax_breakdown: 1,
   layout_width: 0,
   pdp_layout: 0,
   pdp_description: 0,

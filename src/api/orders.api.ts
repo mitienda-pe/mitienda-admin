@@ -358,6 +358,8 @@ export const ordersApi = {
           : parseFloat(shipping.cost || '0'),
         shipping: parseFloat(shipping.cost || '0'), // Mantener por compatibilidad
         tax: parseFloat(rawData.tax ?? '0'),
+        // Solo `false` explícito oculta: un API viejo sin el campo sigue mostrando.
+        show_tax_breakdown: rawData.show_tax_breakdown !== false,
         total: parseFloat(rawData.total_amount || '0'),
         rounding_amount: rawData.rounding_amount !== undefined && rawData.rounding_amount !== null
           ? parseFloat(rawData.rounding_amount)

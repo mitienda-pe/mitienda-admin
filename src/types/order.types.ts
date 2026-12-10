@@ -14,6 +14,8 @@ export interface Order {
   shipping: number
   shipping_cost?: number
   tax: number
+  /** false = la tienda no discrimina IGV: se ocultan subtotal sin IGV e IGV (los montos siguen viniendo). */
+  show_tax_breakdown?: boolean
   total: number
   rounding_amount?: number // Monto del redondeo aplicado (puede ser positivo o negativo)
   total_after_rounding?: number // Total después de aplicar el redondeo

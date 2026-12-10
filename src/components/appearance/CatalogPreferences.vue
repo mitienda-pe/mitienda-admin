@@ -168,6 +168,11 @@ const hideOutOfStockBool = computed({
   get: () => props.preferences.hide_out_of_stock === 1,
   set: (val: boolean) => emit('update:field', 'hide_out_of_stock', val ? 1 : 0),
 })
+
+const showTaxBreakdownBool = computed({
+  get: () => (props.preferences.show_tax_breakdown ?? 1) === 1,
+  set: (val: boolean) => emit('update:field', 'show_tax_breakdown', val ? 1 : 0),
+})
 </script>
 
 <template>
@@ -952,7 +957,8 @@ const hideOutOfStockBool = computed({
         Modo de precios
       </label>
       <p class="text-xs text-gray-400 mb-3">
-        Define cual precio ingresas normalmente. El otro se calculara automaticamente.
+        Define qué precio ingresas al importar productos; el otro se calcula solo.
+        No cambia lo que ve el comprador.
       </p>
       <div class="grid grid-cols-2 gap-3 max-w-md">
         <button
@@ -991,6 +997,43 @@ const hideOutOfStockBool = computed({
             class="pi pi-check-circle absolute top-2 right-2 text-primary text-sm"
           />
         </button>
+      </div>
+    </div>
+
+    <!-- Divider -->
+    <hr class="border-gray-100" />
+
+    <!-- Desglose de IGV al comprador -->
+    <div>
+      <div class="flex items-center justify-between gap-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700">
+            Mostrar el IGV en el carrito y en los pedidos
+          </label>
+          <p class="text-xs text-gray-400 mt-0.5">
+            Apágalo si tu negocio no discrimina el IGV (por ejemplo, Nuevo RUS).
+            Solo se oculta la línea de IGV: los precios y totales no cambian.
+          </p>
+          <p v-if="preferences.tax_breakdown_locked" class="text-xs text-amber-600 mt-1">
+            Tu tienda emite comprobantes electrónicos, que detallan el IGV: no se puede ocultar.
+          </p>
+        </div>
+        <div class="flex items-center gap-3 shrink-0">
+          <span
+            class="text-xs font-medium px-2 py-0.5 rounded-full"
+            :class="
+              showTaxBreakdownBool
+                ? 'bg-green-100 text-green-700'
+                : 'bg-amber-100 text-amber-700'
+            "
+          >
+            {{ showTaxBreakdownBool ? 'Visible' : 'Oculto' }}
+          </span>
+          <InputSwitch
+            v-model="showTaxBreakdownBool"
+            :disabled="preferences.tax_breakdown_locked"
+          />
+        </div>
       </div>
     </div>
 

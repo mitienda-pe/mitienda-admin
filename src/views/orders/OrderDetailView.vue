@@ -2649,8 +2649,8 @@ const handleRetryErpSync = async () => {
                         </td>
                       </tr>
 
-                      <!-- Subtotal sin IGV -->
-                      <tr class="border-t-2 border-gray-300">
+                      <!-- Subtotal sin IGV e IGV: ocultos si la tienda no discrimina IGV -->
+                      <tr v-if="order.show_tax_breakdown !== false" class="border-t-2 border-gray-300">
                         <td class="px-6 py-3 text-sm text-gray-700">
                           Subtotal (sin IGV):
                         </td>
@@ -2660,7 +2660,7 @@ const handleRetryErpSync = async () => {
                       </tr>
 
                       <!-- IGV (18%) -->
-                      <tr>
+                      <tr v-if="order.show_tax_breakdown !== false">
                         <td class="px-6 py-3 text-sm text-gray-700">
                           IGV (18%):
                         </td>
