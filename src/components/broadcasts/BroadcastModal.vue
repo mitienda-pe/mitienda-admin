@@ -72,11 +72,12 @@ const store = useBroadcastsStore()
 
 const current = computed(() => store.currentModal)
 
-// En la pantalla de suscripción no se muestra ningún modal: el aviso de plan
-// vencido puede ser no cerrable (desde el día 5) y taparía justo el formulario
-// para pagar o cambiar la tarjeta. Las barras sí siguen visibles ahí.
+// En las pantallas de suscripción y de elegir plan no se muestra ningún modal:
+// el aviso de plan vencido puede ser no cerrable (desde el día 5) y taparía
+// justo el formulario para pagar. Las barras sí siguen visibles ahí.
+const PAYMENT_SCREENS = ['store-subscription', 'store-plans']
 const route = useRoute()
-const onPaymentScreen = computed(() => route.name === 'store-subscription')
+const onPaymentScreen = computed(() => PAYMENT_SCREENS.includes(String(route.name)))
 
 const waitSeconds = computed(() =>
   current.value ? store.secondsUntilClosable(current.value) : 0

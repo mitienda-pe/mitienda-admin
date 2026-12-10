@@ -65,6 +65,7 @@ export const USER_ALWAYS_ACCESSIBLE_ROUTES = [
   '/my-stores',
   '/store-selection',
   '/store/subscription',
+  '/store/plans',
   '/store/payments'
 ]
 

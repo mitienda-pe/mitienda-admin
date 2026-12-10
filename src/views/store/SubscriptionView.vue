@@ -8,10 +8,17 @@
           Estado de tu plan, uso y historial de pagos
         </p>
       </div>
-      <router-link to="/store/payments" class="text-sm text-primary hover:underline flex items-center gap-1">
-        <i class="pi pi-file text-xs"></i>
-        Pagos y facturas
-      </router-link>
+      <div class="flex items-center gap-4">
+        <router-link to="/store/payments" class="text-sm text-primary hover:underline flex items-center gap-1">
+          <i class="pi pi-file text-xs"></i>
+          Pagos y facturas
+        </router-link>
+        <AppButton
+          :label="planStore.isPlanTrial ? 'Elegir un plan' : 'Renovar o cambiar plan'"
+          icon="pi pi-star"
+          @click="router.push('/store/plans')"
+        />
+      </div>
     </div>
 
     <!-- Loading -->
@@ -188,9 +195,10 @@
 
 <script setup lang="ts">
 import { computed, onMounted, defineComponent } from 'vue'
+import { useRouter } from 'vue-router'
 import { usePlanStore } from '@/stores/plan.store'
 import { useFormatters } from '@/composables/useFormatters'
-import { AppBadge, AppEmptyState, AppErrorState } from '@/components/ui'
+import { AppBadge, AppButton, AppEmptyState, AppErrorState } from '@/components/ui'
 import PaymentMethodCard from './components/PaymentMethodCard.vue'
 import ProgramCard from './components/ProgramCard.vue'
 import ProgressSpinner from 'primevue/progressspinner'
@@ -198,6 +206,7 @@ import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
 
 const planStore = usePlanStore()
+const router = useRouter()
 const { formatDate, formatCurrency } = useFormatters()
 
 const activeSubscription = computed(() =>

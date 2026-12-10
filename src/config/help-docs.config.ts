@@ -108,6 +108,7 @@ export const routeToDocMap: [string, string][] = [
   ['/store/tiktok', '12-configuracion/07-tiktok'],
   ['/store/users', '12-configuracion/08-usuarios-equipo'],
   ['/store/subscription', '12-configuracion/10-suscripcion'],
+  ['/store/plans', '19-planes-y-precios'],
   ['/store/doppler', '13-integraciones/04-email-marketing'],
 
   // Cuenta

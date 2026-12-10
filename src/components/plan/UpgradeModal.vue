@@ -60,8 +60,8 @@
           Cerrar
         </AppButton>
         <AppButton variant="primary" @click="openPlans">
-          <i class="pi pi-external-link mr-2"></i>
-          Ver Planes
+          <i class="pi pi-star mr-2"></i>
+          Ver planes
         </AppButton>
       </div>
     </template>
@@ -72,9 +72,11 @@
 import { computed } from 'vue'
 import Dialog from 'primevue/dialog'
 import { AppButton } from '@/components/ui'
+import { useRouter } from 'vue-router'
 import { usePlanStore } from '@/stores/plan.store'
 
 const planStore = usePlanStore()
+const router = useRouter()
 
 const PLAN_PILL_STYLES: Record<string, string> = {
   Small: 'bg-sky-100 text-sky-700',
@@ -88,7 +90,7 @@ const planPillClasses = computed(() => {
 })
 
 function openPlans() {
-  window.open('https://mitienda.pe/planes', '_blank')
   planStore.hideUpgradeModal()
+  router.push('/store/plans')
 }
 </script>

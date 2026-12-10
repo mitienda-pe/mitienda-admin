@@ -102,6 +102,7 @@ export const ALWAYS_ACCESSIBLE_ROUTES = [
   '/customers',
   '/store/addresses',
   '/store/subscription',
+  '/store/plans',
   '/store/payments',
   '/profile',
   '/store-selection',

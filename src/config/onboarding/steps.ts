@@ -61,7 +61,7 @@ export const ONBOARDING_STEPS: OnboardingStepDefinition[] = [
     title: 'Elige tu plan',
     why: 'Escoge un plan antes de que termine tu prueba gratis para no perder ventas.',
     icon: 'pi pi-star',
-    route: '/store/subscription',
+    route: '/store/plans',
     guideUrl: `${HELP_BASE}/19-planes-y-precios`
   }
 ]
