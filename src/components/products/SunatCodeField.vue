@@ -181,8 +181,8 @@ const path = (item: SunatCatalogProduct) =>
           </p>
         </div>
         <div class="flex gap-1 shrink-0">
-          <AppButton variant="text" size="small" @click="editing = true">Cambiar</AppButton>
-          <AppButton variant="text" size="small" @click="clear">Quitar</AppButton>
+          <AppButton variant="text" size="small" label="Cambiar" class="whitespace-nowrap" @click="editing = true" />
+          <AppButton variant="text" size="small" label="Quitar" class="whitespace-nowrap" @click="clear" />
         </div>
       </div>
     </div>
@@ -220,22 +220,33 @@ const path = (item: SunatCatalogProduct) =>
         </template>
       </AutoComplete>
 
-      <div class="flex items-center gap-2 mt-1.5">
+      <!-- Con `label` y no por slot: el slot reemplaza el interior del botón de
+           PrimeVue (se pierde el ícono y el texto se parte en varias líneas). -->
+      <div class="flex flex-wrap items-center gap-2 mt-2">
         <AppButton
           v-if="productName.trim()"
-          variant="text"
+          variant="outlined"
           size="small"
           icon="pi pi-sparkles"
+          label="Sugerir según el nombre"
+          class="whitespace-nowrap"
           :loading="suggesting"
           @click="suggest"
-        >
-          Sugerir según el nombre
-        </AppButton>
-        <AppButton v-if="editing" variant="text" size="small" @click="editing = false">Cancelar</AppButton>
+        />
+        <AppButton
+          v-if="editing"
+          variant="text"
+          size="small"
+          label="Cancelar"
+          class="whitespace-nowrap"
+          @click="editing = false"
+        />
       </div>
 
       <div v-if="suggestions.length" class="mt-1 border border-gray-200 rounded-lg divide-y">
-        <p class="px-3 py-1.5 text-xs text-gray-500">Sugerencias para «{{ suggestedFor }}»</p>
+        <p class="px-3 py-1.5 text-xs text-gray-500 truncate" :title="suggestedFor">
+          Sugerencias para «{{ suggestedFor }}»
+        </p>
         <button
           v-for="item in suggestions"
           :key="item.code"
@@ -250,7 +261,7 @@ const path = (item: SunatCatalogProduct) =>
           <span class="block text-xs text-gray-500 truncate">{{ path(item) }}</span>
         </button>
       </div>
-      <p v-else-if="suggestedFor && !suggesting" class="text-xs text-gray-500 mt-1">
+      <p v-else-if="suggestedFor && !suggesting" class="text-xs text-gray-500 mt-1 break-words">
         No hay sugerencias para «{{ suggestedFor }}». Busca con una palabra más general.
       </p>
     </div>
