@@ -3,6 +3,12 @@
 Generado con `scripts/changelog.sh` desde los conventional commits.
 No editar a mano: los cambios se pierden en la siguiente regeneracion.
 
+## [v2.101.1] - 2026-12-11
+
+### Correcciones
+
+- **productos:** botón "Sugerir según el nombre" partido en varias líneas y sin borde ([`639b843`](https://github.com/mitienda-pe/mitienda-admin/commit/639b84349752374d7477672097261217168bc216))
+
 ## [v2.101.0] - 2026-12-11
 
 ### Novedades
