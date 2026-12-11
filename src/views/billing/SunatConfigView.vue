@@ -60,8 +60,42 @@
           <div class="space-y-4">
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">RUC *</label>
-              <InputText v-model="form.ruc_emisor" class="w-full" placeholder="20123456789" maxlength="11" />
+              <div class="flex gap-2">
+                <InputText
+                  v-model="form.ruc_emisor"
+                  class="w-full"
+                  placeholder="20123456789"
+                  maxlength="11"
+                  inputmode="numeric"
+                />
+                <Button
+                  label="Consultar SUNAT"
+                  icon="pi pi-search"
+                  outlined
+                  class="shrink-0"
+                  :loading="consultandoRuc"
+                  :disabled="!/^\d{11}$/.test(form.ruc_emisor)"
+                  @click="consultarRuc(true)"
+                />
+              </div>
+              <p class="text-xs text-gray-500 mt-1">
+                Con el RUC completamos razón social, domicilio fiscal y ubigeo desde SUNAT.
+              </p>
             </div>
+            <Message v-if="rucAviso" :severity="rucAviso.severity" :closable="false">
+              {{ rucAviso.texto }}
+            </Message>
+            <Message v-if="rucDiferencias.length" severity="info" :closable="false">
+              <div class="space-y-2">
+                <p>SUNAT tiene datos distintos a los registrados:</p>
+                <ul class="list-disc pl-5 text-sm">
+                  <li v-for="d in rucDiferencias" :key="d.campo">
+                    <strong>{{ d.etiqueta }}:</strong> {{ d.sunat }}
+                  </li>
+                </ul>
+                <Button label="Usar los datos de SUNAT" size="small" outlined @click="aplicarDiferencias" />
+              </div>
+            </Message>
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">Razón social *</label>
               <InputText v-model="form.razon_social" class="w-full" placeholder="MI EMPRESA S.A.C." />
@@ -340,8 +374,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useBillingStore } from '@/stores/billing.store'
+import { billingApi } from '@/api/billing.api'
+import type { RucLookupResult } from '@/types/billing.types'
 import { useConfirm } from 'primevue/useconfirm'
 import Button from 'primevue/button'
 import Card from 'primevue/card'
@@ -372,7 +408,8 @@ const form = reactive({
   razon_social: '',
   nombre_comercial: '',
   direccion: '',
-  ubigeo: '150101',
+  // Sin default: un 150101 precargado se guardaba sin que nadie lo mirara.
+  ubigeo: '',
   departamento: '',
   provincia: '',
   distrito: '',
@@ -439,6 +476,115 @@ onMounted(async () => {
     form.distrito = company.distrito || ''
     form.sol_user = company.sol_user || ''
   }
+
+  // Empresa sin registrar: arrancar con lo que la tienda ya tiene en su ficha
+  // y completar el resto desde SUNAT.
+  const defaults = billingStore.sunatConfig?.store_defaults
+  if (!isConfigured.value && defaults) {
+    form.ruc_emisor = form.ruc_emisor || defaults.ruc || ''
+    form.razon_social = form.razon_social || defaults.razon_social || ''
+  }
+  if (!isConfigured.value && /^\d{11}$/.test(form.ruc_emisor)) {
+    await consultarRuc(false)
+  }
+  rucListo.value = true
+})
+
+// ---------- Consulta del RUC a SUNAT (Decolecta) ----------
+
+const consultandoRuc = ref(false)
+const rucListo = ref(false)
+const rucConsultado = ref('')
+const rucAviso = ref<{ severity: 'warn' | 'error' | 'success'; texto: string } | null>(null)
+
+type CampoFiscal = 'razon_social' | 'direccion' | 'ubigeo' | 'departamento' | 'provincia' | 'distrito'
+const ETIQUETAS: Record<CampoFiscal, string> = {
+  razon_social: 'Razón social',
+  direccion: 'Domicilio fiscal',
+  ubigeo: 'Ubigeo',
+  departamento: 'Departamento',
+  provincia: 'Provincia',
+  distrito: 'Distrito',
+}
+const rucDiferencias = ref<{ campo: CampoFiscal; etiqueta: string; sunat: string }[]>([])
+
+/**
+ * Trae la ficha RUC y llena el paso 1.
+ *
+ * Sin empresa registrada, SUNAT manda: se pisa todo, incluida la razón social
+ * que vino de la tienda (suele ser el nombre comercial). Con empresa ya
+ * registrada solo se llenan los vacíos; lo que difiere se ofrece aparte para
+ * no cambiar en silencio datos con los que ya se emite.
+ */
+async function consultarRuc(manual: boolean) {
+  const ruc = form.ruc_emisor.trim()
+  if (!/^\d{11}$/.test(ruc)) return
+
+  consultandoRuc.value = true
+  rucAviso.value = null
+  rucDiferencias.value = []
+  try {
+    const response = await billingApi.lookupDocument(ruc, 'ruc')
+    const data = response.data as RucLookupResult | undefined
+    if (!response.success || !data?.razonSocial) {
+      rucAviso.value = { severity: 'warn', texto: 'SUNAT no devolvió datos para ese RUC. Completa los campos a mano.' }
+      return
+    }
+    rucConsultado.value = ruc
+
+    const sunat: Record<CampoFiscal, string> = {
+      razon_social: (data.razonSocial || '').trim(),
+      direccion: (data.direccion || '').trim(),
+      ubigeo: (data.ubigeo || '').replace(/\D/g, ''),
+      departamento: (data.departamento || '').trim(),
+      provincia: (data.provincia || '').trim(),
+      distrito: (data.distrito || '').trim(),
+    }
+
+    for (const campo of Object.keys(sunat) as CampoFiscal[]) {
+      const valor = sunat[campo]
+      if (!valor) continue
+      if (!isConfigured.value || !form[campo].trim()) {
+        form[campo] = valor
+      } else if (form[campo].trim().toUpperCase() !== valor.toUpperCase()) {
+        rucDiferencias.value.push({ campo, etiqueta: ETIQUETAS[campo], sunat: valor })
+      }
+    }
+
+    const estado = (data.estado || '').toUpperCase()
+    const condicion = (data.condicion || '').toUpperCase()
+    if (estado && estado !== 'ACTIVO') {
+      rucAviso.value = { severity: 'error', texto: `SUNAT reporta este RUC como ${estado}. No podrás emitir comprobantes con él.` }
+    } else if (condicion && condicion !== 'HABIDO') {
+      rucAviso.value = { severity: 'warn', texto: `SUNAT reporta este RUC como ${condicion}. Revisa tu situación antes de emitir.` }
+    } else if (!sunat.ubigeo) {
+      rucAviso.value = { severity: 'warn', texto: 'SUNAT no informó el ubigeo de este RUC. Complétalo a mano.' }
+    } else if (manual && !rucDiferencias.value.length) {
+      rucAviso.value = { severity: 'success', texto: `Datos de ${sunat.razon_social} cargados desde SUNAT.` }
+    }
+  } catch (err: any) {
+    const mensaje = err?.response?.data?.messages?.error || err?.response?.data?.message
+    rucAviso.value = {
+      severity: 'warn',
+      texto: mensaje
+        ? `${mensaje}. Completa los campos a mano.`
+        : 'No pudimos consultar SUNAT en este momento. Completa los campos a mano.',
+    }
+  } finally {
+    consultandoRuc.value = false
+  }
+}
+
+function aplicarDiferencias() {
+  for (const d of rucDiferencias.value) form[d.campo] = d.sunat
+  rucDiferencias.value = []
+}
+
+// Al terminar de tipear un RUC nuevo se consulta solo; el botón queda para
+// reintentar o para traer los datos de un RUC ya registrado.
+watch(() => form.ruc_emisor, (ruc) => {
+  if (!rucListo.value || consultandoRuc.value) return
+  if (/^\d{11}$/.test(ruc) && ruc !== rucConsultado.value) consultarRuc(false)
 })
 
 function onCertificateSelected(event: Event) {
