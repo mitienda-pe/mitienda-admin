@@ -3,6 +3,22 @@
 Generado con `scripts/changelog.sh` desde los conventional commits.
 No editar a mano: los cambios se pierden en la siguiente regeneracion.
 
+## [v2.101.0] - 2026-12-11
+
+### Novedades
+
+- **productos:** código de producto SUNAT en la ficha, con buscador del Catálogo N.° 25 ([`d4ffcbe`](https://github.com/mitienda-pe/mitienda-admin/commit/d4ffcbe4d3d5e13c6ca715bc5b21524c196f7535))
+- **planes:** pantalla "Elige tu plan" para pagar el plan con tarjeta ([`984ab16`](https://github.com/mitienda-pe/mitienda-admin/commit/984ab16be6e7bfe2dd97c45264a633592020c429))
+- **catalogo:** interruptor para ocultar el IGV en el carrito y los pedidos ([`f85d9ec`](https://github.com/mitienda-pe/mitienda-admin/commit/f85d9ec7ef3efd5bc88c509b41e35703e3a9de76))
+- **transferencia:** bancos por país (Colombia, Ecuador, Costa Rica y LATAM) ([`d80f8ec`](https://github.com/mitienda-pe/mitienda-admin/commit/d80f8ec09d85cdb8379c3deb458bae1a3f523c12))
+- **integraciones:** la prueba gratis entra a proveedores en modo vitrina ([`6b36d32`](https://github.com/mitienda-pe/mitienda-admin/commit/6b36d320a92c5a91712555314dfc15291ab008c2))
+- **asistente:** abierto a todas las tiendas y botones "Interpretar con IA" ([`d4cb205`](https://github.com/mitienda-pe/mitienda-admin/commit/d4cb205729e682b5ab57b0694367e2a010092156))
+
+### Correcciones
+
+- **impersonacion:** la tienda impersonada ya no hereda el plan de la anterior ([`3abea04`](https://github.com/mitienda-pe/mitienda-admin/commit/3abea040e89cca58a00725c9424f34c17549cf32))
+- **despacho:** el aviso de cancelar Chazki ya no dice que el código no se reutiliza ([`739730f`](https://github.com/mitienda-pe/mitienda-admin/commit/739730fa203f0910a4a8291842620d67c5dfffac))
+
 ## [v2.100.1] - 2026-12-05
 
 ### Novedades
