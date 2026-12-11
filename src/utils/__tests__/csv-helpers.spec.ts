@@ -1,5 +1,12 @@
 import { describe, it, expect } from 'vitest'
-import { parseCsvString, parseCsvNumber, detectCsvDelimiter, findCsvColumn } from '../csv-helpers'
+import {
+  parseCsvString,
+  parseCsvNumber,
+  detectCsvDelimiter,
+  findCsvColumn,
+  parseSunatCode,
+  getColumnGroups,
+} from '../csv-helpers'
 
 describe('detectCsvDelimiter', () => {
   it('detecta coma', () => {
@@ -101,5 +108,45 @@ describe('findCsvColumn', () => {
 
   it('devuelve undefined con una cabecera desconocida', () => {
     expect(findCsvColumn('columna_inventada')).toBeUndefined()
+  })
+})
+
+describe('parseSunatCode', () => {
+  it('acepta los 8 digitos tal cual', () => {
+    expect(parseSunatCode('53101602')).toEqual({ code: '53101602' })
+  })
+
+  it('normaliza lo que Excel hace con una columna numerica', () => {
+    expect(parseSunatCode('53101602.0')).toEqual({ code: '53101602' })
+    expect(parseSunatCode('5.3101602E+07')).toEqual({ code: '53101602' })
+    expect(parseSunatCode(' 5310 1602 ')).toEqual({ code: '53101602' })
+  })
+
+  it('rechaza largos distintos de 8', () => {
+    expect(parseSunatCode('5310160')).toHaveProperty('error')
+    expect(parseSunatCode('531016021')).toHaveProperty('error')
+    expect(parseSunatCode('camisa')).toHaveProperty('error')
+  })
+
+  it('rechaza codigos de categoria (terminan en 00)', () => {
+    const r = parseSunatCode('53101600')
+    expect(r).toHaveProperty('error')
+    expect('error' in r && r.error).toContain('categoria')
+  })
+})
+
+describe('columna codigo_sunat', () => {
+  it('reconoce las cabeceras habituales', () => {
+    for (const h of ['codigo_sunat', 'Codigo de producto SUNAT', 'CÓDIGO SUNAT', 'UNSPSC', 'sunat_code']) {
+      expect(findCsvColumn(h)?.key).toBe('codigo_sunat')
+    }
+  })
+
+  it('solo se ofrece en tiendas de Peru', () => {
+    const keys = (isPeru: boolean) =>
+      getColumnGroups('edit', { isPeru }).flatMap(g => g.columns.map(c => c.key))
+    expect(keys(true)).toContain('codigo_sunat')
+    expect(keys(false)).not.toContain('codigo_sunat')
+    expect(keys(false)).toContain('sku')
   })
 })

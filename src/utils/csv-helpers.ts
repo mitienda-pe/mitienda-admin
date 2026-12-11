@@ -10,6 +10,8 @@ export interface CsvColumnDef {
   editOnly?: boolean
   /** Formato esperado del valor; se muestra bajo la columna al armar la plantilla. */
   hint?: string
+  /** Solo tiene sentido en tiendas de Perú (p. ej. el código SUNAT). */
+  peruOnly?: boolean
 }
 
 export const CSV_COLUMNS: CsvColumnDef[] = [
@@ -24,6 +26,9 @@ export const CSV_COLUMNS: CsvColumnDef[] = [
   { key: 'afectacion', apiField: 'tax_affectation', label: 'Afectacion IGV (1=Afecto,2=Exonerado,3=Inafecto)', required: false, type: 'number', group: 'Precios' },
   // ICBPER (Ley 30884): bolsa plastica. Monto fijo por bolsa (S/ 0.50) encima del IGV.
   { key: 'icbper', apiField: 'icbper', label: 'Bolsa plastica / ICBPER (0/1)', required: false, type: 'boolean', group: 'Precios' },
+  // Catalogo N.° 25 de SUNAT: desde enero de 2027 SUNAT rechaza la boleta o
+  // factura con un codigo que no existe. El servidor valida que exista.
+  { key: 'codigo_sunat', apiField: 'sunat_code', label: 'Codigo de producto SUNAT', required: false, type: 'string', group: 'Facturacion', peruOnly: true, hint: '8 dígitos del Catálogo N.° 25 (p. ej. 53101602). Búscalo en la ficha de cualquier producto.' },
   // Inventario
   { key: 'stock', apiField: 'stock', label: 'Stock', required: true, type: 'number', group: 'Inventario' },
   { key: 'stock_ilimitado', apiField: 'unlimited_stock', label: 'Stock Ilimitado (0/1)', required: false, type: 'boolean', group: 'Inventario' },
@@ -93,6 +98,11 @@ const HEADER_ALIASES: Record<string, string> = {
   id_producto: 'id',
   producto_sku: 'sku',
   nombre_del_producto: 'nombre',
+  codigo_producto_sunat: 'codigo_sunat',
+  codigo_de_producto_sunat: 'codigo_sunat',
+  cod_sunat: 'codigo_sunat',
+  sunat: 'codigo_sunat',
+  unspsc: 'codigo_sunat',
 }
 
 // llave normalizada => definicion de columna (key, label y alias del apiField)
@@ -304,10 +314,14 @@ export function downloadBlob(blob: Blob, filename: string): void {
 
 // ── Column Grouping Helper ──
 
-export function getColumnGroups(mode: 'create' | 'edit'): { group: string; columns: CsvColumnDef[] }[] {
-  const filtered = mode === 'create'
-    ? CSV_COLUMNS.filter(c => !c.editOnly)
-    : CSV_COLUMNS
+export function getColumnGroups(
+  mode: 'create' | 'edit',
+  opts: { isPeru?: boolean } = {}
+): { group: string; columns: CsvColumnDef[] }[] {
+  const isPeru = opts.isPeru ?? true
+  const filtered = CSV_COLUMNS
+    .filter(c => mode === 'edit' || !c.editOnly)
+    .filter(c => isPeru || !c.peruOnly)
 
   const groups = new Map<string, CsvColumnDef[]>()
   for (const col of filtered) {
@@ -316,4 +330,28 @@ export function getColumnGroups(mode: 'create' | 'edit'): { group: string; colum
     groups.set(col.group, list)
   }
   return Array.from(groups.entries()).map(([group, columns]) => ({ group, columns }))
+}
+
+// ── Codigo de producto SUNAT ──
+
+/**
+ * Lee el codigo SUNAT de una celda. Excel suele convertir la columna a numero
+ * ("53101602.0", "5.3101602E+07") o la deja con espacios/puntos de miles; todo
+ * eso se normaliza a los 8 digitos. La existencia en el catalogo la valida el
+ * servidor al guardar.
+ */
+export function parseSunatCode(value: string): { code: string } | { error: string } {
+  let v = value.trim().replace(/\s/g, '')
+  if (/^\d+(\.\d+)?e\+?\d+$/i.test(v)) {
+    const n = Number(v)
+    if (Number.isInteger(n)) v = String(n)
+  }
+  v = v.replace(/[.,]0+$/, '').replace(/[.\-]/g, '')
+  if (!/^\d{8}$/.test(v)) {
+    return { error: `Codigo SUNAT no valido: "${value}". Debe tener 8 digitos` }
+  }
+  if (v.endsWith('00')) {
+    return { error: `"${v}" es una categoria del Catalogo N.° 25, no un producto (los codigos de producto no terminan en 00)` }
+  }
+  return { code: v }
 }

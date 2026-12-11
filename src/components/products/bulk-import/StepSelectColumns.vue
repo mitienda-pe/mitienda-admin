@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import Checkbox from 'primevue/checkbox'
 import Button from 'primevue/button'
 import { getColumnGroups, REQUIRED_COLUMNS } from '@/utils/csv-helpers'
+import { useStoreConfigStore } from '@/stores/store-config.store'
 
 interface Props {
   mode: 'create' | 'edit'
@@ -19,7 +20,8 @@ const emit = defineEmits<{
   downloadTemplate: []
 }>()
 
-const groups = computed(() => getColumnGroups(props.mode))
+const storeConfigStore = useStoreConfigStore()
+const groups = computed(() => getColumnGroups(props.mode, { isPeru: storeConfigStore.isPeru }))
 
 // Columns that are always selected and locked
 const lockedColumns = computed(() => {

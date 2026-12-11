@@ -92,6 +92,15 @@
                   @click="runBulk('unpublish')"
                 />
                 <Button
+                  v-if="storeConfigStore.isPeru"
+                  label="Código SUNAT"
+                  icon="pi pi-file-check"
+                  size="small"
+                  outlined
+                  :disabled="!!bulkRunning"
+                  @click="openSunatDialog"
+                />
+                <Button
                   label="Eliminar"
                   icon="pi pi-trash"
                   size="small"
@@ -157,13 +166,53 @@
         </div>
       </div>
 
+    <!-- Código SUNAT para varios productos a la vez -->
+    <Dialog
+      v-model:visible="sunatDialog"
+      modal
+      header="Código de producto SUNAT"
+      :style="{ width: '36rem' }"
+      :breakpoints="{ '640px': '95vw' }"
+    >
+      <p class="text-sm text-secondary-600 mb-4">
+        Se asignará a
+        <strong>{{ selected.length }} {{ selected.length === 1 ? 'producto' : 'productos' }}</strong>
+        y reemplaza el código que ya tuvieran. Úsalo con productos del mismo tipo: filtra por
+        categoría y por "Sin código", selecciona y asigna.
+      </p>
+      <SunatCodeField
+        v-model="sunatCodeToApply"
+        input-id="bulk-sunat-code"
+        :product-name="selected[0]?.name ?? ''"
+      />
+      <template #footer>
+        <Button label="Cancelar" text :disabled="bulkRunning === 'set_sunat_code'" @click="sunatDialog = false" />
+        <Button
+          v-if="selectedHaveSunatCode"
+          label="Quitar el código"
+          severity="danger"
+          outlined
+          :loading="bulkRunning === 'set_sunat_code' && !sunatCodeToApply"
+          :disabled="!!bulkRunning"
+          @click="applySunatCode(null)"
+        />
+        <Button
+          label="Asignar"
+          icon="pi pi-check"
+          :loading="bulkRunning === 'set_sunat_code' && !!sunatCodeToApply"
+          :disabled="!sunatCodeToApply || !!bulkRunning"
+          @click="applySunatCode(sunatCodeToApply)"
+        />
+      </template>
+    </Dialog>
+
     <BenefitSlot class="mt-6" placement="products" />
   </div>
 </template>
 
 <script setup lang="ts">
 import BenefitSlot from '@/components/benefits/BenefitSlot.vue'
-import { onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useToast } from 'primevue/usetoast'
 import { useConfirm } from 'primevue/useconfirm'
 import SelectButton from 'primevue/selectbutton'
@@ -177,9 +226,13 @@ import SearchBar from '@/components/common/SearchBar.vue'
 import ProductCard from '@/components/products/ProductCard.vue'
 import ProductsTable from '@/components/products/ProductsTable.vue'
 import ProductFilters from '@/components/products/ProductFilters.vue'
+import SunatCodeField from '@/components/products/SunatCodeField.vue'
+import Dialog from 'primevue/dialog'
+import { useStoreConfigStore } from '@/stores/store-config.store'
 
 const productsStore = useProductsStore()
 const catalogStore = useCatalogStore()
+const storeConfigStore = useStoreConfigStore()
 const toast = useToast()
 const confirm = useConfirm()
 
@@ -209,7 +262,7 @@ watch(viewMode, (mode) => {
 })
 
 // ── Acciones masivas ────────────────────────────────────────────────
-type BulkAction = 'publish' | 'unpublish' | 'delete'
+type BulkAction = 'publish' | 'unpublish' | 'delete' | 'set_sunat_code'
 const selected = ref<Product[]>([])
 const bulkRunning = ref<BulkAction | null>(null)
 
@@ -221,17 +274,18 @@ const bulkMessages: Record<BulkAction, (n: number) => string> = {
   publish: n => `${n} ${n === 1 ? 'producto publicado' : 'productos publicados'}`,
   unpublish: n => `${n} ${n === 1 ? 'producto ocultado' : 'productos ocultados'}`,
   delete: n => `${n} ${n === 1 ? 'producto eliminado' : 'productos eliminados'}`,
+  set_sunat_code: n => `Código SUNAT actualizado en ${n} ${n === 1 ? 'producto' : 'productos'}`,
 }
 
-const runBulk = async (action: BulkAction) => {
-  if (!selected.value.length || bulkRunning.value) return
+const runBulk = async (action: BulkAction, extra: { sunat_code?: string | null } = {}) => {
+  if (!selected.value.length || bulkRunning.value) return false
   bulkRunning.value = action
   try {
     const ids = selected.value.map(p => p.id)
-    const result = await productsStore.batchAction(action, ids)
+    const result = await productsStore.batchAction(action, ids, extra)
     if (!result.success) {
       toast.add({ severity: 'error', summary: 'Error', detail: result.message, life: 5000 })
-      return
+      return false
     }
     toast.add({
       severity: 'success',
@@ -241,8 +295,27 @@ const runBulk = async (action: BulkAction) => {
       life: 4000,
     })
     selected.value = []
+    return true
   } finally {
     bulkRunning.value = null
+  }
+}
+
+// ── Código SUNAT en lote ────────────────────────────────────────────
+const sunatDialog = ref(false)
+const sunatCodeToApply = ref<string | null>(null)
+const selectedHaveSunatCode = computed(() => selected.value.some(p => !!p.sunat_code))
+
+const openSunatDialog = () => {
+  // Si todos comparten el mismo código se muestra ese; si no, se empieza vacío.
+  const codes = new Set(selected.value.map(p => p.sunat_code || null))
+  sunatCodeToApply.value = codes.size === 1 ? [...codes][0] : null
+  sunatDialog.value = true
+}
+
+const applySunatCode = async (code: string | null) => {
+  if (await runBulk('set_sunat_code', { sunat_code: code })) {
+    sunatDialog.value = false
   }
 }
 

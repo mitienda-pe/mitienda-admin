@@ -18,6 +18,7 @@ import {
   downloadBlob,
   normalizeUnit,
   findCsvColumn,
+  parseSunatCode,
   type CsvColumnDef,
 } from '@/utils/csv-helpers'
 
@@ -210,6 +211,7 @@ export function useBulkImport() {
         case 'precio': row1.push('49.90'); row2.push('129.90'); break
         case 'afectacion': row1.push('1'); row2.push('1'); break
         case 'icbper': row1.push('0'); row2.push('0'); break
+        case 'codigo_sunat': row1.push('53101602'); row2.push('53101502'); break
         case 'stock': row1.push('100'); row2.push('50'); break
         case 'stock_ilimitado': row1.push('0'); row2.push('0'); break
         case 'descripcion': row1.push('Camiseta de algodon 100%'); row2.push('Jean clasico corte recto'); break
@@ -408,6 +410,10 @@ export function useBulkImport() {
               `Unidad de venta no valida: "${value}". Use: ${[...saleUnitCodes.value].join(', ')}`
             )
           }
+        } else if (colDef.key === 'codigo_sunat') {
+          const parsed = parseSunatCode(value)
+          if ('code' in parsed) mapped.sunat_code = parsed.code
+          else errors.push(parsed.error)
         } else if (colDef.key === 'unidad_dimensiones') {
           const normalized = normalizeUnit(value, 'dimension')
           if (normalized) {

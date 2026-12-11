@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import { productsApi, type ProductsFilters } from '@/api/products.api'
+import { productsApi, type ProductsFilters, type ProductBatchAction } from '@/api/products.api'
 import type { Product, ProductFilters } from '@/types/product.types'
 
 export const useProductsStore = defineStore('products', () => {
@@ -23,7 +23,8 @@ export const useProductsStore = defineStore('products', () => {
     brandId: null,
     productTypeId: null,
     published: null,
-    stockStatus: 'all'
+    stockStatus: 'all',
+    sunatCode: 'all'
   })
 
   // Getters
@@ -48,7 +49,8 @@ export const useProductsStore = defineStore('products', () => {
         brand_id: filters.value.brandId || undefined,
         product_type_id: filters.value.productTypeId || undefined,
         published: filters.value.published,
-        stock_status: filters.value.stockStatus
+        stock_status: filters.value.stockStatus,
+        sunat_code: filters.value.sunatCode
       }
 
       const response = await productsApi.getProducts(apiFilters)
@@ -145,7 +147,8 @@ export const useProductsStore = defineStore('products', () => {
       brandId: null,
       productTypeId: null,
       published: null,
-      stockStatus: 'all'
+      stockStatus: 'all',
+      sunatCode: 'all'
     }
     fetchProducts()
   }
@@ -218,12 +221,26 @@ export const useProductsStore = defineStore('products', () => {
     }
   }
 
-  async function batchAction(action: 'publish' | 'unpublish' | 'delete', ids: number[]) {
+  async function batchAction(
+    action: ProductBatchAction,
+    ids: number[],
+    extra: { sunat_code?: string | null } = {}
+  ) {
     try {
-      const response = await productsApi.batchAction(action, ids)
+      const response = await productsApi.batchAction(action, ids, extra)
       const affected = new Set(response.data?.ids ?? [])
 
-      if (action === 'delete') {
+      if (action === 'set_sunat_code') {
+        const sunatCode = extra.sunat_code ?? null
+        products.value = products.value.map(p =>
+          affected.has(p.id) ? { ...p, sunat_code: sunatCode } : p
+        )
+        // Con el filtro "Sin código" activo, los que ya tienen código salen de la lista.
+        if (filters.value.sunatCode === 'missing' && sunatCode) {
+          products.value = products.value.filter(p => !affected.has(p.id))
+          pagination.value.total = Math.max(pagination.value.total - affected.size, 0)
+        }
+      } else if (action === 'delete') {
         products.value = products.value.filter(p => !affected.has(p.id))
         pagination.value.total = Math.max(pagination.value.total - affected.size, 0)
       } else {
@@ -235,7 +252,8 @@ export const useProductsStore = defineStore('products', () => {
 
       return { success: true, updated: affected.size, skipped: response.data?.skipped?.length ?? 0 }
     } catch (err: any) {
-      const message = err.response?.data?.messages?.error || err.response?.data?.message || 'No se pudo aplicar la acción'
+      const msgs = err.response?.data?.messages
+      const message = msgs?.error || msgs?.sunat_code || err.response?.data?.message || 'No se pudo aplicar la acción'
       console.error('Error en acción masiva de productos:', err)
       return { success: false, updated: 0, skipped: 0, message }
     }

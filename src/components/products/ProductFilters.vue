@@ -83,6 +83,20 @@
         />
       </div>
 
+      <!-- Código de producto SUNAT (solo Perú) -->
+      <div v-if="storeConfigStore.isPeru" class="flex-1">
+        <label class="block text-sm font-medium text-secondary-700 mb-2">Código SUNAT</label>
+        <Dropdown
+          v-model="localFilters.sunatCode"
+          :options="sunatCodeOptions"
+          option-label="label"
+          option-value="value"
+          placeholder="Todos"
+          class="w-full"
+          @change="applyFilters"
+        />
+      </div>
+
       <!-- Botón limpiar -->
       <div>
         <Button label="Limpiar" icon="pi pi-filter-slash" outlined @click="clearFilters" />
@@ -97,6 +111,7 @@ import Dropdown from 'primevue/dropdown'
 import Button from 'primevue/button'
 import { useCatalogStore } from '@/stores/catalog.store'
 import { useProductTypeStore } from '@/stores/product-type.store'
+import { useStoreConfigStore } from '@/stores/store-config.store'
 import type { Category, ProductFilters } from '@/types/product.types'
 
 interface Props {
@@ -112,6 +127,7 @@ const emit = defineEmits<Emits>()
 
 const catalogStore = useCatalogStore()
 const productTypeStore = useProductTypeStore()
+const storeConfigStore = useStoreConfigStore()
 
 onMounted(() => {
   productTypeStore.fetchTypes()
@@ -149,6 +165,12 @@ const publishedOptions = [
   { label: 'No publicados', value: false }
 ]
 
+const sunatCodeOptions = [
+  { label: 'Todos', value: 'all' },
+  { label: 'Sin código', value: 'missing' },
+  { label: 'Con código', value: 'present' }
+]
+
 const stockOptions = [
   { label: 'Todos', value: 'all' },
   { label: 'En stock', value: 'in_stock' },
@@ -171,7 +193,8 @@ const clearFilters = () => {
     brandId: null,
     productTypeId: null,
     published: null,
-    stockStatus: 'all'
+    stockStatus: 'all',
+    sunatCode: 'all'
   }
   applyFilters()
 }

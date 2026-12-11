@@ -28,6 +28,8 @@ export interface RelatedProductsPayload {
   items: RelatedProductItem[]
 }
 
+export type ProductBatchAction = 'publish' | 'unpublish' | 'delete' | 'set_sunat_code'
+
 export interface ProductsFilters {
   page?: number
   limit?: number
@@ -37,6 +39,7 @@ export interface ProductsFilters {
   product_type_id?: number | null
   published?: boolean | null
   stock_status?: 'all' | 'in_stock' | 'limited' | 'out_of_stock'
+  sunat_code?: 'all' | 'missing' | 'present'
   /** Resuelve productos puntuales por ID, sin paginar el catálogo entero. */
   ids?: number[]
 }
@@ -217,6 +220,9 @@ export const productsApi = {
     }
     if (filters.stock_status && filters.stock_status !== 'all') {
       params.append('stock_status', filters.stock_status)
+    }
+    if (filters.sunat_code && filters.sunat_code !== 'all') {
+      params.append('sunat_code', filters.sunat_code)
     }
 
     const response = await apiClient.get(`/products?${params.toString()}`)
@@ -574,10 +580,11 @@ export const productsApi = {
 
   // Acción masiva desde el listado: publicar, ocultar (despublicar) o eliminar
   async batchAction(
-    action: 'publish' | 'unpublish' | 'delete',
-    ids: number[]
+    action: ProductBatchAction,
+    ids: number[],
+    extra: { sunat_code?: string | null } = {}
   ): Promise<ApiResponse<{ action: string; updated: number; ids: number[]; skipped: number[] }>> {
-    const response = await apiClient.post('/products/batch-action', { action, ids })
+    const response = await apiClient.post('/products/batch-action', { action, ids, ...extra })
     return {
       success: true,
       data: response.data?.data,

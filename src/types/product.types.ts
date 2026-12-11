@@ -243,7 +243,11 @@ export interface ProductFilters {
   productTypeId: number | null
   published: boolean | null
   stockStatus: 'all' | 'in_stock' | 'limited' | 'out_of_stock'
+  /** Código de producto SUNAT (solo Perú): sin asignar / asignado. */
+  sunatCode?: SunatCodeFilter
 }
+
+export type SunatCodeFilter = 'all' | 'missing' | 'present'
 
 export interface ProductsState {
   products: Product[]
