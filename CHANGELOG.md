@@ -3,6 +3,12 @@
 Generado con `scripts/changelog.sh` desde los conventional commits.
 No editar a mano: los cambios se pierden en la siguiente regeneracion.
 
+## [v2.102.0] - 2026-12-11
+
+### Novedades
+
+- **productos:** código SUNAT en la importación masiva y asignación en lote ([`0bedf7f`](https://github.com/mitienda-pe/mitienda-admin/commit/0bedf7f22d1d98fbcee9ffbcb272e0c1074d018a))
+
 ## [v2.101.1] - 2026-12-11
 
 ### Correcciones
