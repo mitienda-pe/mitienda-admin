@@ -117,6 +117,8 @@ export function normalizeProduct(rawData: any): Product {
     tax_affectation: rawData.tax_affectation !== undefined ? toInt(rawData.tax_affectation) : 1,
     // Bolsa plastica afecta a ICBPER (Ley 30884)
     icbper: toBool(rawData.icbper),
+    // Código de producto SUNAT (Catálogo N.° 25); null = sin asignar.
+    sunat_code: rawData.sunat_code || null,
     // Indica si el producto usa variantes (precio/stock por variante): de el
     // dependen el editor de variantes y el ocultado del precio/stock general.
     has_variation_attributes: toBool(rawData.has_variation_attributes),
@@ -337,7 +339,9 @@ export const productsApi = {
       'height', 'width', 'length', 'dimensions_unit', 'weight', 'weight_unit',
       'unit_code', 'unit_content',
       'facebook_category_id', 'google_category_id',
-      'shipping_conversion_factor', 'product_type_id', 'delivery_mode'
+      'shipping_conversion_factor', 'product_type_id', 'delivery_mode',
+      // Código de producto SUNAT: null también viaja (lo quita).
+      'sunat_code'
     ] as const
     for (const key of directFields) {
       if ((data as any)[key] !== undefined) payload[key] = (data as any)[key]

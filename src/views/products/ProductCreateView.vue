@@ -19,6 +19,7 @@ import Checkbox from 'primevue/checkbox'
 import Button from 'primevue/button'
 import { useToast } from 'primevue/usetoast'
 import type { ProductCreatePayload } from '@/types/product.types'
+import SunatCodeField from '@/components/products/SunatCodeField.vue'
 import { useFormatters } from '@/composables/useFormatters'
 
 const { currencyIso, currencySymbol } = useFormatters()
@@ -50,6 +51,7 @@ const form = ref<ProductCreatePayload>({
   cost: null,
   tax_affectation: 1,
   icbper: false, // Bolsa plástica afecta a ICBPER (Ley 30884)
+  sunat_code: null,
   igv_percent: storeConfigStore.taxRatePercent,
   stock: undefined,
   unlimited_stock: false,
@@ -446,6 +448,11 @@ const handleSave = async () => {
             <span class="block text-sm font-medium text-gray-700">Bolsa plástica (ICBPER)</span>
             <span class="block text-xs text-gray-500">Cobra S/ 0.50 por unidad además del IGV (Ley N.° 30884).</span>
           </label>
+        </div>
+
+        <!-- Código de producto SUNAT (Catálogo N.° 25): va en la boleta y la factura. -->
+        <div v-if="storeConfigStore.isPeru" class="mb-4">
+          <SunatCodeField v-model="form.sunat_code" input-id="sunat-code" :product-name="form.name" />
         </div>
 
         <div class="grid grid-cols-2 gap-4">

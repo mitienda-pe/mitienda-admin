@@ -712,6 +712,15 @@
                   </label>
                 </div>
 
+                <!-- Código de producto SUNAT (Catálogo N.° 25): va en la boleta y la factura. -->
+                <div v-if="storeConfigStore.isPeru" class="mb-3">
+                  <SunatCodeField
+                    v-model="form.sunat_code"
+                    input-id="edit-sunat-code"
+                    :product-name="form.name"
+                  />
+                </div>
+
                 <!-- Precio/costo manual: solo sin variaciones. Con variantes el
                      precio y costo se definen por variante (panel "Variantes");
                      la afectación IGV de arriba sí es del producto y se mantiene. -->
@@ -1262,6 +1271,7 @@ import { useStoreConfigStore } from '@/stores/store-config.store'
 import { usePlanStore } from '@/stores/plan.store'
 import { useProductTypeStore } from '@/stores/product-type.store'
 import { productsApi } from '@/api/products.api'
+import SunatCodeField from '@/components/products/SunatCodeField.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -1387,6 +1397,7 @@ const form = ref<FormState>({
   cost: null,
   tax_affectation: 1,
   icbper: false, // Bolsa plástica afecta a ICBPER (Ley 30884)
+  sunat_code: null,
   igv_percent: storeConfigStore.taxRatePercent,
   stock: undefined,
   unlimited_stock: false,
@@ -1550,6 +1561,7 @@ const populateForm = async () => {
     cost: p.cost ?? null,
     tax_affectation: p.tax_affectation || 1,
     icbper: p.icbper === true,
+    sunat_code: p.sunat_code ?? null,
     igv_percent: storeConfigStore.resolveTaxPercent(p.igv_percent),
     stock: p.stock ?? undefined,
     unlimited_stock: p.unlimited_stock || false,

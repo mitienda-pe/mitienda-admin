@@ -130,6 +130,11 @@ export interface Product {
    * monto es constante de plataforma; aquí solo viaja el flag.
    */
   icbper?: boolean
+  /**
+   * Código de producto SUNAT (Catálogo N.° 25, 8 dígitos). null = sin asignar:
+   * el comprobante sale sin el campo. Desde 2027 uno inexistente lo rechaza.
+   */
+  sunat_code?: string | null
   published: boolean
   /** Visibilidad en el catálogo del POS. Independiente de `published` (storefront). */
   published_pos?: boolean
@@ -423,6 +428,8 @@ export interface ProductCreatePayload {
   igv_percent?: number
   tax_affectation?: number
   icbper?: boolean // Bolsa plástica afecta a ICBPER (Ley 30884)
+  /** Código de producto SUNAT (Catálogo N.° 25). null lo quita. */
+  sunat_code?: string | null
   // SEO
   meta_title?: string
   meta_description?: string
