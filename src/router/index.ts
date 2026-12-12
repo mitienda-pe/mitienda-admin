@@ -348,6 +348,12 @@ const routes: RouteRecordRaw[] = [
         component: () => import('@/views/reports/RoundingReportView.vue')
       },
       {
+        path: 'darwin',
+        name: 'DarwinAttributionReport',
+        meta: { title: 'Ventas por Darwin AI' },
+        component: () => import('@/views/reports/DarwinAttributionReportView.vue')
+      },
+      {
         path: 'web-analytics',
         name: 'WebAnalytics',
         meta: { title: 'Analítica web' },

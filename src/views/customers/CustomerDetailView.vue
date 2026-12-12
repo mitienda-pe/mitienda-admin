@@ -17,6 +17,7 @@ import InputText from 'primevue/inputtext'
 import Dropdown from 'primevue/dropdown'
 import Checkbox from 'primevue/checkbox'
 import CustomerAnalyticsPanel from '@/components/customers/CustomerAnalyticsPanel.vue'
+import DarwinConversationsCard from '@/components/customers/DarwinConversationsCard.vue'
 import type { CustomerAddress, CustomerAddressFormData } from '@/types/customer.types'
 
 const route = useRoute()
@@ -592,6 +593,12 @@ const setDefaultAddress = async (addressId: number) => {
             </div>
           </template>
         </Card>
+
+        <!-- Conversaciones con Darwin AI (solo si las hay) -->
+        <DarwinConversationsCard
+          v-if="customer.darwin_conversations?.length"
+          :conversations="customer.darwin_conversations"
+        />
 
         <!-- Direcciones -->
         <Card>

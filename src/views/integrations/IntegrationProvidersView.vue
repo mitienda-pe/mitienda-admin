@@ -222,6 +222,7 @@ const providerIcons: Record<string, string> = {
   sendfox: 'pi pi-envelope',
   // Chat
   shopping_chat: 'pi pi-sparkles',
+  darwin: 'pi pi-whatsapp',
   tawkto: 'pi pi-comments',
   livechat: 'pi pi-comments',
   chatway: 'pi pi-comments',

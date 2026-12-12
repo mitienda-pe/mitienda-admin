@@ -1,3 +1,4 @@
+import type { OrderDarwin } from './darwin.types'
 // Tipos de pedidos
 export interface Order {
   id: number
@@ -78,6 +79,8 @@ export interface Order {
   coupon_value?: number // Coupon value (percentage or fixed amount)
   coupon_type?: 'percentage' | 'fixed' // Coupon discount type
   referrer_code?: string | null // Referrer/affiliate code
+  /** Conversación de Darwin AI que originó la venta. Null si no tiene relación con Darwin. */
+  darwin?: OrderDarwin | null
   shipping_history?: ShippingHistoryEvent[] // Eventos de despacho (tiendasestadosdespacho)
   payment_comments_count?: number // Comentarios del seller sobre el pago (anotaciones manuales)
   /** Abonos vigentes (anticipo y saldo). Null si el pedido no tiene. */

@@ -1,4 +1,5 @@
 import apiClient from './axios'
+import type { DarwinAttributionReport } from '@/types/darwin.types'
 import {
   ExportFormat,
   type ReportFilters,
@@ -343,6 +344,32 @@ export const reportsApi = {
 
     if (!response.data.success) {
       throw new Error('Failed to fetch rounding report')
+    }
+
+    return response.data.data
+  },
+
+  /**
+   * Atribución de ventas a Darwin AI: atribuidas (link del agente) y asistidas
+   * (conversación en los 7 días previos), por campaña. `campaign: ''` = orgánicas.
+   */
+  async getDarwinAttribution(filters: {
+    date_from?: string
+    date_to?: string
+    campaign?: string | null
+  } = {}): Promise<DarwinAttributionReport> {
+    const params = new URLSearchParams()
+    if (filters.date_from) params.append('date_from', filters.date_from)
+    if (filters.date_to) params.append('date_to', filters.date_to)
+    if (filters.campaign !== undefined && filters.campaign !== null) params.append('campaign', filters.campaign)
+
+    const response = await apiClient.get<{
+      success: boolean
+      data: DarwinAttributionReport
+    }>(`/reports/darwin-attribution?${params.toString()}`)
+
+    if (!response.data.success) {
+      throw new Error('No se pudo cargar el reporte de Darwin')
     }
 
     return response.data.data

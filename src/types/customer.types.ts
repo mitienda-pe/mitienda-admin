@@ -1,3 +1,4 @@
+import type { DarwinConversation } from './darwin.types'
 // Tipos de clientes
 import type { Order } from './order.types'
 
@@ -49,6 +50,8 @@ export interface CustomerDetail extends Customer {
   orders?: Order[]  // Alias para compatibilidad
   addresses?: CustomerAddress[]
   wishlist?: CustomerWishlistItem[]
+  /** Conversaciones con Darwin AI (vacío si la tienda no lo usa). */
+  darwin_conversations?: DarwinConversation[]
   stats?: {
     total_orders: number
     total_spent: number

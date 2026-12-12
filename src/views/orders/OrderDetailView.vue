@@ -8,6 +8,7 @@ import { useFormatters } from '@/composables/useFormatters'
 import { useOrderDownloads, printableFromOrder, type PrintableOrder } from '@/composables/useOrderDownloads'
 import { isAttendableService, useServiceAttended } from '@/composables/useServiceAttended'
 import ShippingLabelDialog from '@/components/orders/ShippingLabelDialog.vue'
+import DarwinConversationCard from '@/components/orders/DarwinConversationCard.vue'
 import { useToast } from 'primevue/usetoast'
 import { useReadOnly } from '@/composables/useReadOnly'
 import { useConfirm } from 'primevue/useconfirm'
@@ -2315,7 +2316,7 @@ const handleRetryErpSync = async () => {
         />
       </div>
 
-      <!-- Observaciones y Referidor (ancho completo) -->
+      <!-- Observaciones, Referidor y Darwin AI (ancho completo) -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <Card class="lg:col-span-2">
           <template #title>
@@ -2399,6 +2400,9 @@ const handleRetryErpSync = async () => {
             </div>
           </template>
         </Card>
+
+        <!-- Conversación de Darwin AI que originó la venta (solo si está vinculada) -->
+        <DarwinConversationCard v-if="order.darwin" :darwin="order.darwin" />
       </div>
 
       <!-- Fila 2: Resumen/Mapa/Timeline y Análisis/Comprobante (2 columnas) -->

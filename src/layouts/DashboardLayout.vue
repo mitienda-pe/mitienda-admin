@@ -1066,6 +1066,7 @@ import { useOnboardingStore } from '@/stores/onboarding.store'
 import { useStoreConfigStore } from '@/stores/store-config.store'
 import { pluginsApi } from '@/api/plugins.api'
 import { customReportsApi } from '@/api/custom-reports.api'
+import { integrationProvidersApi } from '@/api/integration-providers.api'
 
 const appVersion = __APP_VERSION__
 const changelogVisible = ref(false)
@@ -1153,6 +1154,27 @@ watch(
     } catch {
       // Si falla la carga, mantener el ítem oculto (comportamiento por defecto).
       hasCustomReports.value = false
+    }
+  },
+  { immediate: true }
+)
+
+// "Ventas por Darwin AI" solo aparece en tiendas con la integración de Darwin
+// activa: en el resto el reporte siempre saldría vacío.
+const hasDarwin = ref(false)
+
+watch(
+  () => authStore.selectedStore?.id,
+  async (storeId) => {
+    hasDarwin.value = false
+    if (!storeId) return
+
+    try {
+      const res = await integrationProvidersApi.getAll()
+      hasDarwin.value = (res.data ?? []).some((p) => p.code === 'darwin' && p.enabled)
+    } catch {
+      // Sin acceso a integraciones (módulo o plan) o error: el ítem queda oculto.
+      hasDarwin.value = false
     }
   },
   { immediate: true }
@@ -1372,6 +1394,9 @@ const reportsMenuItems = computed(() => visibleItems([
     ? [{ label: 'SIRE', icon: 'pi pi-file-check', to: '/reports/sire' }]
     : []),
   { label: 'Redondeo POS', icon: 'pi pi-money-bill', to: '/reports/rounding' },
+  ...(hasDarwin.value
+    ? [{ label: 'Ventas por Darwin AI', icon: 'pi pi-whatsapp', to: '/reports/darwin' }]
+    : []),
   ...(hasCustomReports.value
     ? [{ label: 'Personalizados', icon: 'pi pi-file-excel', to: '/reports/custom' }]
     : [])
