@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useCatalogStore } from '@/stores/catalog.store'
 import { useGammaStore } from '@/stores/gamma.store'
 import { useProductTypeStore } from '@/stores/product-type.store'
@@ -9,6 +9,8 @@ import { usePlanStore } from '@/stores/plan.store'
 import { useStoreConfigStore } from '@/stores/store-config.store'
 import { useOnboarding } from '@/composables/useOnboarding'
 import QuotaBanner from '@/components/plan/QuotaBanner.vue'
+import ProductAiQuickStart from '@/components/products/ProductAiQuickStart.vue'
+import type { AiProductDraft } from '@/utils/aiProductDraft'
 import InputText from 'primevue/inputtext'
 import InputNumber from 'primevue/inputnumber'
 import Textarea from 'primevue/textarea'
@@ -25,6 +27,9 @@ import { useFormatters } from '@/composables/useFormatters'
 const { currencyIso, currencySymbol } = useFormatters()
 
 const router = useRouter()
+const route = useRoute()
+// Llegó desde "Crear con IA" (pantalla de productos vacía): foco en la caja de IA.
+const aiAutofocus = route.query.ai === '1'
 const catalogStore = useCatalogStore()
 const gammaStore = useGammaStore()
 const productTypeStore = useProductTypeStore()
@@ -199,6 +204,14 @@ watch(() => form.value.sku, (newSku) => {
   }, 400)
 })
 
+// Borrador de "Crear con IA": llena lo que trajo y deja el resto como está.
+const applyAiDraft = (draft: AiProductDraft) => {
+  form.value.name = draft.name
+  if (draft.description_short) form.value.description_short = draft.description_short
+  if (draft.price != null) onPriceChange(draft.price)
+  errors.value = {}
+}
+
 const validate = (): boolean => {
   errors.value = {}
 
@@ -302,6 +315,8 @@ const handleSave = async () => {
       :max="planStore.quotas.max_products"
       resource-label="productos"
     />
+
+    <ProductAiQuickStart :autofocus="aiAutofocus" @draft="applyAiDraft" />
 
     <div class="bg-white rounded-lg shadow p-6 space-y-5">
       <!-- Nombre -->

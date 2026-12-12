@@ -155,7 +155,10 @@
           </div>
         </div>
 
-        <!-- Empty state -->
+        <!-- Tienda sin productos: caminos para cargar el primero -->
+        <ProductsWelcome v-else-if="!filtersActive" />
+
+        <!-- Sin resultados para los filtros -->
         <div v-else class="bg-white rounded-lg shadow p-12 text-center">
           <i class="pi pi-inbox text-6xl text-secondary-300 mb-4"></i>
           <h3 class="text-xl font-semibold text-secondary mb-2">No se encontraron productos</h3>
@@ -226,11 +229,19 @@ import SearchBar from '@/components/common/SearchBar.vue'
 import ProductCard from '@/components/products/ProductCard.vue'
 import ProductsTable from '@/components/products/ProductsTable.vue'
 import ProductFilters from '@/components/products/ProductFilters.vue'
+import ProductsWelcome from '@/components/products/ProductsWelcome.vue'
 import SunatCodeField from '@/components/products/SunatCodeField.vue'
 import Dialog from 'primevue/dialog'
 import { useStoreConfigStore } from '@/stores/store-config.store'
 
 const productsStore = useProductsStore()
+
+// Sin productos y sin filtros = la tienda no tiene ninguno (no "sin resultados").
+const filtersActive = computed(() => {
+  const f = productsStore.filters
+  return !!(f.search?.trim() || f.categoryId || f.brandId || f.productTypeId
+    || f.published != null || (f.stockStatus ?? 'all') !== 'all' || (f.sunatCode ?? 'all') !== 'all')
+})
 const catalogStore = useCatalogStore()
 const storeConfigStore = useStoreConfigStore()
 const toast = useToast()
