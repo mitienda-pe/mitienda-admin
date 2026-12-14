@@ -1063,6 +1063,8 @@ import HelpDrawer from '@/components/help/HelpDrawer.vue'
 import ChangelogDialog from '@/components/changelog/ChangelogDialog.vue'
 import OnboardingVideoDialog from '@/components/onboarding/OnboardingVideoDialog.vue'
 import { useOnboardingStore } from '@/stores/onboarding.store'
+import { currentDeviceClass } from '@/utils/deviceClass'
+import { umamiIdentifyStore } from '@/utils/umami'
 import { useStoreConfigStore } from '@/stores/store-config.store'
 import { pluginsApi } from '@/api/plugins.api'
 import { customReportsApi } from '@/api/custom-reports.api'
@@ -1097,6 +1099,20 @@ onMounted(() => {
     storeConfigStore.fetchConfig()
   }
 })
+
+// Dispositivo con que se trabaja la tienda (ver onboardingStore.recordDevice).
+// Por cambio de tienda y no en onMounted: al cambiar de tienda el layout no se
+// remonta.
+watch(
+  () => authStore.selectedStore?.id,
+  storeId => {
+    if (!storeId || adminStore.isImpersonating || adminStore.isSuperAdmin) return
+    const device = currentDeviceClass()
+    void onboardingStore.recordDevice(device, storeId)
+    void umamiIdentifyStore({ tienda_id: storeId, dispositivo: device })
+  },
+  { immediate: true }
+)
 
 // Visibilidad del ítem de menú "Plugins": solo para tiendas con al menos un
 // plugin asignado y activo (activación manual por tienda vía superadmin,

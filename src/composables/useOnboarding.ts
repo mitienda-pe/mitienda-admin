@@ -5,6 +5,15 @@ import { useOnboardingStore } from '@/stores/onboarding.store'
 import { TOUR_DEFINITIONS, type TourDefinition } from '@/config/onboarding'
 import { getOnboardingVideo } from '@/config/onboarding/videos'
 import { useOnboardingVideo } from '@/composables/useOnboardingVideo'
+import { isNarrowViewport } from '@/utils/deviceClass'
+
+/** Paso sin elemento (popover centrado) o con un elemento que se ve. */
+function isStepVisible(step: DriveStep): boolean {
+  if (!step.element) return true
+  const el = typeof step.element === 'string' ? document.querySelector(step.element) : step.element
+  if (!(el instanceof HTMLElement)) return typeof step.element !== 'string'
+  return el.getClientRects().length > 0
+}
 
 const DRIVER_BASE_CONFIG: Config = {
   showProgress: true,
@@ -75,21 +84,59 @@ export function useOnboarding() {
     return steps
   }
 
+  /**
+   * Pasos de este recorrido para la pantalla actual. En una pantalla sin menú
+   * lateral usa la versión `narrow` si la tiene; si no, quita los pasos cuyo
+   * elemento no se ve (driver.js los dibujaría en la esquina, sobre nada).
+   */
+  function stepsFor(tourDef: TourDefinition): DriveStep[] {
+    if (isNarrowViewport() && tourDef.narrow) {
+      const { steps, doneText, thenRoute } = tourDef.narrow
+      const last = steps[steps.length - 1]!
+      return [
+        ...steps.slice(0, -1),
+        {
+          ...last,
+          popover: {
+            ...last.popover,
+            doneBtnText: doneText,
+            onNextClick: () => {
+              // destroy() público no pasa por onDestroyStarted: se registra aquí.
+              void store.completeTour(tourDef.id)
+              driverInstance?.destroy()
+              void router.push(thenRoute)
+            }
+          }
+        }
+      ]
+    }
+
+    return withVideoButton(tourDef).filter(isStepVisible)
+  }
+
   function launchTour(tourDef: TourDefinition) {
     if (driverInstance) {
       driverInstance.destroy()
     }
 
+    const steps = stepsFor(tourDef)
+    if (steps.length === 0) return
+
     store.setActiveTour(tourDef.id)
 
     driverInstance = driver({
       ...DRIVER_BASE_CONFIG,
-      steps: withVideoButton(tourDef),
+      steps,
       onDestroyStarted: () => {
         if (driverInstance && !driverInstance.hasNextStep()) {
           // Recorrido completo: se registra en el API, pero NO marca pasos del
           // checklist (eso depende de los datos reales de la tienda).
           void store.completeTour(tourDef.id)
+        } else {
+          // Lo cerró a mitad (X, Esc o clic afuera). Antes no quedaba rastro y
+          // "no terminó el recorrido" mezclaba a quien abandonó con quien
+          // nunca entró al panel.
+          void store.abandonTour(tourDef.id)
         }
         driverInstance?.destroy()
       },

@@ -11,6 +11,22 @@
       </div>
     </div>
 
+    <!-- Recién creado: invitar a cargar el siguiente. La mitad de las pruebas
+         que suben productos se queda en uno solo. -->
+    <div v-if="product && justCreated"
+      class="mb-4 flex flex-col sm:flex-row sm:items-center gap-3 rounded-lg border border-primary/30 bg-primary/5 p-4">
+      <i class="pi pi-check-circle text-2xl text-primary"></i>
+      <div class="flex-1">
+        <p class="font-medium text-secondary-900">«{{ product.name }}» quedó creado.</p>
+        <p class="text-sm text-secondary-600">¿Tienes más productos? Súbelos ahora y tu tienda se verá más completa.</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <Button label="Agregar otro producto" icon="pi pi-plus" size="small"
+          @click="router.push({ name: 'ProductCreate' })" />
+        <Button label="Cerrar" size="small" text severity="secondary" @click="dismissJustCreated" />
+      </div>
+    </div>
+
     <!-- Loading -->
     <!-- Solo en la carga inicial (o al cambiar de producto). Las recargas tras
          guardar no tapan la ficha: desmontarla tiraba lo que los editores hijos
@@ -1274,6 +1290,12 @@ import { productsApi } from '@/api/products.api'
 import SunatCodeField from '@/components/products/SunatCodeField.vue'
 
 const route = useRoute()
+// Llegó recién creado desde Nuevo producto (`?nuevo=1`).
+const justCreated = computed(() => route.query.nuevo === '1')
+const dismissJustCreated = () => {
+  const { nuevo: _nuevo, ...query } = route.query
+  void router.replace({ query })
+}
 const router = useRouter()
 const productsStore = useProductsStore()
 const catalogStore = useCatalogStore()

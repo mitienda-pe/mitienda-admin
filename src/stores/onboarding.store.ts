@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { useAuthStore } from './auth.store'
+import type { DeviceClass } from '@/utils/deviceClass'
 import { onboardingApi } from '@/api/onboarding.api'
 import { ONBOARDING_STEPS, type OnboardingStepDefinition } from '@/config/onboarding/steps'
 import type {
@@ -131,6 +132,28 @@ export const useOnboardingStore = defineStore('onboarding', () => {
     progress.value.completed = progress.value.completed_count === progress.value.total
   }
 
+  /**
+   * Con qué clase de dispositivo se abrió el panel de esta tienda. Una vez por
+   * sesión del navegador y tienda: el API guarda una fila por clase (primera y
+   * última vez), que es lo que deja cruzar "subió productos" con "usa el
+   * celular". El equipo de MiTienda entrando como la tienda no cuenta.
+   */
+  async function recordDevice(device: DeviceClass, storeId: number | string) {
+    const key = `onboarding_device_${storeId}`
+    try {
+      if (sessionStorage.getItem(key) === device) return
+      sessionStorage.setItem(key, device)
+    } catch {
+      /* sin sessionStorage: se registra igual (el API es idempotente) */
+    }
+    await recordEvent(`device:${device}`)
+  }
+
+  /** Cerró el recorrido antes del último paso. */
+  async function abandonTour(tourId: string) {
+    await recordEvent(`tour_abandoned:${tourId}`)
+  }
+
   async function markStoreLinkOpened() {
     markStepDone('share_store', { opened_at: new Date().toISOString() })
     await recordEvent('store_link_opened')
@@ -195,6 +218,8 @@ export const useOnboardingStore = defineStore('onboarding', () => {
     restore,
     fetchProgress,
     recordEvent,
+    recordDevice,
+    abandonTour,
     markStoreLinkOpened,
     dismiss,
     showAgain,

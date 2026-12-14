@@ -20,3 +20,22 @@ export const welcomeTourSteps: DriveStep[] = [
     }
   }
 ]
+
+/**
+ * Bienvenida en pantallas angostas: un solo paso y directo al primer producto.
+ * El botón del final lo pone `narrow.doneText` del recorrido.
+ */
+export const welcomeNarrowTourSteps: DriveStep[] = [
+  {
+    popover: {
+      title: 'Bienvenido a tu tienda',
+      description: `
+        <div style="line-height:1.6">
+          <p>Empieza por lo más importante: <strong>tu primer producto</strong>.</p>
+          <p style="margin-top:8px">Toma una foto, descríbelo en una frase y ponle precio. Lo demás (pagos y envíos) lo configuras después desde el menú <i class="pi pi-bars"></i>.</p>
+        </div>
+      `,
+      popoverClass: 'onboarding-popover onboarding-welcome'
+    }
+  }
+]

@@ -33,3 +33,5 @@ export type OnboardingEventKey =
   | 'dismissed'
   | 'restored'
   | `tour_completed:${string}`
+  | `tour_abandoned:${string}`
+  | `device:${'mobile' | 'tablet' | 'desktop'}`

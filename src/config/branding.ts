@@ -36,6 +36,9 @@ const brandsByDomain: Record<string, BrandConfig> = {
 }
 
 // Default to MiTienda (Peru) for localhost and unknown domains
+/** Dominios de producción del panel. */
+export const brandsByDomainHosts: string[] = Object.keys(brandsByDomain)
+
 const defaultBrand: BrandConfig = brandsByDomain['admin.mitienda.pe']
 
 export function getBrand(): BrandConfig {

@@ -1,4 +1,4 @@
-import { welcomeTourSteps } from './tour-welcome'
+import { welcomeTourSteps, welcomeNarrowTourSteps } from './tour-welcome'
 import { interfaceTourSteps } from './tour-interface'
 import { productsTourSteps } from './tour-products'
 import { paymentsTourSteps } from './tour-payments'
@@ -19,6 +19,16 @@ export interface TourDefinition {
    */
   stepKey?: OnboardingStepKey
   icon: string
+  /**
+   * Versión para pantallas sin menú lateral (celular y tablet vertical): otros
+   * pasos y, al terminar, a dónde llevar. Sin esto se usan los pasos normales,
+   * quitando los que apuntan a algo que no se ve.
+   */
+  narrow?: {
+    steps: DriveStep[]
+    doneText: string
+    thenRoute: string
+  }
 }
 
 export const TOUR_DEFINITIONS: TourDefinition[] = [
@@ -28,7 +38,15 @@ export const TOUR_DEFINITIONS: TourDefinition[] = [
     description: 'Recorre la interfaz del panel',
     route: '/dashboard',
     steps: [...welcomeTourSteps, ...interfaceTourSteps],
-    icon: 'pi pi-home'
+    icon: 'pi pi-home',
+    // En el celular el recorrido de escritorio señala el menú lateral, que ahí
+    // está oculto. Las pruebas que no terminan este recorrido casi nunca suben
+    // productos: en el celular se va directo al primero.
+    narrow: {
+      steps: welcomeNarrowTourSteps,
+      doneText: 'Crear mi primer producto',
+      thenRoute: '/products/create?ai=1'
+    }
   },
   {
     id: 'products',

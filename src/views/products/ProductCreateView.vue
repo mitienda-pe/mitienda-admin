@@ -1,10 +1,14 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useCatalogStore } from '@/stores/catalog.store'
 import { useGammaStore } from '@/stores/gamma.store'
 import { useProductTypeStore } from '@/stores/product-type.store'
 import { productManagementApi } from '@/api/product-management.api'
+import { productsApi } from '@/api/products.api'
+import { prepareProductPhoto } from '@/utils/productPhoto'
+import { isNarrowViewport } from '@/utils/deviceClass'
+import { umamiTrack } from '@/utils/umami'
 import { usePlanStore } from '@/stores/plan.store'
 import { useStoreConfigStore } from '@/stores/store-config.store'
 import { useOnboarding } from '@/composables/useOnboarding'
@@ -39,6 +43,60 @@ const { resumeTourIfPending } = useOnboarding()
 const toast = useToast()
 
 const saving = ref(false)
+
+// ── Pantalla angosta (celular) ──
+// Ahí el formulario muestra solo lo necesario para el primer producto (foto,
+// nombre, precio, stock, descripción, categorías) y el resto va en "Más
+// opciones". En computadora se ve todo, como siempre.
+const narrow = isNarrowViewport()
+const showAdvanced = ref(!narrow)
+// Campos que viven en "Más opciones": si uno tiene error, se abre.
+const ADVANCED_FIELDS = ['sku', 'barcode', 'price_without_tax', 'cost', 'min_purchase_qty', 'max_purchase_qty', 'brand_id', 'gamma_id', 'order', 'tax_affectation', 'sunat_code']
+
+// ── Foto (opcional) ──
+// Se sube después de crear el producto, con el mismo endpoint de la ficha.
+// En el celular el selector ofrece cámara o galería.
+const photoFile = ref<File | null>(null)
+const photoPreview = ref<string | null>(null)
+const photoError = ref<string | null>(null)
+const preparingPhoto = ref(false)
+const photoInput = ref<HTMLInputElement | null>(null)
+
+const clearPhotoPreview = () => {
+  if (photoPreview.value) URL.revokeObjectURL(photoPreview.value)
+  photoPreview.value = null
+}
+
+const onPhotoSelected = async (event: Event) => {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''
+  if (!file) return
+
+  photoError.value = null
+  preparingPhoto.value = true
+  try {
+    const prepared = await prepareProductPhoto(file)
+    if (!prepared.ok) {
+      photoError.value = prepared.error
+      umamiTrack('producto_foto_rechazada')
+      return
+    }
+    clearPhotoPreview()
+    photoFile.value = prepared.file
+    photoPreview.value = URL.createObjectURL(prepared.file)
+  } finally {
+    preparingPhoto.value = false
+  }
+}
+
+const removePhoto = () => {
+  clearPhotoPreview()
+  photoFile.value = null
+  photoError.value = null
+}
+
+onUnmounted(clearPhotoPreview)
 
 // SKU availability check
 type SkuStatus = 'idle' | 'checking' | 'available' | 'taken' | 'error'
@@ -167,6 +225,7 @@ const onTaxAffectationChange = () => {
 }
 
 onMounted(async () => {
+  umamiTrack('producto_alta_abierta', { celular: narrow })
   if (catalogStore.categories.length === 0 || catalogStore.brands.length === 0) {
     await catalogStore.fetchAll()
   }
@@ -212,6 +271,10 @@ const applyAiDraft = (draft: AiProductDraft) => {
   errors.value = {}
 }
 
+const openAdvancedIfNeeded = () => {
+  if (Object.keys(errors.value).some(field => ADVANCED_FIELDS.includes(field))) showAdvanced.value = true
+}
+
 const validate = (): boolean => {
   errors.value = {}
 
@@ -243,23 +306,46 @@ const validate = (): boolean => {
     errors.value.sku = 'Este SKU ya está en uso en tu tienda'
   }
 
+  openAdvancedIfNeeded()
   return Object.keys(errors.value).length === 0
 }
 
 const handleSave = async () => {
-  if (!validate()) return
+  if (!validate()) {
+    umamiTrack('producto_alta_invalida', { campos: Object.keys(errors.value).join(',') })
+    return
+  }
 
   try {
     saving.value = true
     const response = await productManagementApi.createProduct(form.value)
     if (response.success && response.data) {
-      toast.add({
-        severity: 'success',
-        summary: 'Producto creado',
-        detail: `"${form.value.name}" se creo correctamente`,
-        life: 3000,
-      })
-      router.push({ name: 'ProductDetail', params: { id: response.data.id } })
+      const productId = response.data.id
+      let photoFailed = false
+      if (photoFile.value) {
+        try {
+          const uploaded = await productsApi.uploadImage(productId, photoFile.value)
+          photoFailed = !uploaded.success
+        } catch {
+          photoFailed = true
+        }
+      }
+      toast.add(photoFailed
+        ? {
+            severity: 'warn',
+            summary: 'Producto creado sin foto',
+            detail: `"${form.value.name}" se creó, pero la foto no se pudo subir. Agrégala desde la ficha del producto.`,
+            life: 6000,
+          }
+        : {
+            severity: 'success',
+            summary: 'Producto creado',
+            detail: `"${form.value.name}" se creó correctamente`,
+            life: 3000,
+          })
+      umamiTrack('producto_creado', { con_foto: !!photoFile.value && !photoFailed, celular: narrow })
+      // `nuevo=1`: la ficha ofrece agregar otro producto.
+      router.push({ name: 'ProductDetail', params: { id: productId }, query: { nuevo: '1' } })
     } else {
       toast.add({
         severity: 'error',
@@ -279,6 +365,7 @@ const handleSave = async () => {
       if (fieldMessages.sku) {
         skuStatus.value = 'taken'
       }
+      openAdvancedIfNeeded()
       const detail = Object.values(fieldMessages).join(' · ')
       toast.add({ severity: 'error', summary: 'Error', detail, life: 5000 })
     } else {
@@ -318,7 +405,38 @@ const handleSave = async () => {
 
     <ProductAiQuickStart :autofocus="aiAutofocus" @draft="applyAiDraft" />
 
-    <div class="bg-white rounded-lg shadow p-6 space-y-5">
+    <div class="bg-white rounded-lg shadow p-4 sm:p-6 space-y-5">
+      <!-- Foto (opcional): se sube al crear el producto -->
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Foto del producto</label>
+        <input
+          ref="photoInput"
+          type="file"
+          accept="image/*"
+          class="hidden"
+          @change="onPhotoSelected"
+        />
+        <div v-if="photoPreview" class="flex items-center gap-4">
+          <img :src="photoPreview" alt="Foto del producto" class="w-24 h-24 object-cover rounded-lg border border-gray-200" />
+          <div class="flex flex-col items-start gap-1">
+            <Button label="Cambiar foto" icon="pi pi-refresh" size="small" text @click="photoInput?.click()" />
+            <Button label="Quitar" icon="pi pi-trash" size="small" text severity="secondary" @click="removePhoto" />
+          </div>
+        </div>
+        <button
+          v-else
+          type="button"
+          class="w-full flex flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-gray-300 py-6 text-gray-500 hover:border-primary hover:text-primary transition-colors"
+          :disabled="preparingPhoto"
+          @click="photoInput?.click()"
+        >
+          <i :class="preparingPhoto ? 'pi pi-spin pi-spinner' : 'pi pi-camera'" class="text-2xl"></i>
+          <span class="text-sm font-medium">{{ narrow ? 'Tomar o elegir una foto' : 'Elegir una foto' }}</span>
+          <span class="text-xs text-gray-400">Mínimo 600×600 px. Puedes agregar más fotos después.</span>
+        </button>
+        <small v-if="photoError" class="block text-red-500 mt-1">{{ photoError }}</small>
+      </div>
+
       <!-- Nombre -->
       <div data-tour="product-name">
         <label for="name" class="block text-sm font-medium text-gray-700 mb-1">
@@ -353,7 +471,7 @@ const handleSave = async () => {
       </div>
 
       <!-- SKU + Barcode -->
-      <div data-tour="product-sku" class="grid grid-cols-2 gap-4">
+      <div v-show="showAdvanced" data-tour="product-sku" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label for="sku" class="block text-sm font-medium text-gray-700 mb-1">
             SKU
@@ -418,6 +536,8 @@ const handleSave = async () => {
       <div data-tour="product-prices" class="border-t border-gray-100 pt-4">
         <h3 class="text-sm font-semibold text-gray-700 mb-3">Precios e Impuestos</h3>
 
+        <!-- Afectación, tasa, ICBPER y código SUNAT: van en "Más opciones" en el celular -->
+        <div v-show="showAdvanced">
         <!-- Afectacion IGV -->
         <div class="mb-4">
           <label for="tax" class="block text-sm font-medium text-gray-700 mb-1">
@@ -469,8 +589,9 @@ const handleSave = async () => {
         <div v-if="storeConfigStore.isPeru" class="mb-4">
           <SunatCodeField v-model="form.sunat_code" input-id="sunat-code" :product-name="form.name" />
         </div>
+        </div>
 
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <!-- Precio con IGV -->
           <div>
             <label for="price" class="block text-sm font-medium text-gray-700 mb-1">
@@ -494,7 +615,7 @@ const handleSave = async () => {
           </div>
 
           <!-- Precio sin IGV -->
-          <div>
+          <div v-show="showAdvanced">
             <label for="price-no-tax" class="block text-sm font-medium text-gray-700 mb-1">
               Precio sin {{ storeConfigStore.taxLabel }} ({{ currencySymbol }})
             </label>
@@ -512,7 +633,7 @@ const handleSave = async () => {
         </div>
 
         <!-- Costo de compra (para calcular ganancia) -->
-        <div class="grid grid-cols-2 gap-4 mt-4">
+        <div v-show="showAdvanced" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
           <div>
             <label for="cost" class="block text-sm font-medium text-gray-700 mb-1">
               Costo de compra ({{ currencySymbol }})
@@ -571,7 +692,7 @@ const handleSave = async () => {
       </div>
 
       <!-- Cantidad mínima de compra: siempre disponible, es del producto -->
-      <div class="border-t border-gray-100 pt-4">
+      <div v-show="showAdvanced" class="border-t border-gray-100 pt-4">
         <h3 class="text-sm font-semibold text-gray-700 mb-3">Cantidad mínima de compra</h3>
         <div class="flex items-center gap-3">
           <InputNumber
@@ -588,7 +709,7 @@ const handleSave = async () => {
       </div>
 
       <!-- Cantidad máxima de compra (si la tienda usa límite por producto) -->
-      <div v-if="purchaseLimitEnabled" class="border-t border-gray-100 pt-4">
+      <div v-if="purchaseLimitEnabled" v-show="showAdvanced" class="border-t border-gray-100 pt-4">
         <h3 class="text-sm font-semibold text-gray-700 mb-3">Cantidad máxima de compra</h3>
         <div class="flex items-center gap-3">
           <InputNumber
@@ -627,7 +748,7 @@ const handleSave = async () => {
       </div>
 
       <!-- Marca + Gamma -->
-      <div class="grid grid-cols-2 gap-4">
+      <div v-show="showAdvanced" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label for="brand" class="block text-sm font-medium text-gray-700 mb-1">
             Marca
@@ -679,7 +800,7 @@ const handleSave = async () => {
       </div>
 
       <!-- Publicado + Orden -->
-      <div class="flex items-center gap-6">
+      <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
         <div class="flex items-center gap-2">
           <Checkbox
             id="published"
@@ -700,7 +821,7 @@ const handleSave = async () => {
             Publicar en POS
           </label>
         </div>
-        <div class="flex items-center gap-2">
+        <div v-show="showAdvanced" class="flex items-center gap-2">
           <label for="order" class="text-sm font-medium text-gray-700">Orden:</label>
           <InputNumber
             id="order"
@@ -713,8 +834,19 @@ const handleSave = async () => {
         </div>
       </div>
 
+      <!-- Más opciones (solo en pantallas angostas; en computadora se ve todo) -->
+      <Button
+        v-if="narrow"
+        :label="showAdvanced ? 'Menos opciones' : 'Más opciones: SKU, impuestos, costo, marca…'"
+        :icon="showAdvanced ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
+        text
+        size="small"
+        class="!px-0"
+        @click="showAdvanced = !showAdvanced"
+      />
+
       <!-- Actions -->
-      <div data-tour="product-save" class="flex items-center gap-3 pt-4 border-t border-gray-100">
+      <div data-tour="product-save" class="flex flex-wrap items-center gap-3 pt-4 border-t border-gray-100">
         <Button
           label="Crear Producto"
           icon="pi pi-check"
