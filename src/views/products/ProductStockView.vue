@@ -155,6 +155,14 @@ watch(
 
 // ── Helpers ──
 
+// En productos con variantes el stock real vive en cada variante; el del
+// padre es residual. Mostramos el total de las variantes, solo lectura.
+const variantsUnlimited = (item: ProductStockItem) =>
+  item.variants.some(v => v.unlimited_stock)
+
+const variantsTotal = (item: ProductStockItem) =>
+  item.variants.reduce((sum, v) => sum + (Number(v.stock) || 0), 0)
+
 const onImported = () => {
   store.fetchStock(listFilters())
 }
@@ -335,7 +343,29 @@ const first = computed(
         <!-- Stock -->
         <Column field="stock" header="Stock" sortable style="min-width: 130px">
           <template #body="{ data }">
-            <div class="flex items-center gap-2">
+            <div
+              v-if="data.has_variants"
+              class="flex items-center gap-2 text-sm text-gray-700"
+              title="Suma del stock de las variantes. Se edita en cada variante."
+            >
+              <template v-if="variantsUnlimited(data)">
+                <span class="font-medium">Ilimitado</span>
+                <span class="text-xs text-gray-500">(alguna variante)</span>
+              </template>
+              <template v-else>
+                <span class="font-medium tabular-nums">{{ variantsTotal(data) }}</span>
+                <span class="text-xs text-gray-500">en variantes</span>
+                <i
+                  class="pi pi-circle-fill text-xs"
+                  :class="{
+                    'text-red-500': variantsTotal(data) === 0,
+                    'text-yellow-500': variantsTotal(data) > 0 && variantsTotal(data) <= 5,
+                    'text-green-500': variantsTotal(data) > 5,
+                  }"
+                ></i>
+              </template>
+            </div>
+            <div v-else class="flex items-center gap-2">
               <InputNumber
                 :modelValue="data.stock"
                 @update:modelValue="val => onStockChange(data.id, val)"
@@ -362,7 +392,9 @@ const first = computed(
         <!-- Ilimitado -->
         <Column header="Ilimitado" style="width: 90px">
           <template #body="{ data }">
+            <span v-if="data.has_variants" class="text-xs text-gray-400">—</span>
             <Checkbox
+              v-else
               :modelValue="data.unlimited_stock"
               @update:modelValue="val => onUnlimitedChange(data.id, val)"
               :binary="true"
