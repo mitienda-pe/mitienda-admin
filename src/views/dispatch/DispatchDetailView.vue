@@ -82,6 +82,63 @@ const isRedispatchingChazki = ref(false)
 const isCancellingChazki = ref(false)
 const CHAZKI_COURIER_ID = 4
 
+// ─── Courier del pedido ───────────────────────────────────────
+// Los pedidos que entraron sin regla de ruteo quedan sin courier y sin los
+// botones de alta. Acá se asigna a mano, solo entre los couriers configurados.
+// Con un envío ya creado no se cambia: el tracking quedaría huérfano.
+const configuredCouriers = ref<Array<{ id: number; name: string }>>([])
+const isAssigningCourier = ref(false)
+const canChangeCourier = computed(() => !order.value?.tracking.code)
+
+async function loadConfiguredCouriers() {
+  try {
+    const res = await apiClient.get('/courier-providers')
+    const list = res.data?.data || res.data || []
+    configuredCouriers.value = (Array.isArray(list) ? list : [])
+      .filter((c: { configured?: boolean }) => !!c.configured)
+      .map((c: { id?: number; courier_id?: number; name?: string; courier_nombre?: string }) => ({
+        id: Number(c.id ?? c.courier_id),
+        name: String(c.name ?? c.courier_nombre ?? ''),
+      }))
+  } catch {
+    configuredCouriers.value = []
+  }
+}
+
+const courierOptions = computed(() => {
+  const current = order.value?.courier_id
+  const options = [...configuredCouriers.value]
+  // Un courier ya asignado que dejó de estar configurado igual se muestra.
+  if (current && !options.some((c) => c.id === current)) {
+    options.unshift({ id: current, name: `Courier #${current} (no configurado)` })
+  }
+  return options
+})
+
+async function assignCourier(courierId: number) {
+  if (!order.value || !courierId || courierId === order.value.courier_id) return
+  isAssigningCourier.value = true
+  try {
+    const res = await apiClient.post(`/orders/${orderId}/assign-courier`, { courier_id: courierId })
+    if (res.data?.error) {
+      throw new Error(res.data?.message || 'No se pudo asignar el courier')
+    }
+    toast.add({
+      severity: 'success',
+      summary: 'Courier asignado',
+      detail: res.data?.data?.courier?.courier_nombre,
+      life: 3000,
+    })
+    await loadOrder()
+  } catch (err: unknown) {
+    const data = (err as { response?: { data?: { message?: string } } })?.response?.data
+    const detail = data?.message || (err instanceof Error ? err.message : 'No se pudo asignar el courier')
+    toast.add({ severity: 'error', summary: 'Error', detail, life: 5000 })
+  } finally {
+    isAssigningCourier.value = false
+  }
+}
+
 const isChazkiOrder = computed(() => order.value?.courier_id === CHAZKI_COURIER_ID)
 const chazkiHasTracking = computed(() => !!order.value?.tracking.code)
 const chazkiTrackingUrl = computed(() => order.value?.tracking.url || null)
@@ -610,6 +667,7 @@ onMounted(() => {
   loadStates()
   loadOrder()
   loadSenderInfo()
+  loadConfiguredCouriers()
 })
 </script>
 
@@ -845,6 +903,26 @@ onMounted(() => {
                     <i class="pi pi-calendar text-xs mr-1"></i>
                     Programado: {{ formatDate(order.delivery.scheduled_date) }}
                   </p>
+                  <div v-if="order.delivery.type !== 'retiro'" class="pt-1">
+                    <label class="block text-xs text-gray-500 mb-1">Courier</label>
+                    <Dropdown
+                      :modelValue="order.courier_id || null"
+                      :options="courierOptions"
+                      optionLabel="name"
+                      optionValue="id"
+                      placeholder="Sin courier asignado"
+                      class="w-full md:w-64"
+                      :disabled="!canEdit || !canChangeCourier || isAssigningCourier || courierOptions.length === 0"
+                      :loading="isAssigningCourier"
+                      @update:modelValue="assignCourier"
+                    />
+                    <p v-if="!canChangeCourier" class="text-xs text-gray-400 mt-1">
+                      Ya hay un envío creado; cancélalo para cambiar de courier.
+                    </p>
+                    <p v-else-if="configuredCouriers.length === 0" class="text-xs text-gray-400 mt-1">
+                      No hay couriers configurados en Reparto → Proveedores.
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>

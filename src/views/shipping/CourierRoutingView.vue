@@ -23,7 +23,7 @@ const confirm = useConfirm()
 // State
 const rules = ref<CourierRoutingRule[]>([])
 const serviceTypes = ref<ShippingServiceType[]>([])
-const couriers = ref<Array<{ courier_id: number; courier_nombre: string; courier_nombrecorto: string }>>([])
+const couriers = ref<Array<{ courier_id: number; courier_nombre: string; courier_nombrecorto: string; configured: boolean }>>([])
 const zones = ref<Array<{ tiendazona_id: number; tiendazona_nombre: string }>>([])
 const isLoading = ref(false)
 const isSaving = ref(false)
@@ -48,13 +48,13 @@ const scopeOptions = [
   { label: 'Zona específica', value: 'zone' },
 ]
 
-// Filtered couriers based on selected service type
-const filteredCouriers = computed(() => {
-  if (!form.value.service_type_id) return couriers.value
-  // In a full implementation, filter by courier_service_types
-  // For now, show all configured couriers
-  return couriers.value
-})
+// Una regla hacia un courier sin credenciales nunca despacha: el routing lo
+// descarta. Solo se ofrecen los configurados; al editar una regla vieja se
+// conserva su courier aunque ya no lo esté, para no cambiarlo en silencio.
+const configuredCouriers = computed(() => couriers.value.filter((c) => c.configured))
+const filteredCouriers = computed(() =>
+  couriers.value.filter((c) => c.configured || c.courier_id === form.value.courier_id)
+)
 
 // Scope label for display
 function getScopeLabel(rule: CourierRoutingRule): string {
@@ -83,7 +83,7 @@ async function loadData() {
     if (rulesRes.success) rules.value = rulesRes.data ?? []
     if (typesRes.success) serviceTypes.value = typesRes.data ?? []
 
-    // Parse couriers — show all active couriers (configured or not)
+    // Parse couriers — todos, con la marca de configurado (las reglas viejas pueden apuntar a uno sin configurar)
     const couriersData = couriersRes.data?.data || couriersRes.data || []
     couriers.value = (Array.isArray(couriersData) ? couriersData : [])
       .map((c: any) => ({
@@ -115,7 +115,7 @@ function openCreateDialog() {
   scopeType.value = 'all'
   form.value = {
     service_type_id: serviceTypes.value[0]?.service_type_id || 0,
-    courier_id: couriers.value[0]?.courier_id || 0,
+    courier_id: configuredCouriers.value[0]?.courier_id || 0,
     tiendazona_id: null,
     ubigeo_id: null,
     rule_prioridad: 0,
@@ -210,7 +210,7 @@ onMounted(loadData)
         label="Nueva regla"
         icon="pi pi-plus"
         @click="openCreateDialog"
-        :disabled="couriers.length === 0"
+        :disabled="configuredCouriers.length === 0"
       />
     </div>
 
@@ -220,7 +220,7 @@ onMounted(loadData)
     </div>
 
     <!-- No couriers configured -->
-    <Card v-else-if="couriers.length === 0" class="bg-yellow-50 border border-yellow-200">
+    <Card v-else-if="configuredCouriers.length === 0 && rules.length === 0" class="bg-yellow-50 border border-yellow-200">
       <template #content>
         <div class="flex gap-4 items-center">
           <i class="pi pi-exclamation-triangle text-yellow-600 text-2xl"></i>
