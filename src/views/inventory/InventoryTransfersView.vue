@@ -5,6 +5,10 @@
  * El total de la tienda no cambia, solo se redistribuye. Requiere que la tienda
  * gestione stock por almacén; si no lo hace, el API responde con el motivo y acá
  * se muestra tal cual en vez de inventar una explicación.
+ *
+ * Antes de pedir nada se consulta si el inventario está ACTIVADO (flag de la
+ * tienda): con el plan habilitado pero el flag apagado, todo `/inventory/*`
+ * responde 403 y la pantalla mostraba un error en vez de ofrecer activarlo.
  */
 import { ref, computed, onMounted } from 'vue'
 import { useToast } from 'primevue/usetoast'
@@ -26,6 +30,9 @@ const planStore = usePlanStore()
 const moduleEnabled = computed(() => planStore.isModuleEnabled('mod_stock_sucursal'))
 
 const loading = ref(false)
+const activationLoading = ref(true)
+const isActive = ref(false)
+const activating = ref(false)
 // Arranca en true: hasta saber cuántos almacenes hay no se puede decidir entre
 // el listado y el aviso de "necesitas dos almacenes", y mostrarlo antes de
 // tiempo le dice al comerciante algo falso sobre su tienda.
@@ -64,6 +71,35 @@ const puedeGuardar = computed(
 
 function formatFecha(fecha: string): string {
   return fecha?.slice(0, 16).replace('T', ' ') ?? ''
+}
+
+async function loadActivation() {
+  activationLoading.value = true
+  try {
+    const res = await inventoryApi.getActivation()
+    isActive.value = res.data?.enabled ?? false
+  } catch {
+    isActive.value = false
+  } finally {
+    activationLoading.value = false
+  }
+}
+
+async function activar() {
+  activating.value = true
+  try {
+    const res = await inventoryApi.setActivation(true)
+    isActive.value = res.data?.enabled ?? false
+    if (isActive.value) {
+      toast.add({ severity: 'success', summary: 'Activado', detail: 'El inventario quedó activo.', life: 4000 })
+      await loadWarehouses()
+      await loadTransfers()
+    }
+  } catch (e: unknown) {
+    toast.add({ severity: 'error', summary: 'No se pudo activar', detail: extractMessage(e, 'No disponible para esta tienda'), life: 5000 })
+  } finally {
+    activating.value = false
+  }
 }
 
 async function loadWarehouses() {
@@ -196,7 +232,15 @@ function extractMessage(e: unknown, fallback: string): string {
 }
 
 onMounted(async () => {
-  if (!moduleEnabled.value) return
+  if (!moduleEnabled.value) {
+    activationLoading.value = false
+    return
+  }
+  await loadActivation()
+  if (!isActive.value) {
+    cargandoAlmacenes.value = false
+    return
+  }
   await loadWarehouses()
   await loadTransfers()
 })
@@ -212,7 +256,7 @@ onMounted(async () => {
         </p>
       </div>
       <AppButton
-        v-if="moduleEnabled && !cargandoAlmacenes && warehouses.length > 1"
+        v-if="moduleEnabled && isActive && !cargandoAlmacenes && warehouses.length > 1"
         icon="pi pi-plus"
         label="Nueva transferencia"
         @click="abrirDialogo"
@@ -225,6 +269,19 @@ onMounted(async () => {
       description="Las transferencias entre almacenes están disponibles en el plan Large y en el plan Punto de Venta."
       icon="pi-lock"
     />
+
+    <div v-else-if="activationLoading" class="text-gray-500 py-10 text-center">
+      <i class="pi pi-spin pi-spinner text-2xl"></i>
+    </div>
+
+    <div v-else-if="!isActive" class="bg-white rounded-lg shadow-sm p-6 max-w-2xl">
+      <h2 class="text-lg font-semibold text-gray-800 mb-2">Activa el inventario para transferir</h2>
+      <p class="text-sm text-gray-600 mb-4">
+        Las transferencias usan el inventario por almacén. Al activarlo, cada venta deja su salida en el
+        kardex y vas a poder mover mercadería entre tus almacenes. Nada cambia en el stock que ya tienes cargado.
+      </p>
+      <AppButton label="Activar inventario" :loading="activating" @click="activar" />
+    </div>
 
     <div v-else-if="cargandoAlmacenes" class="text-gray-500 py-10 text-center">
       <i class="pi pi-spin pi-spinner text-2xl"></i>
