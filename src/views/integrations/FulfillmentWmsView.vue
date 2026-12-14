@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useToast } from 'primevue/usetoast'
+import { useConfirm } from 'primevue/useconfirm'
 import { useFormatters } from '@/composables/useFormatters'
 import { fulfillmentApi } from '@/api/fulfillment.api'
 import { useIntegrationProvidersStore } from '@/stores/integration-providers.store'
@@ -20,6 +21,7 @@ import InputText from 'primevue/inputtext'
 import Calendar from 'primevue/calendar'
 
 const toast = useToast()
+const confirm = useConfirm()
 const { formatCurrency, formatDate } = useFormatters()
 const integrationStore = useIntegrationProvidersStore()
 
@@ -112,13 +114,24 @@ const onPage = (event: any) => {
   loadOrders()
 }
 
-const handleSendOrder = async (order: FulfillmentOrder) => {
+const handleSendOrder = async (order: FulfillmentOrder, confirmedAbsent = false) => {
   const force = order.fulfillment.status === 'error' || order.fulfillment.status === 'sent'
   try {
-    const response = await fulfillmentApi.sendToFulfillment(order.order_id, force)
+    const response = await fulfillmentApi.sendToFulfillment(order.order_id, force, confirmedAbsent)
     if (response.data?.success) {
       toast.add({ severity: 'success', summary: 'Enviado', detail: response.data.message, life: 3000 })
       await loadOrders()
+    } else if (response.data?.needs_confirmation) {
+      // El envío anterior se cortó sin respuesta: el pedido pudo crearse en el
+      // almacén y reenviarlo lo despacharía dos veces.
+      confirm.require({
+        header: 'Revisa el almacén antes de reenviar',
+        message: `${response.data.message} ¿Confirmas que el pedido NO está en el almacén?`,
+        icon: 'pi pi-exclamation-triangle',
+        acceptLabel: 'No está, reenviar',
+        rejectLabel: 'Cancelar',
+        accept: () => handleSendOrder(order, true)
+      })
     } else {
       toast.add({ severity: 'error', summary: 'Error', detail: response.data?.message || 'No se pudo enviar', life: 5000 })
     }

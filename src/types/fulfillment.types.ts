@@ -29,6 +29,12 @@ export interface FulfillmentSendResult {
   success: boolean
   tracking: string | null
   message: string
+  /**
+   * El último envío se cortó sin respuesta del WMS y el pedido pudo crearse igual
+   * (Flexy no deduplica). Solo se reenvía con `confirmedAbsent`, después de que
+   * alguien verificó en el WMS que el pedido no está.
+   */
+  needs_confirmation?: boolean
 }
 
 export interface FulfillmentBulkResult {

@@ -721,15 +721,26 @@ const fulfillmentStatus = computed(() => {
   return map[status] || null
 })
 
-const handleSendToFulfillment = async (force = false) => {
+const handleSendToFulfillment = async (force = false, confirmedAbsent = false) => {
   if (!order.value || isSendingToFulfillment.value) return
   isSendingToFulfillment.value = true
   try {
-    const response = await fulfillmentApi.sendToFulfillment(order.value.id, force)
+    const response = await fulfillmentApi.sendToFulfillment(order.value.id, force, confirmedAbsent)
     if (response.data?.success) {
       toast.add({ severity: 'success', summary: 'Orden enviada', detail: response.data.message, life: 4000 })
       // Reload order to reflect updated status
       await ordersStore.fetchOrder(orderId)
+    } else if (response.data?.needs_confirmation) {
+      // El envío anterior se cortó sin respuesta: el pedido pudo crearse en el
+      // almacén y reenviarlo lo despacharía dos veces.
+      confirm.require({
+        header: 'Revisa el almacén antes de reenviar',
+        message: `${response.data.message} ¿Confirmas que el pedido NO está en el almacén?`,
+        icon: 'pi pi-exclamation-triangle',
+        acceptLabel: 'No está, reenviar',
+        rejectLabel: 'Cancelar',
+        accept: () => handleSendToFulfillment(force, true)
+      })
     } else {
       toast.add({ severity: 'error', summary: 'Error', detail: response.data?.message || 'No se pudo enviar la orden', life: 5000 })
     }

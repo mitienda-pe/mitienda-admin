@@ -17,9 +17,16 @@ export const fulfillmentApi = {
     return response.data
   },
 
-  /** Send an order to the fulfillment provider */
-  async sendToFulfillment(orderId: number, force = false): Promise<ApiResponse<FulfillmentSendResult>> {
-    const response = await apiClient.post('/fulfillment/send', { order_id: orderId, force })
+  /**
+   * Send an order to the fulfillment provider.
+   * `confirmedAbsent`: ya se verificó en el WMS que el pedido no existe (ver `needs_confirmation`).
+   */
+  async sendToFulfillment(orderId: number, force = false, confirmedAbsent = false): Promise<ApiResponse<FulfillmentSendResult>> {
+    const response = await apiClient.post('/fulfillment/send', {
+      order_id: orderId,
+      force,
+      ...(confirmedAbsent ? { confirmed_absent: true } : {})
+    })
     return response.data
   },
 
