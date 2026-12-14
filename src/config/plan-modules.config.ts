@@ -24,7 +24,8 @@ export const MODULE_ROUTE_MAP: Record<string, string[]> = {
   // inventario (kardex y transferencias): es una sola unidad vendible.
   mod_stock_sucursal: ['/store/branch-stock', '/inventory'],
   mod_orden_producto: ['/products/order'],
-  mod_productos: ['/products'],
+  // Compras y proveedores van con el catálogo: abiertas a todo plan (2026-12-14).
+  mod_productos: ['/products', '/purchases'],
   mod_categorias: ['/catalog/categories'],
   mod_marcas: ['/catalog/brands'],
   mod_gammas: ['/catalog/gammas'],

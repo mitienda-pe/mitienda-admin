@@ -14,6 +14,8 @@ export type MovementType =
   | 'venta_reversa'
   | 'transferencia_salida'
   | 'transferencia_entrada'
+  | 'compra'
+  | 'compra_reversa'
 
 export interface Warehouse {
   id: number
@@ -44,6 +46,10 @@ export interface KardexMovement {
   venta_id: number | null
   venta_codigo: string | null
   transferencia_id: number | null
+  /** Compra que originó el movimiento (tipos compra / compra_reversa). */
+  compra_id?: number | null
+  /** Costo sin IGV de la unidad que ingresó, si se registró. */
+  costo_unitario?: number | null
   usuario_id: number | null
 }
 
@@ -63,6 +69,8 @@ export interface MovementLine {
   producto_id: number
   productoatributo_id?: number
   cantidad: number
+  /** Solo en ingresos: costo sin IGV; recalcula el costo promedio. */
+  costo_unitario?: number
 }
 
 export interface MovementResult {
@@ -120,6 +128,8 @@ export interface WarehouseVariantStock {
   nombre: string | null
   stock: number
   stock_ilimitado: boolean
+  /** Costo actual sin IGV (solo lo trae `/purchases/units`). */
+  costo?: number | null
 }
 
 export interface WarehouseProductStock {
@@ -132,6 +142,8 @@ export interface WarehouseProductStock {
     stock_ilimitado: boolean
     /** true = el saldo es del almacén; false = es el agregado de la tienda. */
     por_almacen: boolean
+    /** Costo actual sin IGV (solo lo trae `/purchases/units`). */
+    costo?: number | null
   } | null
   variantes: WarehouseVariantStock[]
 }
@@ -161,7 +173,9 @@ export const MOVEMENT_LABELS: Record<MovementType, string> = {
   venta: 'Venta',
   venta_reversa: 'Anulación de venta',
   transferencia_salida: 'Transferencia (salida)',
-  transferencia_entrada: 'Transferencia (entrada)'
+  transferencia_entrada: 'Transferencia (entrada)',
+  compra: 'Compra',
+  compra_reversa: 'Anulación de compra'
 }
 
 export const inventoryApi = {

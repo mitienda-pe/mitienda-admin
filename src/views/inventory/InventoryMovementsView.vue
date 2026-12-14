@@ -20,6 +20,7 @@ import AppBadge from '@/components/ui/AppBadge.vue'
 import AppEmptyState from '@/components/ui/AppEmptyState.vue'
 import InventoryLineItems, { type InventoryLine } from '@/components/inventory/InventoryLineItems.vue'
 import { usePlanStore } from '@/stores/plan.store'
+import { useFormatters } from '@/composables/useFormatters'
 import {
   inventoryApi,
   MOVEMENT_LABELS,
@@ -30,6 +31,7 @@ import {
 } from '@/api/inventory.api'
 
 const toast = useToast()
+const { formatCurrency } = useFormatters()
 const route = useRoute()
 const planStore = usePlanStore()
 
@@ -175,7 +177,9 @@ async function guardarMovimiento() {
       items: nuevasLineas.value.map((l) => ({
         producto_id: l.producto_id,
         productoatributo_id: l.productoatributo_id || undefined,
-        cantidad: l.cantidad
+        cantidad: l.cantidad,
+        // Solo los ingresos llevan costo; sin costo el promedio no cambia.
+        ...(nuevoTipo.value === 'entrada' && l.costo != null ? { costo_unitario: l.costo } : {})
       }))
     })
     const aplicados = res.data?.aplicados ?? 0
@@ -402,6 +406,14 @@ onMounted(async () => {
               <p v-else-if="data.transferencia_id" class="text-xs text-gray-500">
                 Transferencia #{{ data.transferencia_id }}
               </p>
+              <p v-else-if="data.compra_id" class="text-xs text-gray-500">
+                <router-link :to="{ path: '/purchases', query: { id: data.compra_id } }" class="text-primary hover:underline">
+                  Compra #{{ data.compra_id }}
+                </router-link>
+              </p>
+              <p v-if="data.costo_unitario != null" class="text-xs text-gray-500">
+                Costo unit.: {{ formatCurrency(data.costo_unitario) }}
+              </p>
               <p v-else-if="!data.motivo && data.referencia" class="text-xs text-gray-500">{{ data.referencia }}</p>
             </template>
           </Column>
@@ -451,7 +463,17 @@ onMounted(async () => {
 
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">Productos</label>
-          <InventoryLineItems v-model="nuevasLineas" :almacen-id="nuevoAlmacen" />
+          <InventoryLineItems
+            v-model="nuevasLineas"
+            :almacen-id="nuevoAlmacen"
+            :with-cost="nuevoTipo === 'entrada'"
+            cost-label="Costo (opcional)"
+            :check-available="nuevoTipo !== 'entrada'"
+          />
+          <p v-if="nuevoTipo === 'entrada'" class="text-xs text-gray-500 mt-2">
+            Costo sin IGV. Si lo indicas, se recalcula el costo promedio del producto. Para registrar
+            una compra con proveedor y comprobante, usa <router-link to="/purchases" class="text-primary hover:underline">Compras</router-link>.
+          </p>
         </div>
       </div>
 

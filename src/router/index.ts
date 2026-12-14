@@ -151,6 +151,27 @@ const routes: RouteRecordRaw[] = [
     ]
   },
   {
+    // Compras con costo y proveedores. Abiertas a todo plan con catálogo
+    // (mod_productos); no requieren el módulo de inventario.
+    path: '/purchases',
+    component: DashboardLayout,
+    meta: { requiresAuth: true, requiresStore: true },
+    children: [
+      {
+        path: '',
+        name: 'Purchases',
+        meta: { title: 'Compras' },
+        component: () => import('@/views/purchases/PurchasesView.vue')
+      },
+      {
+        path: 'suppliers',
+        name: 'Suppliers',
+        meta: { title: 'Proveedores' },
+        component: () => import('@/views/purchases/SuppliersView.vue')
+      }
+    ]
+  },
+  {
     path: '/products',
     component: DashboardLayout,
     meta: { requiresAuth: true, requiresStore: true },

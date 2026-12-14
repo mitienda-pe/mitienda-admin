@@ -1424,6 +1424,7 @@ const catalogMenuItemsSource = [
   { label: 'Nuevo Producto', icon: 'pi pi-plus', to: '/products/create' },
   { label: 'Precios', icon: 'pi pi-dollar', to: '/products/prices' },
   { label: 'Stock', icon: 'pi pi-warehouse', to: '/products/stock' },
+  { label: 'Compras', icon: 'pi pi-shopping-cart', to: '/purchases' },
   { label: 'Stock por almacén', icon: 'pi pi-building', to: '/store/branch-stock' },
   { label: 'Inventario', icon: 'pi pi-book', to: '/inventory/movements' },
   { label: 'Transferencias', icon: 'pi pi-arrow-right-arrow-left', to: '/inventory/transfers' },

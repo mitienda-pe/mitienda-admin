@@ -6,6 +6,10 @@
  * El saldo disponible se resuelve por producto al agregarlo (`/inventory/stock`),
  * no precargando el stock del almacén: ese listado es paginado y con catálogos
  * grandes casi ninguna línea traería el dato.
+ *
+ * Compras e ingresos usan además la columna de COSTO (sin IGV). Las compras
+ * piden los saldos a `/purchases/units` (`source="purchases"`): no requieren el
+ * módulo de inventario, y `/inventory/stock` sí.
  */
 import { ref } from 'vue'
 import AutoComplete from 'primevue/autocomplete'
@@ -13,7 +17,9 @@ import InputNumber from 'primevue/inputnumber'
 import Dialog from 'primevue/dialog'
 import AppButton from '@/components/ui/AppButton.vue'
 import { productsApi } from '@/api/products.api'
-import { inventoryApi, type WarehouseVariantStock } from '@/api/inventory.api'
+import { inventoryApi, type WarehouseProductStock, type WarehouseVariantStock } from '@/api/inventory.api'
+import { purchasesApi } from '@/api/purchases.api'
+import { useFormatters } from '@/composables/useFormatters'
 import type { Product } from '@/types/product.types'
 
 export interface InventoryLine {
@@ -26,6 +32,10 @@ export interface InventoryLine {
   cantidad: number
   /** Saldo actual en el almacén de trabajo, si se pudo resolver. */
   disponible?: number
+  /** Costo unitario que se registra (con `withCost`). null = sin costo. */
+  costo?: number | null
+  /** Costo promedio vigente, como referencia al tipear. */
+  costo_actual?: number | null
 }
 
 interface SearchResult {
@@ -41,9 +51,32 @@ const props = withDefaults(
     /** Almacén sobre el que se consultan los saldos. */
     almacenId?: number | null
     placeholder?: string
+    /** De dónde salen saldos y variantes. */
+    source?: 'inventory' | 'purchases'
+    /** Muestra la columna de costo unitario. */
+    withCost?: boolean
+    /** Etiqueta de la columna de costo. */
+    costLabel?: string
+    /** Avisa cuando la cantidad supera el saldo (solo tiene sentido al sacar stock). */
+    checkAvailable?: boolean
   }>(),
-  { almacenId: null, placeholder: 'Buscar producto por nombre o SKU...' }
+  {
+    almacenId: null,
+    placeholder: 'Buscar producto por nombre o SKU...',
+    source: 'inventory',
+    withCost: false,
+    costLabel: 'Costo unit.',
+    checkAvailable: true
+  }
 )
+
+const { currencySymbol, formatCurrency } = useFormatters()
+
+function loadStock(productoId: number): Promise<{ data?: WarehouseProductStock }> {
+  return props.source === 'purchases'
+    ? purchasesApi.units(productoId, props.almacenId)
+    : inventoryApi.stock(productoId, props.almacenId)
+}
 
 const emit = defineEmits<{ 'update:modelValue': [InventoryLine[]] }>()
 
@@ -104,7 +137,8 @@ async function onSelect(event: { value: SearchResult }) {
     nombre: producto.nombre,
     variante: '',
     sku: producto.sku,
-    cantidad: 1
+    cantidad: 1,
+    costo: null
   }
   emit('update:modelValue', [...props.modelValue, line])
   resolverSaldo(line)
@@ -116,7 +150,7 @@ async function abrirVariantes(producto: SearchResult) {
   variantDialog.value = true
   variantLoading.value = true
   try {
-    const res = await inventoryApi.stock(producto.producto_id, props.almacenId)
+    const res = await loadStock(producto.producto_id)
     variants.value = res.data?.variantes ?? []
   } catch {
     variants.value = []
@@ -138,7 +172,9 @@ function agregarVariante(v: WarehouseVariantStock) {
       variante: v.nombre ?? '',
       sku: producto.sku,
       cantidad: 1,
-      disponible: v.stock_ilimitado ? undefined : v.stock
+      disponible: v.stock_ilimitado ? undefined : v.stock,
+      costo: null,
+      costo_actual: v.costo ?? null
     }
   ])
 }
@@ -146,14 +182,14 @@ function agregarVariante(v: WarehouseVariantStock) {
 /** Completa el saldo del producto simple recién agregado. */
 async function resolverSaldo(line: InventoryLine) {
   try {
-    const res = await inventoryApi.stock(line.producto_id, props.almacenId)
+    const res = await loadStock(line.producto_id)
     const p = res.data?.producto
-    if (!p || p.stock_ilimitado) return
+    if (!p) return
     emit(
       'update:modelValue',
       props.modelValue.map((l) =>
         key(l.producto_id, l.productoatributo_id) === key(line.producto_id, 0)
-          ? { ...l, disponible: p.stock }
+          ? { ...l, disponible: p.stock_ilimitado ? undefined : p.stock, costo_actual: p.costo ?? null }
           : l
       )
     )
@@ -182,8 +218,19 @@ function updateQty(line: InventoryLine, cantidad: number | null) {
   )
 }
 
+function updateCost(line: InventoryLine, costo: number | null) {
+  emit(
+    'update:modelValue',
+    props.modelValue.map((l) =>
+      key(l.producto_id, l.productoatributo_id) === key(line.producto_id, line.productoatributo_id)
+        ? { ...l, costo: costo === null ? null : Math.max(0, costo) }
+        : l
+    )
+  )
+}
+
 function excede(line: InventoryLine): boolean {
-  return line.disponible !== undefined && line.cantidad > line.disponible
+  return props.checkAvailable && line.disponible !== undefined && line.cantidad > line.disponible
 }
 </script>
 
@@ -230,7 +277,23 @@ function excede(line: InventoryLine): boolean {
           <p class="text-xs" :class="excede(line) ? 'text-red-600' : 'text-gray-500'">
             {{ line.sku || 'sin SKU' }}
             <span v-if="line.disponible !== undefined"> · disponible: {{ line.disponible }}</span>
+            <span v-if="withCost && line.costo_actual != null"> · costo actual: {{ formatCurrency(line.costo_actual) }}</span>
           </p>
+        </div>
+
+        <div v-if="withCost" class="w-32">
+          <label class="sr-only" :for="`costo-${line.producto_id}-${line.productoatributo_id}`">{{ costLabel }}</label>
+          <InputNumber
+            :input-id="`costo-${line.producto_id}-${line.productoatributo_id}`"
+            :model-value="line.costo ?? null"
+            :min="0"
+            :min-fraction-digits="2"
+            :max-fraction-digits="4"
+            :prefix="`${currencySymbol} `"
+            :placeholder="costLabel"
+            input-class="w-full"
+            @update:model-value="(v: number | null) => updateCost(line, v)"
+          />
         </div>
 
         <InputNumber
