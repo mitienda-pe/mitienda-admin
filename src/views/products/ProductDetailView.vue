@@ -779,22 +779,16 @@
                   </div>
                   <div>
                     <label for="edit-cost" class="block text-xs font-medium text-secondary-600 mb-1">
-                      Costo de compra ({{ currencySymbol }})
+                      Costo de compra (sin {{ storeConfigStore.taxLabel }})
                     </label>
-                    <InputNumber
-                      id="edit-cost"
+                    <CostInput
                       v-model="form.cost"
-                      mode="currency"
-                      :currency="currencyIso"
-                      currencyDisplay="narrowSymbol"
-                      locale="es-PE"
-                      :min="0"
-                      :minFractionDigits="2"
-                      :maxFractionDigits="4"
-                      class="w-full"
+                      input-id="edit-cost"
+                      :taxable="form.tax_affectation === 1"
+                      :rate-percent="form.igv_percent"
                     />
                     <small class="text-gray-400">
-                      Para calcular tu ganancia. No se muestra al cliente.
+                      Para calcular tu ganancia. No se muestra al cliente. Las compras lo actualizan con el costo promedio.
                       <span v-if="estimatedMargin !== null">Margen estimado: <span class="font-semibold text-primary">{{ estimatedMargin }}%</span></span>
                     </small>
                   </div>
@@ -1284,6 +1278,7 @@ import type { ProductUpdatePayload, ExternalCategoryOption, SaleUnitOption, Deli
 import { useShippingConfigStore } from '@/stores/shipping-config.store'
 import { useProductCardStore } from '@/stores/product-card.store'
 import { useStoreConfigStore } from '@/stores/store-config.store'
+import CostInput from '@/components/products/CostInput.vue'
 import { usePlanStore } from '@/stores/plan.store'
 import { useProductTypeStore } from '@/stores/product-type.store'
 import { productsApi } from '@/api/products.api'
@@ -1808,11 +1803,15 @@ const resetForm = () => {
 const hasVideo = computed(() => !!(product.value?.video?.cloudflare_uid))
 
 // Margen estimado = (precio de venta - costo de compra) / precio de venta
+// Precio y costo SIN impuesto: el costo se guarda sin IGV desde 2026-12-14,
+// y el precio de un producto gravado lo incluye.
 const estimatedMargin = computed(() => {
   const price = Number(form.value.price ?? 0)
   const cost = Number(form.value.cost ?? 0)
   if (!price || !cost || cost <= 0) return null
-  return Math.round(((price - cost) / price) * 100)
+  const rate = (form.value.igv_percent || storeConfigStore.taxRatePercent) / 100
+  const priceNet = form.value.tax_affectation === 1 ? price / (1 + rate) : price
+  return Math.round(((priceNet - cost) / priceNet) * 100)
 })
 
 // Per-product shipping is enabled when envioporProducto is 1 (highest) or 2 (sum)

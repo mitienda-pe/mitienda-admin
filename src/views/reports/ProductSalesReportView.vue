@@ -152,7 +152,12 @@
                 <span class="font-bold">{{ data.currency }} {{ formatNumber(data.product_total) }}</span>
               </template>
             </Column>
-            <Column field="product_cost_subtotal" header="Costo" style="min-width: 110px">
+            <Column field="product_total_net" header="Venta sin IGV" style="min-width: 130px">
+              <template #body="{ data }">
+                {{ data.currency }} {{ formatNumber(data.product_total_net) }}
+              </template>
+            </Column>
+            <Column field="product_cost_subtotal" header="Costo sin IGV" style="min-width: 120px">
               <template #body="{ data }">
                 {{ data.currency }} {{ formatNumber(data.product_cost_subtotal) }}
               </template>
@@ -222,7 +227,12 @@
                 <span class="font-medium">{{ data.currency }} {{ formatNumber(data.product_total) }}</span>
               </template>
             </Column>
-            <Column field="product_cost_subtotal" header="Costo" style="min-width: 110px">
+            <Column field="product_total_net" header="Venta sin IGV" style="min-width: 130px">
+              <template #body="{ data }">
+                {{ data.currency }} {{ formatNumber(data.product_total_net) }}
+              </template>
+            </Column>
+            <Column field="product_cost_subtotal" header="Costo sin IGV" style="min-width: 120px">
               <template #body="{ data }">
                 {{ data.currency }} {{ formatNumber(data.product_cost_subtotal) }}
               </template>

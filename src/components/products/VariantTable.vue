@@ -104,7 +104,7 @@
       </Column>
 
       <!-- Costo de compra (para calcular ganancia; no visible al cliente) -->
-      <Column header="Costo" style="min-width: 130px">
+      <Column header="Costo sin IGV" style="min-width: 130px">
         <template #body="{ data }">
           <InputNumber
             v-model="data.cost"

@@ -11,6 +11,7 @@ import { isNarrowViewport } from '@/utils/deviceClass'
 import { umamiTrack } from '@/utils/umami'
 import { usePlanStore } from '@/stores/plan.store'
 import { useStoreConfigStore } from '@/stores/store-config.store'
+import CostInput from '@/components/products/CostInput.vue'
 import { useOnboarding } from '@/composables/useOnboarding'
 import QuotaBanner from '@/components/plan/QuotaBanner.vue'
 import ProductAiQuickStart from '@/components/products/ProductAiQuickStart.vue'
@@ -149,11 +150,15 @@ watch(requiresShipping, (needsShipping) => {
 })
 
 // Margen estimado = (precio de venta - costo de compra) / precio de venta
+// Precio y costo SIN impuesto: el costo se guarda sin IGV desde 2026-12-14,
+// y el precio de un producto gravado lo incluye.
 const estimatedMargin = computed(() => {
   const price = Number(form.value.price ?? 0)
   const cost = Number(form.value.cost ?? 0)
   if (!price || !cost || cost <= 0) return null
-  return Math.round(((price - cost) / price) * 100)
+  const rate = (form.value.igv_percent || storeConfigStore.taxRatePercent) / 100
+  const priceNet = form.value.tax_affectation === 1 ? price / (1 + rate) : price
+  return Math.round(((priceNet - cost) / priceNet) * 100)
 })
 
 const taxAffectationOptions = computed(() => [
@@ -636,22 +641,17 @@ const handleSave = async () => {
         <div v-show="showAdvanced" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
           <div>
             <label for="cost" class="block text-sm font-medium text-gray-700 mb-1">
-              Costo de compra ({{ currencySymbol }})
+              Costo de compra (sin {{ storeConfigStore.taxLabel }})
             </label>
-            <InputNumber
-              id="cost"
+            <CostInput
               v-model="form.cost"
-              mode="currency"
-              :currency="currencyIso"
-              currencyDisplay="narrowSymbol"
-              locale="es-PE"
-              :min="0"
-              :minFractionDigits="2"
-              :maxFractionDigits="4"
-              class="w-full"
+              input-id="cost"
+              :taxable="form.tax_affectation === 1"
+              :rate-percent="form.igv_percent"
             />
             <small class="text-gray-400">
               Lo que te cuesta el producto. Se usa para calcular tu ganancia (no se muestra al cliente).
+              Si registras compras, se actualiza solo con el costo promedio.
             </small>
           </div>
           <div v-if="estimatedMargin !== null" class="flex items-end pb-6">

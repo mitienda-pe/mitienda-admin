@@ -93,6 +93,8 @@ export interface ProductSalesReportRow {
   product_total: number
   product_unit_cost: number
   product_cost_subtotal: number
+  /** Venta de la línea sin impuesto; la ganancia se calcula sobre esto. */
+  product_total_net?: number
   product_profit: number
   product_margin_pct: number
   promotion_name: string | null
@@ -123,6 +125,8 @@ export interface ProductSalesSummaryRow {
   product_discount: number
   product_total: number
   product_cost_subtotal: number
+  /** Venta de la línea sin impuesto; la ganancia se calcula sobre esto. */
+  product_total_net?: number
   product_profit: number
   product_margin_pct: number
   currency: string
