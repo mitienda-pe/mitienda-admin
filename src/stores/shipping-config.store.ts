@@ -28,7 +28,8 @@ const DEFAULT_CONFIG: ShippingConfig = {
   swRecojoTiendaHoy: 0,
   plazoMaximoRecojoTienda: 30,
   horaCorteEnvio: null,
-  horaCorteRecojoTienda: null
+  horaCorteRecojoTienda: null,
+  swPromesaEntrega: true
 }
 
 export const useShippingConfigStore = defineStore('shipping-config', () => {

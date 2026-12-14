@@ -421,7 +421,10 @@ watch(hasPickupPoint, (has) => {
                     class="border border-gray-300 rounded px-2 py-1 text-sm w-28"
                     placeholder="Sin corte"
                   />
-                  <span class="text-xs text-gray-400">{{ stc.hora_corte ? '' : 'Sin corte (siempre disponible)' }}</span>
+                  <span v-if="stc.hora_corte === '00:00'" class="text-xs text-amber-600">
+                    Con 00:00 este servicio nunca está disponible
+                  </span>
+                  <span v-else class="text-xs text-gray-400">{{ stc.hora_corte ? '' : 'Sin corte (siempre disponible)' }}</span>
                 </div>
               </div>
               <AppButton
@@ -434,6 +437,18 @@ watch(hasPickupPoint, (has) => {
                 <i class="pi pi-save mr-1" />
                 Guardar hora de corte
               </AppButton>
+            </div>
+
+            <!-- Promesa de entrega en la tienda -->
+            <div class="flex items-center justify-between pt-2">
+              <div>
+                <p class="font-medium text-gray-900">Mostrar promesa de entrega</p>
+                <p class="text-sm text-gray-500">
+                  En la ficha del producto y en el checkout: "Pide antes de las 14:00 y recíbelo hoy".
+                  Solo para Express, Mismo día y Día siguiente que tengan hora de corte.
+                </p>
+              </div>
+              <InputSwitch v-model="draftConfig.swPromesaEntrega" />
             </div>
           </div>
         </div>

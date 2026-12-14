@@ -865,6 +865,8 @@ function mapConfigFromApi(raw: Record<string, unknown>): ShippingConfig {
     plazoMaximoRecojoTienda: Number(raw.tiendageneral_plazomaximoRecojoTienda) || 30,
     horaCorteEnvio: (raw.tiendageneral_horacorteenvio as string) || null,
     horaCorteRecojoTienda: (raw.tiendageneral_horacorteRecojoTienda as string) || null,
+    // Encendido por defecto (columna con default 1)
+    swPromesaEntrega: raw.tiendageneral_sw_promesa_entrega !== 0 && raw.tiendageneral_sw_promesa_entrega !== '0',
     labelRecojoEnTienda: (raw.tiendageneral_label_recojoentienda as string) || ''
   }
 }
@@ -915,6 +917,8 @@ function mapConfigToApi(config: Partial<ShippingConfig>): Record<string, unknown
     map.tiendageneral_horacorteenvio = config.horaCorteEnvio || null
   if (config.horaCorteRecojoTienda !== undefined)
     map.tiendageneral_horacorteRecojoTienda = config.horaCorteRecojoTienda || null
+  if (config.swPromesaEntrega !== undefined)
+    map.tiendageneral_sw_promesa_entrega = config.swPromesaEntrega ? 1 : 0
 
   return map
 }

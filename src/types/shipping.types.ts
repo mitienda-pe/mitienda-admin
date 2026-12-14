@@ -239,6 +239,11 @@ export interface ShippingConfig {
   horaCorteEnvio: string | null
   horaCorteRecojoTienda: string | null
   /**
+   * "Pide antes de las 14:00 y recíbelo hoy" en la ficha y el checkout. Solo
+   * aplica a Express / Mismo día / Día siguiente con hora de corte.
+   */
+  swPromesaEntrega: boolean
+  /**
    * Nombre del método de recojo en el checkout. Vacío = "Recojo en tienda".
    * No siempre es una tienda: puede ser un almacén o el local de un operador.
    */
