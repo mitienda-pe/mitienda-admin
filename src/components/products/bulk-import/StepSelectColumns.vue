@@ -21,7 +21,14 @@ const emit = defineEmits<{
 }>()
 
 const storeConfigStore = useStoreConfigStore()
-const groups = computed(() => getColumnGroups(props.mode, { isPeru: storeConfigStore.isPeru }))
+const groups = computed(() =>
+  getColumnGroups(props.mode, {
+    isPeru: storeConfigStore.isPeru,
+    inventoryOn: storeConfigStore.savedConfig.tiendageneral_sw_inventario === 1,
+    chargesTax: storeConfigStore.chargesTax,
+    taxLabel: storeConfigStore.taxLabel
+  })
+)
 
 // Columns that are always selected and locked
 const lockedColumns = computed(() => {

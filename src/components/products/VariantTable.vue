@@ -122,8 +122,13 @@
       <!-- Stock -->
       <Column header="Stock" style="min-width: 100px">
         <template #body="{ data }">
+          <span
+            v-if="!data.unlimited_stock && inventoryOn && data.id"
+            v-tooltip.top="'Con el inventario activo, el stock se cambia en Inventario > Registrar movimiento'"
+            class="text-sm text-secondary-700"
+          >{{ data.stock ?? 0 }}</span>
           <InputNumber
-            v-if="!data.unlimited_stock"
+            v-else-if="!data.unlimited_stock"
             v-model="data.stock"
             :min="0"
             class="w-full p-inputtext-sm"
@@ -371,6 +376,8 @@ function clearImages() {
 }
 
 const storeConfigStore = useStoreConfigStore()
+// Inventario encendido: el stock de una variante existente se mueve por el kardex.
+const inventoryOn = computed(() => storeConfigStore.savedConfig.tiendageneral_sw_inventario === 1)
 
 function calcPriceSinIgv(price: number | null): number | null {
   if (!price || price <= 0) return null

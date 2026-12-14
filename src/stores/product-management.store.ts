@@ -248,12 +248,13 @@ export const useProductManagementStore = defineStore('productManagement', () => 
     dirtyStockItems.value.set(productId, dirty)
   }
 
-  async function saveStockChanges(): Promise<boolean> {
+  async function saveStockChanges(motivo?: string): Promise<boolean> {
     if (dirtyStockItems.value.size === 0) return true
     try {
       stockLoading.value = true
+      stockError.value = null
       const items = Array.from(dirtyStockItems.value.values())
-      const response = await productManagementApi.batchUpdateStock(items)
+      const response = await productManagementApi.batchUpdateStock(items, motivo)
       if (response.data) {
         dirtyStockItems.value.clear()
         return true

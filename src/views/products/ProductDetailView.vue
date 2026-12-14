@@ -823,7 +823,7 @@
                     v-model="form.stock"
                     :min="0"
                     :useGrouping="false"
-                    :disabled="form.unlimited_stock || productLotsManaged"
+                    :disabled="form.unlimited_stock || productLotsManaged || inventoryOn"
                     class="w-24"
                   />
                   <div class="flex items-center gap-2">
@@ -847,6 +847,11 @@
                     }"
                   ></i>
                 </div>
+                <p v-if="inventoryOn && !productLotsManaged" class="text-xs text-gray-500 mt-2">
+                  Con el inventario activo, el stock se cambia registrando un movimiento, para que quede
+                  en el kardex.
+                  <router-link to="/inventory/movements" class="text-primary hover:underline">Registrar movimiento</router-link>
+                </p>
                 <p v-if="productLotsManaged" class="text-xs text-amber-600 mt-2">
                   Este producto se gestiona por lotes: el stock se ajusta registrando o dando de baja lotes (panel "Control por lotes").
                 </p>
@@ -1327,6 +1332,8 @@ const inventoryEnabled = computed(
 // la función en Configuración (igual que en el panel legacy).
 const purchaseLimitEnabled = computed(() => storeConfigStore.draftConfig.sw_limitarproducto === 1)
 const productLotsManaged = ref(false)
+// Con el inventario (kardex) encendido el stock solo se mueve por movimientos.
+const inventoryOn = computed(() => storeConfigStore.savedConfig.tiendageneral_sw_inventario === 1)
 
 // El manager guarda el flag por su cuenta; aquí reflejamos el cambio para
 // deshabilitar la edición directa de stock y refrescar el producto.
@@ -1756,6 +1763,9 @@ const handleSave = async () => {
 
   // Auto-fill SEO fields if empty
   const payload = { ...form.value }
+  // Con el inventario encendido no se manda el stock: el que se cargó al abrir
+  // la ficha pisaría las ventas del medio, y el kardex no lo explicaría.
+  if (inventoryOn.value) delete payload.stock
   if (!payload.meta_title && payload.name) {
     payload.meta_title = payload.name
   }

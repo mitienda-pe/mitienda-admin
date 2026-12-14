@@ -178,6 +178,22 @@ export const MOVEMENT_LABELS: Record<MovementType, string> = {
   compra_reversa: 'Anulación de compra'
 }
 
+/** Fila del CSV de movimientos. `linea` = número de fila en el archivo. */
+export interface MovementImportRow {
+  linea: number
+  sku: string
+  cantidad: string
+  costo?: string
+}
+
+export interface MovementImportResult {
+  tipo: ManualMovementType
+  almacen_id: number
+  validas: Array<{ linea: number; sku: string; nombre: string; cantidad: number; costo: number | null }>
+  errores: Array<{ linea: number; sku: string; mensaje: string }>
+  aplicados: number
+}
+
 export const inventoryApi = {
   async warehouses(): Promise<ApiResponse<{ items: Warehouse[]; default_id: number }>> {
     const response = await apiClient.get('/inventory/warehouses')
@@ -217,6 +233,22 @@ export const inventoryApi = {
     items: MovementLine[]
   }): Promise<ApiResponse<MovementResult>> {
     const response = await apiClient.post('/inventory/movements', payload)
+    const data = response.data?.data ?? response.data
+    return { success: true, data }
+  },
+
+  /**
+   * Carga masiva de movimientos (CSV ya leído). Con `dry_run` solo valida y
+   * devuelve la vista previa; sin él aplica las filas válidas.
+   */
+  async importMovements(payload: {
+    tipo: ManualMovementType
+    almacen_id: number
+    motivo?: string
+    dry_run?: boolean
+    rows: MovementImportRow[]
+  }): Promise<ApiResponse<MovementImportResult>> {
+    const response = await apiClient.post('/inventory/movements/import', payload)
     const data = response.data?.data ?? response.data
     return { success: true, data }
   },

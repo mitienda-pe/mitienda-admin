@@ -10,11 +10,15 @@ import Dropdown from 'primevue/dropdown'
 import { useToast } from 'primevue/usetoast'
 import SearchBar from '@/components/common/SearchBar.vue'
 import CsvImportDialog from '@/components/products/CsvImportDialog.vue'
+import Dialog from 'primevue/dialog'
+import InputText from 'primevue/inputtext'
+import { useStoreConfigStore } from '@/stores/store-config.store'
 import { AppBadge } from '@/components/ui'
 import type { ProductStockItem, PublishedFilter } from '@/types/product.types'
 import { publishedFilterOptions } from '@/config/product-filters.config'
 
 const store = useProductManagementStore()
+const storeConfig = useStoreConfigStore()
 const toast = useToast()
 const importDialogVisible = ref(false)
 
@@ -101,8 +105,36 @@ const onVariantUnlimitedChange = (
 
 // ── Save ──
 
+// Con el inventario (kardex) encendido, cambiar el stock a mano es un ajuste:
+// se pide el porqué para que el kardex explique la diferencia.
+const inventoryOn = computed(() => storeConfig.savedConfig.tiendageneral_sw_inventario === 1)
+const MOTIVOS = ['Conteo físico', 'Merma o daño', 'Corrección de un error', 'Otro']
+const motivoVisible = ref(false)
+const motivoTipo = ref(MOTIVOS[0])
+const motivoDetalle = ref('')
+const motivoTexto = computed(() => {
+  const detalle = motivoDetalle.value.trim()
+  if (motivoTipo.value === 'Otro') return detalle
+  return detalle ? `${motivoTipo.value}: ${detalle}` : motivoTipo.value
+})
+
 const handleSave = async () => {
-  const ok = await store.saveStockChanges()
+  if (inventoryOn.value) {
+    motivoVisible.value = true
+    return
+  }
+  await doSave()
+}
+
+const confirmMotivo = async () => {
+  if (!motivoTexto.value) return
+  motivoVisible.value = false
+  await doSave(motivoTexto.value)
+  motivoDetalle.value = ''
+}
+
+const doSave = async (motivo?: string) => {
+  const ok = await store.saveStockChanges(motivo)
   if (ok) {
     toast.add({
       severity: 'success',
@@ -478,6 +510,46 @@ const first = computed(
     </div>
 
     <!-- Import Dialog -->
+    <Dialog
+      v-model:visible="motivoVisible"
+      header="¿Por qué cambia el stock?"
+      modal
+      :draggable="false"
+      :style="{ width: '28rem' }"
+    >
+      <p class="text-sm text-gray-600 mb-3">
+        Tu tienda usa el inventario con kardex: cada cambio queda registrado como un ajuste con este
+        motivo ({{ store.dirtyStockCount }} producto(s)).
+      </p>
+      <div class="space-y-3">
+        <Dropdown
+          v-model="motivoTipo"
+          :options="MOTIVOS"
+          class="w-full"
+        />
+        <InputText
+          v-model="motivoDetalle"
+          :placeholder="motivoTipo === 'Otro' ? 'Escribe el motivo' : 'Detalle (opcional)'"
+          maxlength="150"
+          class="w-full"
+        />
+      </div>
+      <template #footer>
+        <Button
+          label="Cancelar"
+          severity="secondary"
+          outlined
+          @click="motivoVisible = false"
+        />
+        <Button
+          label="Guardar ajuste"
+          :disabled="!motivoTexto"
+          :loading="store.stockLoading"
+          @click="confirmMotivo"
+        />
+      </template>
+    </Dialog>
+
     <CsvImportDialog
       :visible="importDialogVisible"
       mode="stock"

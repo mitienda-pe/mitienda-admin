@@ -93,9 +93,11 @@ export const productManagementApi = {
   },
 
   async batchUpdateStock(
-    items: BatchStockUpdate[]
+    items: BatchStockUpdate[],
+    /** Por qué cambia el stock; obligatorio con el inventario (kardex) encendido. */
+    motivo?: string
   ): Promise<ApiResponse<{ updated_products: number; updated_variants: number }>> {
-    const response = await apiClient.put('/products/batch-stock', { items })
+    const response = await apiClient.put('/products/batch-stock', { items, motivo })
     return response.data
   },
 

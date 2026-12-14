@@ -25,6 +25,7 @@ export const CSV_COLUMNS: CsvColumnDef[] = [
   { key: 'precio', apiField: 'price', label: 'Precio', required: true, type: 'number', group: 'Precios' },
   { key: 'afectacion', apiField: 'tax_affectation', label: 'Afectacion IGV (1=Afecto,2=Exonerado,3=Inafecto)', required: false, type: 'number', group: 'Precios' },
   // ICBPER (Ley 30884): bolsa plastica. Monto fijo por bolsa (S/ 0.50) encima del IGV.
+  { key: 'costo', apiField: 'cost', label: 'Costo de compra', required: false, type: 'number', group: 'Precios' },
   { key: 'icbper', apiField: 'icbper', label: 'Bolsa plastica / ICBPER (0/1)', required: false, type: 'boolean', group: 'Precios' },
   // Catalogo N.° 25 de SUNAT: desde enero de 2027 SUNAT rechaza la boleta o
   // factura con un codigo que no existe. El servidor valida que exista.
@@ -316,12 +317,13 @@ export function downloadBlob(blob: Blob, filename: string): void {
 
 export function getColumnGroups(
   mode: 'create' | 'edit',
-  opts: { isPeru?: boolean } = {}
+  opts: { isPeru?: boolean; inventoryOn?: boolean; chargesTax?: boolean; taxLabel?: string } = {}
 ): { group: string; columns: CsvColumnDef[] }[] {
   const isPeru = opts.isPeru ?? true
   const filtered = CSV_COLUMNS
     .filter(c => mode === 'edit' || !c.editOnly)
     .filter(c => isPeru || !c.peruOnly)
+    .map(c => ({ ...c, hint: contextualHint(c, mode, opts) ?? c.hint }))
 
   const groups = new Map<string, CsvColumnDef[]>()
   for (const col of filtered) {
@@ -330,6 +332,31 @@ export function getColumnGroups(
     groups.set(col.group, list)
   }
   return Array.from(groups.entries()).map(([group, columns]) => ({ group, columns }))
+}
+
+/**
+ * Notas que dependen de la tienda: el costo va sin IGV o tal como se pagó
+ * (TaxRegime), y con el inventario encendido el stock y el costo tienen su
+ * propia puerta (kardex y costo promedio).
+ */
+function contextualHint(
+  c: CsvColumnDef,
+  mode: 'create' | 'edit',
+  opts: { inventoryOn?: boolean; chargesTax?: boolean; taxLabel?: string }
+): string | undefined {
+  const tax = opts.taxLabel ?? 'IGV'
+  if (c.key === 'costo') {
+    const base = opts.chargesTax === false ? 'Tal como lo pagas.' : `Sin ${tax}.`
+    return opts.inventoryOn
+      ? `${base} Con el inventario activo reemplaza el costo promedio: para ingresos con costo usa Compras o la carga de movimientos.`
+      : base
+  }
+  if (c.key === 'stock' && opts.inventoryOn) {
+    return mode === 'edit'
+      ? 'Con el inventario activo no se cambia desde aquí (se ignora): usa Inventario > Registrar movimiento.'
+      : 'Entra al kardex como saldo inicial del producto.'
+  }
+  return undefined
 }
 
 // ── Codigo de producto SUNAT ──

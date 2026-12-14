@@ -19,6 +19,7 @@ import AppInput from '@/components/ui/AppInput.vue'
 import AppBadge from '@/components/ui/AppBadge.vue'
 import AppEmptyState from '@/components/ui/AppEmptyState.vue'
 import InventoryLineItems, { type InventoryLine } from '@/components/inventory/InventoryLineItems.vue'
+import InventoryMovementImportDialog from '@/components/inventory/InventoryMovementImportDialog.vue'
 import { usePlanStore } from '@/stores/plan.store'
 import { useStoreConfigStore } from '@/stores/store-config.store'
 import { useFormatters } from '@/composables/useFormatters'
@@ -44,6 +45,8 @@ const activating = ref(false)
 const isActive = ref(false)
 
 const warehouses = ref<Warehouse[]>([])
+const defaultWarehouseId = ref<number | null>(null)
+const importVisible = ref(false)
 const movements = ref<KardexMovement[]>([])
 const loading = ref(false)
 const page = ref(1)
@@ -115,6 +118,7 @@ async function loadWarehouses() {
     const res = await inventoryApi.warehouses()
     warehouses.value = res.data?.items ?? []
     nuevoAlmacen.value = res.data?.default_id || warehouses.value[0]?.id || null
+    defaultWarehouseId.value = nuevoAlmacen.value
   } catch {
     warehouses.value = []
   }
@@ -254,12 +258,22 @@ onMounted(async () => {
           Kardex de movimientos: qué entró, qué salió y por qué. Las ventas y sus anulaciones se registran solas.
         </p>
       </div>
-      <AppButton
+      <div
         v-if="isActive"
-        icon="pi pi-plus"
-        label="Registrar movimiento"
-        @click="abrirDialogo"
-      />
+        class="flex gap-2"
+      >
+        <AppButton
+          icon="pi pi-upload"
+          label="Importar CSV"
+          variant="outlined"
+          @click="importVisible = true"
+        />
+        <AppButton
+          icon="pi pi-plus"
+          label="Registrar movimiento"
+          @click="abrirDialogo"
+        />
+      </div>
     </div>
 
     <AppEmptyState
@@ -490,5 +504,13 @@ onMounted(async () => {
         />
       </template>
     </Dialog>
+
+    <InventoryMovementImportDialog
+      v-model:visible="importVisible"
+      :warehouses="warehouses"
+      :default-warehouse="defaultWarehouseId"
+      :tipos="tiposManuales"
+      @imported="loadMovements"
+    />
   </div>
 </template>

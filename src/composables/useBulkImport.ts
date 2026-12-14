@@ -5,6 +5,7 @@ import { gammaApi } from '@/api/gamma.api'
 import { productManagementApi } from '@/api/product-management.api'
 import { productsApi } from '@/api/products.api'
 import { useAppearanceConfigStore } from '@/stores/appearance-config.store'
+import { useStoreConfigStore } from '@/stores/store-config.store'
 import type { Category, ProductCreatePayload } from '@/types/product.types'
 import type { Gamma } from '@/types/gamma.types'
 import type { BulkCsvParsedRow, BulkProcessingResult, BulkImportSummary } from '@/types/product.types'
@@ -23,6 +24,8 @@ import {
 } from '@/utils/csv-helpers'
 
 export function useBulkImport() {
+  const storeConfig = useStoreConfigStore()
+  const inventoryOn = () => storeConfig.savedConfig.tiendageneral_sw_inventario === 1
   // ── State ──
   const mode = ref<'create' | 'edit'>('create')
   const step = ref(1)
@@ -336,6 +339,10 @@ export function useBulkImport() {
         if (!colDef) continue
 
         const value = raw[header] ?? ''
+
+        // Con el inventario encendido, el stock de un producto existente solo
+        // cambia por el kardex (Registrar movimiento): la columna se ignora.
+        if (colDef.key === 'stock' && mode.value === 'edit' && inventoryOn()) continue
 
         // Required check (create mode)
         if (mode.value === 'create' && colDef.required && !value) {
