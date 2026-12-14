@@ -121,6 +121,7 @@ export interface ChazkiCredentials {
   origin_longitude: string
   // Correo(s) del equipo que arma el pedido (separados por coma)
   preparation_emails: string
+  preparation_emails_cc: string
 }
 
 export type ChazkiServiceType = 'NEXTDAY' | 'SAMEDAY' | 'ONEWEEK' | 'TWOWEEKS' | 'PICKUP_STORE'

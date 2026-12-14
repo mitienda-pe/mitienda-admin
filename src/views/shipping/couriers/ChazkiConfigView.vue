@@ -128,14 +128,22 @@
 
           <!-- Preparation order -->
           <h3 class="text-lg font-semibold text-secondary-700">Orden de preparación</h3>
-          <div>
-            <label class="block text-sm font-medium text-secondary-700 mb-1">Correos de preparación</label>
-            <InputText v-model="form.preparation_emails" class="w-full" placeholder="operaciones@chazki.com, darkstore@chazki.com" />
-            <p class="text-xs text-secondary-500 mt-1">
-              Al crearse cada envío, les llega un correo con el código, los productos (SKU y cantidad) y la dirección de entrega.
-              Úsalo si Chazki arma los pedidos en su almacén. Separa varios correos con coma; déjalo vacío para no enviar nada.
-            </p>
+          <p class="text-sm text-secondary-500 -mt-2">
+            Al crearse cada envío, se manda un correo con el código, los productos (SKU y cantidad), la dirección de entrega
+            y, si tienes el reporte de despacho Chazki, su Excel adjunto. Úsalo si Chazki arma los pedidos en su almacén.
+            Déjalo vacío para no enviar nada.
+          </p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-secondary-700 mb-1">Para</label>
+              <InputText v-model="form.preparation_emails" class="w-full" placeholder="operaciones@chazki.com" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-secondary-700 mb-1">Con copia (CC)</label>
+              <InputText v-model="form.preparation_emails_cc" class="w-full" placeholder="supervisor@chazki.com, otro@chazki.com" />
+            </div>
           </div>
+          <p class="text-xs text-secondary-500 -mt-2">Separa varios correos con coma.</p>
 
           <Divider />
 
@@ -282,6 +290,7 @@ const form = ref<ChazkiCredentials>({
   origin_latitude: '',
   origin_longitude: '',
   preparation_emails: '',
+  preparation_emails_cc: '',
 })
 
 const { isDirty, reset: resetDirty } = useDirtyForm(() => ({ form: form.value }))
@@ -314,6 +323,7 @@ watch(() => store.currentConfig, (config) => {
     form.value.origin_latitude = (c.origin_latitude as string) || ''
     form.value.origin_longitude = (c.origin_longitude as string) || ''
     form.value.preparation_emails = (c.preparation_emails as string) || ''
+    form.value.preparation_emails_cc = (c.preparation_emails_cc as string) || ''
   }
   resetDirty()
 }, { immediate: true })
