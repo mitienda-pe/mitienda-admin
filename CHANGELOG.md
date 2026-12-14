@@ -3,6 +3,15 @@
 Generado con `scripts/changelog.sh` desde los conventional commits.
 No editar a mano: los cambios se pierden en la siguiente regeneracion.
 
+## [v2.102.1] - 2026-12-14
+
+### Novedades
+
+- **onboarding:** primer producto desde el celular y medición de las pruebas ([`8008b16`](https://github.com/mitienda-pe/mitienda-admin/commit/8008b16e2eea6a59a51c13d14ceb29dc50161304))
+- **darwin:** conversación en la venta, historial en el cliente y reporte ([`a5a384f`](https://github.com/mitienda-pe/mitienda-admin/commit/a5a384fa6e57ff673d06450ef72976ccdec1857f))
+- **productos:** primer producto con IA y bienvenida a la tienda sin productos ([`acbf1a7`](https://github.com/mitienda-pe/mitienda-admin/commit/acbf1a7cf1bdcdb663114d8891a3beeedab0789c))
+- **facturacion:** autocompletar datos fiscales desde SUNAT en el asistente ([`e25a18e`](https://github.com/mitienda-pe/mitienda-admin/commit/e25a18e6081f2d17a80d82ba0dae9ae80c5c6ae0))
+
 ## [v2.102.0] - 2026-12-11
 
 ### Novedades
