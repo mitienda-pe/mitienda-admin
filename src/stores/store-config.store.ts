@@ -1,7 +1,14 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { storeApi } from '@/api/store.api'
-import type { StoreConfig, StoreConfigUpdate, Currency, Country, CountryConfig } from '@/types/store.types'
+import type {
+  StoreConfig,
+  StoreConfigUpdate,
+  Currency,
+  Country,
+  CountryConfig,
+  TaxRegimeStatus
+} from '@/types/store.types'
 
 function deepClone<T>(obj: T): T {
   return JSON.parse(JSON.stringify(obj))
@@ -92,6 +99,22 @@ export const useStoreConfigStore = defineStore('store-config', () => {
     const rate = Number(countryConfig.value?.iva_rate)
     return rate > 0 ? Math.round(rate * 10000) / 100 : 18
   })
+
+  /**
+   * ¿La tienda cobra IGV? Si no (Nuevo RUS / sin RUC), el costo va tal como se
+   * pagó y la ganancia no descuenta impuesto. Sin dato, sí (lo de siempre).
+   */
+  const taxRegime = computed<TaxRegimeStatus | null>(() => savedConfig.value.tax_regime ?? null)
+  const chargesTax = computed(() => taxRegime.value?.cobra_igv ?? true)
+
+  /** Guarda la respuesta y la deja en la config sin marcarla como cambio pendiente. */
+  async function setTaxRegime(cobraIgv: boolean) {
+    const response = await storeApi.updateTaxRegime(cobraIgv)
+    const { costos_ajustados, ...status } = response.data!
+    savedConfig.value = { ...savedConfig.value, tax_regime: status }
+    draftConfig.value = { ...draftConfig.value, tax_regime: status }
+    return costos_ajustados
+  }
 
   /**
    * Tasas que puede tener un producto fuera de Perú, la general primero. En
@@ -324,6 +347,9 @@ export const useStoreConfigStore = defineStore('store-config', () => {
     taxRatePercent,
     taxRateOptions,
     resolveTaxPercent,
+    taxRegime,
+    chargesTax,
+    setTaxRegime,
     fetchConfig,
     saveConfig,
     fetchCurrencies,

@@ -6,6 +6,7 @@ import { IMAGE_VALIDATION_RULES } from '@/config/image-validation.config'
 import { UnsavedChangesBar } from '@/components/ui'
 import BrandingUploader from '@/components/appearance/BrandingUploader.vue'
 import StoreScheduleEditor from '@/components/store/StoreScheduleEditor.vue'
+import TaxRegimeSetting from '@/components/store/TaxRegimeSetting.vue'
 import InputSwitch from 'primevue/inputswitch'
 import InputNumber from 'primevue/inputnumber'
 import Dropdown from 'primevue/dropdown'
@@ -337,6 +338,11 @@ watch(
               @update:modelValue="store.updateField('tiendageneral_paisorigen', $event)"
             />
           </div>
+
+          <hr class="border-gray-100" />
+
+          <!-- ¿Cobra IGV? Se guarda solo: mueve costos -->
+          <TaxRegimeSetting />
         </div>
       </div>
 

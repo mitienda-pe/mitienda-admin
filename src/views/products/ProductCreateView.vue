@@ -157,7 +157,7 @@ const estimatedMargin = computed(() => {
   const cost = Number(form.value.cost ?? 0)
   if (!price || !cost || cost <= 0) return null
   const rate = (form.value.igv_percent || storeConfigStore.taxRatePercent) / 100
-  const priceNet = form.value.tax_affectation === 1 ? price / (1 + rate) : price
+  const priceNet = form.value.tax_affectation === 1 && storeConfigStore.chargesTax ? price / (1 + rate) : price
   return Math.round(((priceNet - cost) / priceNet) * 100)
 })
 
@@ -641,7 +641,7 @@ const handleSave = async () => {
         <div v-show="showAdvanced" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
           <div>
             <label for="cost" class="block text-sm font-medium text-gray-700 mb-1">
-              Costo de compra (sin {{ storeConfigStore.taxLabel }})
+              Costo de compra<template v-if="storeConfigStore.chargesTax"> (sin {{ storeConfigStore.taxLabel }})</template>
             </label>
             <CostInput
               v-model="form.cost"

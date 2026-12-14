@@ -48,7 +48,11 @@ const { formatCurrency } = useFormatters()
 const storeConfig = useStoreConfigStore()
 
 const taxLabel = computed(() => storeConfig.taxLabel)
-const taxRate = computed(() => storeConfig.taxRatePercent / 100)
+// Tienda que no cobra IGV (Nuevo RUS / sin RUC): no recupera el de sus
+// compras, así que no se separa y el costo es lo que pagó (el API usa tasa 0).
+const chargesTax = computed(() => storeConfig.chargesTax)
+const taxRate = computed(() => (chargesTax.value ? storeConfig.taxRatePercent / 100 : 0))
+const costSuffix = computed(() => (chargesTax.value ? ` (sin ${taxLabel.value})` : ''))
 
 // ─── Listado ───
 const loading = ref(false)
@@ -415,7 +419,7 @@ onMounted(async () => {
         </h1>
         <p class="text-sm text-gray-500 mt-1">
           Registra la mercadería que compras con su costo. Al recibir una compra se suma el stock y se
-          actualiza el costo promedio de cada producto (sin {{ taxLabel }}).
+          actualiza el costo promedio de cada producto{{ costSuffix }}.
         </p>
       </div>
       <div class="flex gap-2 shrink-0">
@@ -670,7 +674,10 @@ onMounted(async () => {
           </div>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div
+          v-if="chargesTax"
+          class="flex items-center gap-2"
+        >
           <InputSwitch
             v-model="fIncluyeIgv"
             input-id="incluye-igv"
@@ -688,7 +695,7 @@ onMounted(async () => {
           :almacen-id="fAlmacen"
           source="purchases"
           with-cost
-          :cost-label="fIncluyeIgv ? `Costo con ${taxLabel}` : `Costo sin ${taxLabel}`"
+          :cost-label="!chargesTax ? 'Costo' : fIncluyeIgv ? `Costo con ${taxLabel}` : `Costo sin ${taxLabel}`"
           :check-available="false"
         />
         <p
@@ -705,7 +712,10 @@ onMounted(async () => {
                 Subtotal
               </dt><dd>{{ formatCurrency(preview.subtotal) }}</dd>
             </div>
-            <div class="flex justify-between">
+            <div
+              v-if="chargesTax"
+              class="flex justify-between"
+            >
               <dt class="text-gray-500">
                 {{ taxLabel }}
               </dt><dd>{{ formatCurrency(preview.igv) }}</dd>
@@ -863,7 +873,7 @@ onMounted(async () => {
             </template>
           </Column>
           <Column
-            :header="`Costo unit. (sin ${taxLabel})`"
+            :header="`Costo unit.${costSuffix}`"
             style="width: 140px"
           >
             <template #body="{ data }">

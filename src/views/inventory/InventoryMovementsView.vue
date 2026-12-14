@@ -20,6 +20,7 @@ import AppBadge from '@/components/ui/AppBadge.vue'
 import AppEmptyState from '@/components/ui/AppEmptyState.vue'
 import InventoryLineItems, { type InventoryLine } from '@/components/inventory/InventoryLineItems.vue'
 import { usePlanStore } from '@/stores/plan.store'
+import { useStoreConfigStore } from '@/stores/store-config.store'
 import { useFormatters } from '@/composables/useFormatters'
 import {
   inventoryApi,
@@ -34,6 +35,7 @@ const toast = useToast()
 const { formatCurrency } = useFormatters()
 const route = useRoute()
 const planStore = usePlanStore()
+const storeConfig = useStoreConfigStore()
 
 const moduleEnabled = computed(() => planStore.isModuleEnabled('mod_stock_sucursal'))
 
@@ -472,7 +474,7 @@ onMounted(async () => {
             :check-available="nuevoTipo !== 'entrada'"
           />
           <p v-if="nuevoTipo === 'entrada'" class="text-xs text-gray-500 mt-2">
-            Costo sin IGV. Si lo indicas, se recalcula el costo promedio del producto. Para registrar
+            {{ storeConfig.chargesTax ? `Costo sin ${storeConfig.taxLabel}.` : 'Costo tal como lo pagaste.' }} Si lo indicas, se recalcula el costo promedio del producto. Para registrar
             una compra con proveedor y comprobante, usa <router-link to="/purchases" class="text-primary hover:underline">Compras</router-link>.
           </p>
         </div>

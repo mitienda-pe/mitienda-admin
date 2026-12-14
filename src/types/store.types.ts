@@ -169,6 +169,8 @@ export interface StoreConfig {
   // Derivado (solo lectura): la tienda tiene NetSuite activo con credenciales
   // completas. El sidebar muestra el grupo "NetSuite" solo cuando es true.
   has_netsuite?: boolean
+  /** ¿Cobra IGV en sus ventas? Solo lectura aquí: se cambia con PUT /store-config/tax-regime. */
+  tax_regime?: TaxRegimeStatus | null
 }
 
 export interface StoreConfigUpdate {
@@ -258,4 +260,21 @@ export interface SenderInfo {
   district?: string
   province?: string
   department?: string
+}
+
+/**
+ * ¿La tienda cobra IGV? Decide si el costo y la ganancia van sin IGV (General,
+ * MYPE, RER) o tal como se pagó/cobró (Nuevo RUS, sin RUC).
+ */
+export interface TaxRegimeStatus {
+  /** Valor efectivo: no declarado cuenta como sí; con facturación, siempre sí. */
+  cobra_igv: boolean
+  declarado: boolean
+  bloqueado_por_facturacion: boolean
+  /** Tuvo costos convertidos a sin IGV y todavía no lo confirmó. */
+  requiere_confirmacion: boolean
+}
+
+export interface TaxRegimeUpdateResult extends TaxRegimeStatus {
+  costos_ajustados: { productos: number; variantes: number; ventas: number }
 }

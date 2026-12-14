@@ -5,7 +5,8 @@
  *
  * Quien tiene a mano el costo con IGV (el de su factura o ticket) activa
  * "lo tipeo con IGV": el campo muestra y recibe el monto con impuesto y el
- * componente lo convierte. Solo aplica a productos gravados.
+ * componente lo convierte. Solo aplica a productos gravados de tiendas que
+ * cobran IGV: en Nuevo RUS / sin RUC el costo es lo que se pagó, sin más.
  */
 import { computed, ref } from 'vue'
 import InputNumber from 'primevue/inputnumber'
@@ -34,7 +35,8 @@ const { currencySymbol, formatCurrency } = useFormatters()
 const conImpuesto = ref(false)
 
 const factor = computed(() => 1 + (props.ratePercent ?? storeConfig.taxRatePercent) / 100)
-const aplica = computed(() => props.taxable && conImpuesto.value)
+const conSwitch = computed(() => props.taxable && storeConfig.chargesTax)
+const aplica = computed(() => conSwitch.value && conImpuesto.value)
 
 const shown = computed(() => {
   if (props.modelValue == null) return null
@@ -64,7 +66,7 @@ function onInput(v: number | null) {
       :input-class="small ? 'p-inputtext-sm w-full' : 'w-full'"
       @update:model-value="onInput"
     />
-    <div v-if="taxable" class="flex items-center gap-2 mt-1">
+    <div v-if="conSwitch" class="flex items-center gap-2 mt-1">
       <InputSwitch v-model="conImpuesto" :input-id="`${inputId}-con-impuesto`" />
       <label :for="`${inputId}-con-impuesto`" class="text-xs text-gray-600">
         Lo tipeo con {{ storeConfig.taxLabel }}

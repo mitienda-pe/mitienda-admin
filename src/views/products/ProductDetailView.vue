@@ -779,7 +779,7 @@
                   </div>
                   <div>
                     <label for="edit-cost" class="block text-xs font-medium text-secondary-600 mb-1">
-                      Costo de compra (sin {{ storeConfigStore.taxLabel }})
+                      Costo de compra<template v-if="storeConfigStore.chargesTax"> (sin {{ storeConfigStore.taxLabel }})</template>
                     </label>
                     <CostInput
                       v-model="form.cost"
@@ -1810,7 +1810,7 @@ const estimatedMargin = computed(() => {
   const cost = Number(form.value.cost ?? 0)
   if (!price || !cost || cost <= 0) return null
   const rate = (form.value.igv_percent || storeConfigStore.taxRatePercent) / 100
-  const priceNet = form.value.tax_affectation === 1 ? price / (1 + rate) : price
+  const priceNet = form.value.tax_affectation === 1 && storeConfigStore.chargesTax ? price / (1 + rate) : price
   return Math.round(((priceNet - cost) / priceNet) * 100)
 })
 

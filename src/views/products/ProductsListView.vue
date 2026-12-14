@@ -33,6 +33,8 @@
       </div>
     </div>
 
+    <TaxRegimeConfirmBanner class="mb-4" />
+
     <!-- Búsqueda -->
     <div class="mb-4">
       <SearchBar
@@ -233,6 +235,7 @@ import ProductsWelcome from '@/components/products/ProductsWelcome.vue'
 import SunatCodeField from '@/components/products/SunatCodeField.vue'
 import Dialog from 'primevue/dialog'
 import { useStoreConfigStore } from '@/stores/store-config.store'
+import TaxRegimeConfirmBanner from '@/components/products/TaxRegimeConfirmBanner.vue'
 
 const productsStore = useProductsStore()
 

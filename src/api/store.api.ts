@@ -13,7 +13,8 @@ import type {
   Country,
   CountryConfig,
   StoreMessages,
-  LogisticsBrand
+  LogisticsBrand,
+  TaxRegimeUpdateResult
 } from '@/types/store.types'
 
 export const storeApi = {
@@ -118,6 +119,12 @@ export const storeApi = {
 
   async updateConfig(data: StoreConfigUpdate): Promise<ApiResponse<StoreConfig>> {
     const response = await apiClient.put('/store-config', data)
+    return { success: true, data: response.data.data || response.data }
+  },
+
+  /** Declara si la tienda cobra IGV; si cambia, el API devuelve o reaplica los costos convertidos. */
+  async updateTaxRegime(cobraIgv: boolean): Promise<ApiResponse<TaxRegimeUpdateResult>> {
+    const response = await apiClient.put('/store-config/tax-regime', { cobra_igv: cobraIgv })
     return { success: true, data: response.data.data || response.data }
   },
 

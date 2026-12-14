@@ -10,6 +10,8 @@
       </p>
     </div>
 
+    <TaxRegimeConfirmBanner class="mb-4" />
+
     <!-- Modo del reporte -->
     <div class="mb-4 flex flex-wrap items-center gap-3">
       <SelectButton
@@ -152,12 +154,12 @@
                 <span class="font-bold">{{ data.currency }} {{ formatNumber(data.product_total) }}</span>
               </template>
             </Column>
-            <Column field="product_total_net" header="Venta sin IGV" style="min-width: 130px">
+            <Column v-if="chargesTax" field="product_total_net" :header="`Venta sin ${taxLabel}`" style="min-width: 130px">
               <template #body="{ data }">
                 {{ data.currency }} {{ formatNumber(data.product_total_net) }}
               </template>
             </Column>
-            <Column field="product_cost_subtotal" header="Costo sin IGV" style="min-width: 120px">
+            <Column field="product_cost_subtotal" :header="chargesTax ? `Costo sin ${taxLabel}` : 'Costo'" style="min-width: 120px">
               <template #body="{ data }">
                 {{ data.currency }} {{ formatNumber(data.product_cost_subtotal) }}
               </template>
@@ -227,12 +229,12 @@
                 <span class="font-medium">{{ data.currency }} {{ formatNumber(data.product_total) }}</span>
               </template>
             </Column>
-            <Column field="product_total_net" header="Venta sin IGV" style="min-width: 130px">
+            <Column v-if="chargesTax" field="product_total_net" :header="`Venta sin ${taxLabel}`" style="min-width: 130px">
               <template #body="{ data }">
                 {{ data.currency }} {{ formatNumber(data.product_total_net) }}
               </template>
             </Column>
-            <Column field="product_cost_subtotal" header="Costo sin IGV" style="min-width: 120px">
+            <Column field="product_cost_subtotal" :header="chargesTax ? `Costo sin ${taxLabel}` : 'Costo'" style="min-width: 120px">
               <template #body="{ data }">
                 {{ data.currency }} {{ formatNumber(data.product_cost_subtotal) }}
               </template>
@@ -312,6 +314,8 @@ import { AppBadge, AppEmptyState } from '@/components/ui'
 import ReportFiltersCard from '@/components/reports/ReportFiltersCard.vue'
 import ExportButton from '@/components/reports/ExportButton.vue'
 import { reportsApi } from '@/api/reports.api'
+import { useStoreConfigStore } from '@/stores/store-config.store'
+import TaxRegimeConfirmBanner from '@/components/products/TaxRegimeConfirmBanner.vue'
 import { productsApi } from '@/api/products.api'
 import type {
   ReportFilters,
@@ -324,6 +328,9 @@ import type {
 } from '@/types/report.types'
 
 const toast = useToast()
+const storeConfig = useStoreConfigStore()
+const chargesTax = computed(() => storeConfig.chargesTax)
+const taxLabel = computed(() => storeConfig.taxLabel)
 
 // State
 const filters = ref<ReportFilters>({})
