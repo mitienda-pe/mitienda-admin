@@ -126,6 +126,19 @@
 
           <Divider />
 
+          <!-- Preparation order -->
+          <h3 class="text-lg font-semibold text-secondary-700">Orden de preparación</h3>
+          <div>
+            <label class="block text-sm font-medium text-secondary-700 mb-1">Correos de preparación</label>
+            <InputText v-model="form.preparation_emails" class="w-full" placeholder="operaciones@chazki.com, darkstore@chazki.com" />
+            <p class="text-xs text-secondary-500 mt-1">
+              Al crearse cada envío, les llega un correo con el código, los productos (SKU y cantidad) y la dirección de entrega.
+              Úsalo si Chazki arma los pedidos en su almacén. Separa varios correos con coma; déjalo vacío para no enviar nada.
+            </p>
+          </div>
+
+          <Divider />
+
           <!-- Actions -->
           <div class="flex justify-between">
             <Button
@@ -268,6 +281,7 @@ const form = ref<ChazkiCredentials>({
   origin_reference: '',
   origin_latitude: '',
   origin_longitude: '',
+  preparation_emails: '',
 })
 
 const { isDirty, reset: resetDirty } = useDirtyForm(() => ({ form: form.value }))
@@ -299,6 +313,7 @@ watch(() => store.currentConfig, (config) => {
     form.value.origin_reference = (c.origin_reference as string) || ''
     form.value.origin_latitude = (c.origin_latitude as string) || ''
     form.value.origin_longitude = (c.origin_longitude as string) || ''
+    form.value.preparation_emails = (c.preparation_emails as string) || ''
   }
   resetDirty()
 }, { immediate: true })
