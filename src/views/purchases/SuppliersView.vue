@@ -246,6 +246,7 @@ onMounted(load)
     </div>
 
     <Dialog
+      :draggable="false"
       v-model:visible="formVisible"
       modal
       :header="editingId ? 'Editar proveedor' : 'Nuevo proveedor'"

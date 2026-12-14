@@ -242,6 +242,7 @@ function excede(line: InventoryLine): boolean {
       option-label="nombre"
       :placeholder="placeholder"
       class="w-full"
+      input-class="w-full"
       :loading="searching"
       @complete="search"
       @item-select="onSelect"
@@ -267,54 +268,67 @@ function excede(line: InventoryLine): boolean {
       <div
         v-for="line in modelValue"
         :key="`${line.producto_id}:${line.productoatributo_id}`"
-        class="flex items-center gap-3 p-3"
+        class="p-3"
       >
-        <div class="flex-1 min-w-0">
-          <p class="text-sm text-gray-800 truncate">
-            {{ line.nombre }}
-            <span v-if="line.variante" class="text-gray-500">· {{ line.variante }}</span>
-          </p>
-          <p class="text-xs" :class="excede(line) ? 'text-red-600' : 'text-gray-500'">
-            {{ line.sku || 'sin SKU' }}
-            <span v-if="line.disponible !== undefined"> · disponible: {{ line.disponible }}</span>
-            <span v-if="withCost && line.costo_actual != null"> · costo actual: {{ formatCurrency(line.costo_actual) }}</span>
-          </p>
-        </div>
-
-        <div v-if="withCost" class="w-32">
-          <label class="sr-only" :for="`costo-${line.producto_id}-${line.productoatributo_id}`">{{ costLabel }}</label>
-          <InputNumber
-            :input-id="`costo-${line.producto_id}-${line.productoatributo_id}`"
-            :model-value="line.costo ?? null"
-            :min="0"
-            :min-fraction-digits="2"
-            :max-fraction-digits="4"
-            :prefix="`${currencySymbol} `"
-            :placeholder="costLabel"
-            input-class="w-full"
-            @update:model-value="(v: number | null) => updateCost(line, v)"
+        <!-- Fila 1: qué producto es. Ocupa todo el ancho para que el nombre no
+             quede aplastado por los controles. -->
+        <div class="flex items-start gap-2">
+          <div class="flex-1 min-w-0">
+            <p class="text-sm text-gray-800 break-words">
+              {{ line.nombre }}
+              <span v-if="line.variante" class="text-gray-500">· {{ line.variante }}</span>
+            </p>
+            <p class="text-xs" :class="excede(line) ? 'text-red-600' : 'text-gray-500'">
+              {{ line.sku || 'sin SKU' }}
+              <span v-if="line.disponible !== undefined"> · disponible: {{ line.disponible }}</span>
+              <span v-if="withCost && line.costo_actual != null"> · costo actual: {{ formatCurrency(line.costo_actual) }}</span>
+            </p>
+          </div>
+          <AppButton
+            icon="pi pi-trash"
+            variant="text"
+            size="small"
+            aria-label="Quitar producto"
+            @click="remove(line)"
           />
         </div>
 
-        <InputNumber
-          :model-value="line.cantidad"
-          :min="1"
-          :max="999999"
-          show-buttons
-          button-layout="horizontal"
-          input-class="w-16 text-center"
-          decrement-button-class="p-button-secondary"
-          increment-button-class="p-button-secondary"
-          @update:model-value="(v: number) => updateQty(line, v)"
-        />
-
-        <AppButton
-          icon="pi pi-trash"
-          variant="text"
-          size="small"
-          aria-label="Quitar producto"
-          @click="remove(line)"
-        />
+        <!-- Fila 2: cantidad y costo, con etiqueta y ancho fijo. -->
+        <div class="flex flex-wrap items-end gap-3 mt-2">
+          <div>
+            <label class="block text-xs text-gray-500 mb-1" :for="`cant-${line.producto_id}-${line.productoatributo_id}`">Cantidad</label>
+            <InputNumber
+              :input-id="`cant-${line.producto_id}-${line.productoatributo_id}`"
+              :model-value="line.cantidad"
+              :min="1"
+              :max="999999"
+              show-buttons
+              button-layout="horizontal"
+              class="w-36"
+              input-class="w-full text-center"
+              decrement-button-class="p-button-secondary"
+              increment-button-class="p-button-secondary"
+              increment-button-icon="pi pi-plus"
+              decrement-button-icon="pi pi-minus"
+              @update:model-value="(v: number) => updateQty(line, v)"
+            />
+          </div>
+          <div v-if="withCost">
+            <label class="block text-xs text-gray-500 mb-1" :for="`costo-${line.producto_id}-${line.productoatributo_id}`">{{ costLabel }}</label>
+            <InputNumber
+              :input-id="`costo-${line.producto_id}-${line.productoatributo_id}`"
+              :model-value="line.costo ?? null"
+              :min="0"
+              :min-fraction-digits="2"
+              :max-fraction-digits="4"
+              :prefix="`${currencySymbol} `"
+              placeholder="0.00"
+              class="w-40"
+              input-class="w-full"
+              @update:model-value="(v: number | null) => updateCost(line, v)"
+            />
+          </div>
+        </div>
       </div>
     </div>
 
@@ -324,6 +338,7 @@ function excede(line: InventoryLine): boolean {
 
     <!-- Selector de variante -->
     <Dialog
+      :draggable="false"
       v-model:visible="variantDialog"
       modal
       :header="variantProduct?.nombre ?? 'Variantes'"

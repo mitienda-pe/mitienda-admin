@@ -365,6 +365,7 @@ onMounted(async () => {
 
     <!-- Nueva transferencia -->
     <Dialog
+      :draggable="false"
       v-model:visible="dialogVisible"
       modal
       header="Nueva transferencia"
@@ -424,6 +425,7 @@ onMounted(async () => {
 
     <!-- Detalle -->
     <Dialog
+      :draggable="false"
       v-model:visible="detalleVisible"
       modal
       :header="detalle ? `Transferencia #${detalle.transferencia.id}` : 'Transferencia'"

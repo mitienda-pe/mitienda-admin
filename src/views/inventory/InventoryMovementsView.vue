@@ -423,6 +423,7 @@ onMounted(async () => {
 
     <!-- Diálogo de movimiento manual -->
     <Dialog
+      :draggable="false"
       v-model:visible="dialogVisible"
       modal
       header="Registrar movimiento"

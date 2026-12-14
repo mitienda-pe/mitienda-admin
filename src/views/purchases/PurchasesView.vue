@@ -596,6 +596,7 @@ onMounted(async () => {
 
     <!-- Nueva / editar compra -->
     <Dialog
+      :draggable="false"
       v-model:visible="formVisible"
       modal
       :header="editingId ? `Editar compra #${editingId}` : 'Nueva compra'"
@@ -747,6 +748,7 @@ onMounted(async () => {
 
     <!-- Proveedor rápido -->
     <Dialog
+      :draggable="false"
       v-model:visible="supplierVisible"
       modal
       header="Nuevo proveedor"
@@ -792,6 +794,7 @@ onMounted(async () => {
 
     <!-- Detalle -->
     <Dialog
+      :draggable="false"
       v-model:visible="detalleVisible"
       modal
       :header="detalle ? `Compra #${detalle.id}` : 'Compra'"
@@ -952,6 +955,7 @@ onMounted(async () => {
 
     <!-- Anular -->
     <Dialog
+      :draggable="false"
       v-model:visible="anularVisible"
       modal
       header="Anular compra"
