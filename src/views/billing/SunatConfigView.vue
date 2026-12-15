@@ -153,6 +153,12 @@
               Usa un <strong>usuario SOL secundario</strong> con el permiso de facturación
               electrónica, no tu clave principal. El certificado es el archivo
               <strong>.pfx</strong> o <strong>.p12</strong> que descargas de SUNAT.
+              <a
+                href="https://ayuda.mitienda.pe/11-facturacion#paso-2-el-usuario-sol-secundario"
+                target="_blank"
+                rel="noopener"
+                class="font-medium underline"
+              >Qué permisos darle al usuario secundario</a>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
