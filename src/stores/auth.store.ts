@@ -1,6 +1,8 @@
 import { defineStore, getActivePinia } from 'pinia'
+import posthog from 'posthog-js'
 import { resetTenantStores } from './plugins/tenant-reset'
 import { apiErrorMessage } from '@/utils/api-error'
+import { trackEvent, logInfo, isAnalyticsSuppressed } from '@/utils/analytics'
 import { ref, computed } from 'vue'
 import { authApi } from '@/api/auth.api'
 import { adminApi } from '@/api/admin.api'
@@ -26,6 +28,37 @@ export const useAuthStore = defineStore('auth', () => {
   const isSuperAdmin = computed(() => !!(superAdminInfo.value?.is_superadmin || superAdminInfo.value?.can_support))
   const isStaff = computed(() => superAdminInfo.value?.is_superadmin || false)
 
+  // Asocia lo que reporta PostHog con el usuario autenticado (id estable de la
+  // API como distinct id; email/nombre/rol van como propiedades de la persona).
+  // No hace nada si PostHog no se inicializó (sin token configurado).
+  function identifyUser(u: User | null | undefined) {
+    if (!posthog.__loaded || u?.id === undefined || u?.id === null) return
+    // Un superadmin impersonando no debe fundirse con la persona del comercio.
+    if (isAnalyticsSuppressed()) return
+    posthog.identify(String(u.id), {
+      email: u.email,
+      name: u.name,
+      ...(u.role ? { role: u.role } : {})
+    })
+  }
+
+  // Grupo `tienda`: la retención y los embudos se miden por comercio, no por
+  // persona (un usuario puede administrar varias tiendas). Mismo id que
+  // `tienda_id` en las tablas de MySQL que sincroniza PostHog.
+  function identifyStore(s: Store | null | undefined) {
+    if (!posthog.__loaded || !s?.id || isAnalyticsSuppressed()) return
+    try {
+      posthog.group('tienda', String(s.id), {
+        name: s.name,
+        slug: s.slug,
+        plan: s.plan,
+        status: s.status
+      })
+    } catch {
+      /* la analítica nunca interrumpe el flujo */
+    }
+  }
+
   // Actions
   async function login(credentials: LoginCredentials) {
     try {
@@ -39,6 +72,9 @@ export const useAuthStore = defineStore('auth', () => {
         accessToken.value = response.data.access_token
         refreshToken.value = response.data.refresh_token || null
         user.value = response.data.user
+        identifyUser(response.data.user)
+        trackEvent('user_logged_in', { method: 'password' })
+        logInfo('user login succeeded', { method: 'password' })
 
         // Guardar en localStorage
         localStorage.setItem('access_token', response.data.access_token)
@@ -104,6 +140,7 @@ export const useAuthStore = defineStore('auth', () => {
             const foundStore = response.data.find(s => s.id === store.id)
             if (foundStore) {
               selectedStore.value = foundStore
+              identifyStore(foundStore)
             }
           }
         }
@@ -143,6 +180,7 @@ export const useAuthStore = defineStore('auth', () => {
       const response = await authApi.createStore(data)
 
       if (response.success && response.data) {
+        trackEvent('store_created', { country: data.pais })
         // Refresh the stores list
         await fetchStores()
         return response.data
@@ -176,6 +214,7 @@ export const useAuthStore = defineStore('auth', () => {
         // Guardar la tienda seleccionada
         selectedStore.value = store
         localStorage.setItem('selected_store', JSON.stringify(store))
+        identifyStore(store)
 
         // Nada de lo cargado para la tienda anterior sirve en esta.
         resetTenantStores(getActivePinia()!)
@@ -248,6 +287,10 @@ export const useAuthStore = defineStore('auth', () => {
   // enlace mágico: si quedaba otra sesión abierta en el navegador, su tienda
   // seleccionada y su refresh_token se mezclaban con la sesión nueva.
   function clearSession() {
+    // Solo se resetea si había un usuario identificado: no descartar el id
+    // anónimo de una visita que nunca inició sesión.
+    if (user.value && posthog.__loaded) posthog.reset()
+
     // Limpiar estado
     user.value = null
     stores.value = []
@@ -309,9 +352,11 @@ export const useAuthStore = defineStore('auth', () => {
       accessToken.value = token
       refreshToken.value = refresh
       user.value = JSON.parse(savedUser)
+      identifyUser(user.value)
 
       if (savedStore) {
         selectedStore.value = JSON.parse(savedStore)
+        identifyStore(selectedStore.value)
       }
 
       if (savedSuperAdminInfo) {
@@ -352,6 +397,7 @@ export const useAuthStore = defineStore('auth', () => {
   function setSession(token: string, userData: any) {
     accessToken.value = token
     user.value = userData
+    identifyUser(userData)
     localStorage.setItem('access_token', token)
     localStorage.setItem('user', JSON.stringify(userData))
   }

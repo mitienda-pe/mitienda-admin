@@ -6,6 +6,7 @@ import { productManagementApi } from '@/api/product-management.api'
 import { productsApi } from '@/api/products.api'
 import { useAppearanceConfigStore } from '@/stores/appearance-config.store'
 import { useStoreConfigStore } from '@/stores/store-config.store'
+import { trackEvent, logInfo } from '@/utils/analytics'
 import type { Category, ProductCreatePayload } from '@/types/product.types'
 import type { Gamma } from '@/types/gamma.types'
 import type { BulkCsvParsedRow, BulkProcessingResult, BulkImportSummary } from '@/types/product.types'
@@ -531,6 +532,22 @@ export function useBulkImport() {
     }
 
     isProcessing.value = false
+
+    trackEvent('bulk_import_completed', {
+      mode: mode.value,
+      cancelled: isCancelled.value,
+      total: summary.value.total,
+      created: summary.value.created,
+      updated: summary.value.updated,
+      errors: summary.value.errors,
+      skipped: summary.value.skipped,
+    })
+    logInfo('bulk import finished', {
+      mode: mode.value,
+      cancelled: isCancelled.value,
+      total: summary.value.total,
+      errors: summary.value.errors,
+    })
   }
 
   async function processRow(row: BulkCsvParsedRow): Promise<BulkProcessingResult> {

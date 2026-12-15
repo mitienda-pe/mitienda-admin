@@ -9,6 +9,7 @@ import type {
   OnboardingProgress,
   OnboardingStepProgress
 } from '@/types/onboarding.types'
+import { trackEvent } from '@/utils/analytics'
 
 export interface OnboardingChecklistStep extends OnboardingStepDefinition {
   done: boolean
@@ -195,6 +196,7 @@ export const useOnboardingStore = defineStore('onboarding', () => {
     if (progress.value && !progress.value.tours_completed.includes(tourId)) {
       progress.value.tours_completed = [...progress.value.tours_completed, tourId]
     }
+    trackEvent('onboarding_tour_completed', { tour_id: tourId })
     await recordEvent(`tour_completed:${tourId}`)
   }
 

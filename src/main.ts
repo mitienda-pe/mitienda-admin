@@ -6,10 +6,12 @@ import ToastService from 'primevue/toastservice'
 import ConfirmationService from 'primevue/confirmationservice'
 import Tooltip from 'primevue/tooltip'
 import * as Sentry from '@sentry/vue'
+import posthog from 'posthog-js'
 
 import App from './App.vue'
 import router from './router'
 import { brand } from './config/branding'
+import { logInfo, analyticsBeforeSend } from './utils/analytics'
 
 // PrimeVue styles
 import 'primevue/resources/themes/lara-light-blue/theme.css'
@@ -55,6 +57,29 @@ if (sentryDsn) {
   })
 }
 
+// PostHog analytics. Si falta el token no se inicializa (nunca con un valor vacío).
+const posthogToken = import.meta.env.VITE_POSTHOG_PROJECT_TOKEN?.trim()
+if (posthogToken) {
+  posthog.init(posthogToken, {
+    api_host: import.meta.env.VITE_POSTHOG_HOST || 'https://us.i.posthog.com',
+    defaults: '2026-08-30',
+    // Fuera: superadmin/soporte/impersonación y grabaciones de pantallas con
+    // datos de compradores (ver utils/analytics.ts).
+    before_send: (ev) => analyticsBeforeSend(ev),
+    // Logs: solo se exportan las líneas de posthog.logger (ver utils/analytics.ts);
+    // captureConsoleLogs queda desactivado a propósito.
+    logs: {
+      serviceName: 'mitienda-backoffice',
+      environment: import.meta.env.MODE,
+    },
+  })
+  logInfo('backoffice app started', { mode: import.meta.env.MODE })
+} else if (import.meta.env.DEV) {
+  console.error(
+    'VITE_POSTHOG_PROJECT_TOKEN variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once VITE_POSTHOG_PROJECT_TOKEN is configured',
+  )
+}
+
 const pinia = createPinia()
 pinia.use(tenantResetPlugin)
 app.use(pinia)
@@ -68,6 +93,10 @@ app.config.errorHandler = (err, _instance, info) => {
   console.error('[Vue Error]', err, info)
   if (sentryDsn) {
     Sentry.captureException(err, { extra: { info } })
+  }
+  // Vue captura el error aquí y no llega a window.onerror: reportarlo a PostHog
+  if (posthogToken) {
+    posthog.captureException(err, { vue_info: info })
   }
 }
 

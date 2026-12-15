@@ -10,6 +10,8 @@ interface ImportMetaEnv {
   readonly VITE_TEST_EMAIL: string
   readonly VITE_TEST_PASSWORD: string
   readonly VITE_POS_URL: string
+  readonly VITE_POSTHOG_PROJECT_TOKEN?: string
+  readonly VITE_POSTHOG_HOST?: string
 }
 
 

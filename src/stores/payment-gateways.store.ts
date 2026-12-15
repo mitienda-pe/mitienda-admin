@@ -7,6 +7,7 @@ import type {
   SaveGatewayCredentialsRequest,
   TestConnectionResponse
 } from '@/types/payment-gateway.types'
+import { trackEvent } from '@/utils/analytics'
 
 export const usePaymentGatewaysStore = defineStore('payment-gateways', () => {
   // State
@@ -90,6 +91,7 @@ export const usePaymentGatewaysStore = defineStore('payment-gateways', () => {
 
       if (response.success) {
         successMessage.value = response.message || 'Credenciales guardadas exitosamente'
+        trackEvent('payment_gateway_configured', { gateway: code })
         // Refrescar lista y la config actual del form (sino isConfigured queda en false)
         await Promise.all([
           fetchGateways(),

@@ -22,6 +22,7 @@ import StoreSelectionView from '@/views/auth/StoreSelectionView.vue'
 
 // Dashboard Views
 import DashboardView from '@/views/dashboard/DashboardView.vue'
+import { syncReplayForPath } from '@/utils/analytics'
 
 const routes: RouteRecordRaw[] = [
   {
@@ -1395,6 +1396,9 @@ const router = createRouter({
 
 // Navigation Guard
 router.beforeEach(async (to, _from, next) => {
+  // Antes de renderizar: no grabar pantallas con datos de compradores.
+  syncReplayForPath(to.path)
+
   const authStore = useAuthStore()
 
   // Restaurar sesión si existe

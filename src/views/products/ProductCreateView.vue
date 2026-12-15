@@ -9,6 +9,7 @@ import { productsApi } from '@/api/products.api'
 import { prepareProductPhoto } from '@/utils/productPhoto'
 import { isNarrowViewport } from '@/utils/deviceClass'
 import { umamiTrack } from '@/utils/umami'
+import { trackEvent } from '@/utils/analytics'
 import { usePlanStore } from '@/stores/plan.store'
 import { useStoreConfigStore } from '@/stores/store-config.store'
 import CostInput from '@/components/products/CostInput.vue'
@@ -349,6 +350,7 @@ const handleSave = async () => {
             life: 3000,
           })
       umamiTrack('producto_creado', { con_foto: !!photoFile.value && !photoFailed, celular: narrow })
+      trackEvent('product_created', { has_photo: !!photoFile.value && !photoFailed, is_mobile: narrow })
       // `nuevo=1`: la ficha ofrece agregar otro producto.
       router.push({ name: 'ProductDetail', params: { id: productId }, query: { nuevo: '1' } })
     } else {

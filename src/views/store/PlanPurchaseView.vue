@@ -332,6 +332,7 @@ import { usePlanStore } from '@/stores/plan.store'
 import { useBroadcastsStore } from '@/stores/broadcasts.store'
 import { buildSupportWhatsAppUrl } from '@/config/support'
 import { prepare3DS, openCardCheckout, authenticate3DS } from '@/utils/culqiPay'
+import { trackEvent, logInfo, logError } from '@/utils/analytics'
 
 type Interval = 'monthly' | 'annual'
 type Receipt = 'boleta' | 'factura'
@@ -628,6 +629,21 @@ async function pay() {
 
     if (res.status === 'paid' || res.status === 'paid_not_activated') {
       result.value = res
+      trackEvent('plan_purchased', {
+        plan_name: selected.value.name,
+        plan_id: selected.value.plan_id,
+        interval: interval.value,
+        is_upgrade: !!selectedUpgrade.value,
+        amount: option.price,
+        currency: catalog.value.currency,
+        receipt_type: receipt.value,
+        activated: res.status === 'paid'
+      })
+      logInfo('plan purchase completed', {
+        plan_id: selected.value.plan_id,
+        interval: interval.value,
+        activated: res.status === 'paid'
+      })
       window.scrollTo({ top: 0, behavior: 'smooth' })
       // El plan, los módulos y los avisos de "tu prueba terminó" cambian.
       void planStore.refreshPlan()
@@ -635,6 +651,7 @@ async function pay() {
       return
     }
 
+    logError('plan purchase not completed', { status: res.status })
     payError.value = res.message || 'No se pudo procesar el pago. Intenta con otra tarjeta.'
     if (res.status === 'blocked') await load()
   } catch {

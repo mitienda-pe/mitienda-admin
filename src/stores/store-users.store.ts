@@ -11,6 +11,7 @@ import type {
   InviteUserData,
   InviteResult
 } from '@/types/store-users.types'
+import { trackEvent } from '@/utils/analytics'
 
 export const useStoreUsersStore = defineStore('storeUsers', () => {
   const users = ref<StoreUser[]>([])
@@ -91,6 +92,7 @@ export const useStoreUsersStore = defineStore('storeUsers', () => {
   async function inviteUser(data: InviteUserData): Promise<InviteResult | null> {
     const response = await storeUsersApi.inviteUser(data)
     if (response.success && response.data) {
+      trackEvent('team_member_invited')
       await fetchUsers()
       return response.data
     }

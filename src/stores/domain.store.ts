@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { domainApi } from '@/api/domain.api'
 import type { StoreDomainSettings, DnsVerification } from '@/types/domain.types'
+import { trackEvent } from '@/utils/analytics'
 
 function deepClone<T>(obj: T): T {
   return JSON.parse(JSON.stringify(obj))
@@ -59,6 +60,7 @@ export const useDomainStore = defineStore('domain', () => {
         savedSettings.value = response.data
         draftDomain.value = response.data.tienda_dominio ?? ''
         verificationResult.value = null
+        trackEvent('custom_domain_saved', { has_domain: !!domain })
       }
       return true
     } catch (e: unknown) {
@@ -79,6 +81,7 @@ export const useDomainStore = defineStore('domain', () => {
         savedSettings.value.tienda_dominio_verificado =
           response.data.tienda_dominio_verificado
       }
+      trackEvent('domain_dns_verified', { dns_configured: response.data?.dns_configured ?? false })
       return response.data?.dns_configured ?? false
     } catch (e: unknown) {
       error.value = e instanceof Error ? e.message : 'Error al verificar DNS'

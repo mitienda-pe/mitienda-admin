@@ -1,5 +1,6 @@
 import { ref, computed } from 'vue'
 import { useAuthStore } from '@/stores/auth.store'
+import { newAiId, trackAiGeneration } from '@/utils/analytics'
 
 type ChatRole = 'system' | 'user' | 'assistant'
 
@@ -38,6 +39,11 @@ export function useLlmProxy() {
   const tenantId = 'ten-67d88d1d-111ae225'
   const userId = computed(() => String(authStore.selectedStore?.id || ''))
 
+  // AI Observability: una sesión por instancia del composable (p. ej. el panel
+  // del Asistente de HTML mantiene una conversación multi-turno) y un trace por
+  // cada llamada (turno) al proxy.
+  const aiSessionId = newAiId()
+
   /**
    * Envía un payload al proxy y acumula la respuesta SSE. Loop compartido por
    * `generate` (single-turn) y `generateFromMessages` (multi-turno).
@@ -50,12 +56,49 @@ export function useLlmProxy() {
     error.value = null
     let completeText = ''
 
+    const aiTraceId = newAiId()
+    const startedAt = performance.now()
+    let firstTokenAt: number | null = null
+    let aiModel: string | undefined
+    let aiProvider: string | undefined
+    let aiInputTokens: number | undefined
+    let aiOutputTokens: number | undefined
+    let aiHttpStatus: number | undefined
+    const sendAiGeneration = (errorMessage?: string) => {
+      trackAiGeneration({
+        $ai_trace_id: aiTraceId,
+        $ai_session_id: aiSessionId,
+        $ai_span_name: 'llm_proxy_generation',
+        $ai_model: aiModel || 'unknown',
+        $ai_provider: aiProvider || 'llm-proxy',
+        $ai_input: payload.messages,
+        $ai_input_tokens: aiInputTokens,
+        $ai_output_choices: errorMessage
+          ? undefined
+          : [{ role: 'assistant', content: completeText }],
+        $ai_output_tokens: aiOutputTokens,
+        $ai_latency: (performance.now() - startedAt) / 1000,
+        $ai_time_to_first_token:
+          firstTokenAt !== null ? (firstTokenAt - startedAt) / 1000 : undefined,
+        $ai_stream: true,
+        $ai_temperature: payload.temperature,
+        $ai_max_tokens: payload.max_tokens,
+        $ai_http_status: aiHttpStatus,
+        $ai_base_url: proxyEndpoint.value,
+        $ai_is_error: errorMessage ? true : undefined,
+        $ai_error: errorMessage,
+        button_id: payload.buttonId
+      })
+    }
+
     try {
       const response = await fetch(proxyEndpoint.value, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       })
+
+      aiHttpStatus = response.status
 
       if (!response.ok) {
         throw new Error(`Error ${response.status}: ${response.statusText}`)
@@ -109,6 +152,15 @@ export function useLlmProxy() {
           throw new Error(msg)
         }
 
+        if (typeof json?.model === 'string') aiModel = json.model
+        if (typeof json?.provider === 'string') aiProvider = json.provider
+        const usage = json?.usage
+        if (usage) {
+          aiInputTokens = usage.prompt_tokens ?? usage.input_tokens ?? aiInputTokens
+          aiOutputTokens =
+            usage.completion_tokens ?? usage.output_tokens ?? aiOutputTokens
+        }
+
         const content =
           json.choices?.[0]?.delta?.content ??
           json.delta?.text ??
@@ -116,6 +168,7 @@ export function useLlmProxy() {
           json.content ??
           ''
         if (content) {
+          if (firstTokenAt === null) firstTokenAt = performance.now()
           completeText += content
           onChunk?.(completeText)
         }
@@ -143,9 +196,11 @@ export function useLlmProxy() {
         }
       }
 
+      sendAiGeneration()
       return completeText
     } catch (e: any) {
       error.value = e.message || 'Error al generar texto'
+      sendAiGeneration(error.value ?? undefined)
       throw e
     } finally {
       loading.value = false

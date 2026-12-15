@@ -38,6 +38,7 @@
     "marked": "^17.0.3",
     "monaco-editor": "^0.45.0",
     "pinia": "^2.1.7",
+    "posthog-js": "^1.459.2",
     "primeicons": "^7.0.0",
     "primevue": "^3.52.0",
     "quill": "^2.0.3",

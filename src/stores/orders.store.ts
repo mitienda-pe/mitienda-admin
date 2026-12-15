@@ -8,6 +8,7 @@ import {
   type OrderSortDir,
 } from '@/api/orders.api'
 import type { Order, OrderStatus } from '@/types/order.types'
+import { trackEvent } from '@/utils/analytics'
 
 export type BilledFilter = 'all' | '1' | '0'
 
@@ -150,6 +151,8 @@ export const useOrdersStore = defineStore('orders', () => {
       throw new Error(response.message || 'Error al actualizar estado')
     }
 
+    trackEvent('order_status_updated', { order_id: id, new_status: status })
+
     // Re-fetch the order to get properly transformed data
     await fetchOrder(id)
     // Also refresh the list to reflect the status change
@@ -172,6 +175,8 @@ export const useOrdersStore = defineStore('orders', () => {
       if (!response.success) {
         throw new Error('No se pudo anular la venta')
       }
+
+      trackEvent('order_voided', { order_id: id })
 
       await fetchOrder(id)
       await fetchOrders()
@@ -199,6 +204,8 @@ export const useOrdersStore = defineStore('orders', () => {
       if (!response.success) {
         throw new Error('No se pudo registrar el contracargo')
       }
+
+      trackEvent('order_chargeback_marked', { order_id: id })
 
       await fetchOrder(id)
       await fetchOrders()
