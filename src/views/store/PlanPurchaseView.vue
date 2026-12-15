@@ -25,14 +25,23 @@
         <i class="pi pi-check text-2xl"></i>
       </div>
       <h2 class="text-2xl font-bold text-secondary mb-2">¡Listo! Tu plan {{ result.plan?.plan_name }} está activo</h2>
-      <p v-if="result.plan" class="text-secondary-600 mb-1">
+      <p v-if="result.plan?.upgrade" class="text-secondary-600 mb-1">
+        Pagaste {{ money(result.plan.price) }} por la diferencia. Ya puedes usar todo lo del plan {{ result.plan.plan_name }}.
+      </p>
+      <p v-else-if="result.plan" class="text-secondary-600 mb-1">
         {{ intervalLabel(result.plan.interval) }} · {{ money(result.plan.price) }}
       </p>
       <p v-if="result.plan" class="text-sm text-secondary-500 mb-6">
         Vigente del {{ formatDate(result.plan.starts_at) }} al {{ formatDate(result.plan.expires_at) }}.
         Te enviaremos el comprobante a tu correo.
       </p>
-      <AppButton label="Ir al inicio" icon="pi pi-home" @click="router.push('/dashboard')" />
+      <AppButton
+        v-if="result.plan?.upgrade && requestedModule && moduleRoute"
+        :label="`Ir a ${requestedModule.name}`"
+        icon="pi pi-arrow-right"
+        @click="router.push(moduleRoute)"
+      />
+      <AppButton v-else label="Ir al inicio" icon="pi pi-home" @click="router.push('/dashboard')" />
     </div>
 
     <!-- Cobrado pero no activado -->
@@ -50,7 +59,7 @@
 
     <template v-else-if="catalog">
       <!-- No disponible para esta tienda -->
-      <div v-if="!catalog.available" class="bg-white rounded-lg shadow p-6 max-w-2xl">
+      <div v-if="!showGrid" class="bg-white rounded-lg shadow p-6 max-w-2xl">
         <p class="text-secondary-700 mb-4">{{ catalog.blocked_message }}</p>
         <a v-if="catalog.blocked_reason !== 'auto_renew' && catalog.blocked_reason !== 'already_paid_ahead'"
            :href="whatsappUrl('Hola, quiero activar un plan para mi tienda')" target="_blank" rel="noopener"
@@ -62,6 +71,27 @@
       <template v-else>
         <!-- Paso 1: plan -->
         <div v-if="!selected">
+          <!-- Viene del candado de un módulo -->
+          <div
+            v-if="requestedModule && requiredPlan"
+            class="mb-6 rounded-lg border border-primary/30 bg-primary/5 p-4 flex gap-3"
+          >
+            <i class="pi pi-lock-open text-primary text-lg mt-0.5"></i>
+            <div>
+              <p class="font-medium text-secondary">
+                Para usar <strong>{{ requestedModule.name }}</strong> necesitas el plan {{ requiredPlan.name }}<template v-if="!isTopPlan(requiredPlan)"> o superior</template>.
+              </p>
+              <p v-if="upgradeFor(requiredPlan)" class="text-sm text-secondary-600 mt-1">
+                Súbete hoy pagando solo la diferencia por los {{ upgradeFor(requiredPlan)!.remaining_days }} días que te quedan:
+                <strong>{{ money(upgradeFor(requiredPlan)!.price) }}</strong>. Tu fecha de renovación no cambia.
+              </p>
+            </div>
+          </div>
+
+          <p v-if="noticeMessage" class="mb-6 text-sm text-secondary-600 bg-gray-50 rounded-lg p-3 flex gap-2">
+            <i class="pi pi-info-circle mt-0.5"></i>{{ noticeMessage }}
+          </p>
+
           <div class="flex flex-wrap items-center gap-3 mb-6">
             <div class="inline-flex rounded-lg border border-gray-200 bg-white p-1" role="tablist" aria-label="Frecuencia de pago">
               <button
@@ -91,12 +121,13 @@
               v-for="plan in visiblePlans"
               :key="plan.plan_id"
               class="bg-white rounded-lg shadow p-5 flex flex-col border-2"
-              :class="plan.plan_id === RECOMMENDED_PLAN_ID ? 'border-primary' : 'border-transparent'"
+              :class="plan.plan_id === highlightedPlanId ? 'border-primary' : 'border-transparent'"
             >
               <div class="flex items-center justify-between mb-2 min-h-[1.5rem]">
                 <h2 class="text-lg font-bold text-secondary">{{ plan.name }}</h2>
                 <AppBadge v-if="isCurrentPlan(plan)" label="Tu plan" variant="info" />
-                <AppBadge v-else-if="plan.plan_id === RECOMMENDED_PLAN_ID" label="Recomendado" variant="success" />
+                <AppBadge v-else-if="requestedModule && plan.plan_id === highlightedPlanId" :label="`Incluye ${requestedModule.name}`" variant="success" />
+                <AppBadge v-else-if="plan.plan_id === highlightedPlanId" label="Recomendado" variant="success" />
               </div>
 
               <template v-if="optionFor(plan)">
@@ -111,16 +142,52 @@
                 <p v-else class="text-xs text-secondary-500 mt-1 min-h-[1rem]">&nbsp;</p>
               </template>
 
-              <ul class="mt-4 space-y-2 text-sm text-secondary-600 flex-1">
-                <li class="flex gap-2"><i class="pi pi-check text-primary text-xs mt-1"></i>{{ itemsLabel(plan.items) }}</li>
-                <li v-if="plan.users > 0" class="flex gap-2"><i class="pi pi-check text-primary text-xs mt-1"></i>{{ plan.users }} {{ plan.users === 1 ? 'usuario' : 'usuarios' }}</li>
-                <li v-else class="flex gap-2"><i class="pi pi-check text-primary text-xs mt-1"></i>Usuarios ilimitados</li>
-                <li class="flex gap-2"><i class="pi pi-check text-primary text-xs mt-1"></i>{{ pagesLabel(plan.pages) }}</li>
-              </ul>
+              <div class="flex-1">
+                <ul class="mt-4 space-y-2 text-sm text-secondary-600">
+                  <li class="flex gap-2"><i class="pi pi-check text-primary text-xs mt-1"></i>{{ itemsLabel(plan.items) }}</li>
+                  <li v-if="plan.users > 0" class="flex gap-2"><i class="pi pi-check text-primary text-xs mt-1"></i>{{ plan.users }} {{ plan.users === 1 ? 'usuario' : 'usuarios' }}</li>
+                  <li v-else class="flex gap-2"><i class="pi pi-check text-primary text-xs mt-1"></i>Usuarios ilimitados</li>
+                  <li class="flex gap-2"><i class="pi pi-check text-primary text-xs mt-1"></i>{{ pagesLabel(plan.pages) }}</li>
+                </ul>
 
+                <template v-if="addedModules(plan).length">
+                  <p class="text-xs font-semibold uppercase tracking-wide text-secondary-400 mt-4 mb-2">
+                    {{ previousPlan(plan) ? `Todo lo de ${previousPlan(plan)!.name}, más:` : 'Incluye:' }}
+                  </p>
+                  <ul class="space-y-1.5 text-sm text-secondary-600">
+                    <li
+                      v-for="m in shownModules(plan)"
+                      :key="m.code"
+                      class="flex gap-2"
+                      :class="m.code === moduleCode ? 'font-semibold text-primary' : ''"
+                    >
+                      <i class="pi pi-check text-primary text-xs mt-1"></i>{{ m.name }}
+                    </li>
+                    <li v-if="addedModules(plan).length > shownModules(plan).length" class="text-xs text-secondary-400 pl-5">
+                      y {{ addedModules(plan).length - shownModules(plan).length }} más
+                    </li>
+                  </ul>
+                </template>
+              </div>
+
+              <template v-if="upgradeFor(plan)">
+                <AppButton
+                  class="mt-5"
+                  block
+                  :variant="plan.plan_id === highlightedPlanId ? 'primary' : 'outlined'"
+                  :label="`Subir a ${plan.name} · ${money(upgradeFor(plan)!.price)}`"
+                  @click="chooseUpgrade(plan)"
+                />
+                <p class="text-xs text-secondary-500 mt-2 text-center">
+                  Diferencia por {{ upgradeFor(plan)!.remaining_days }} días
+                </p>
+              </template>
+              <p v-else-if="isCurrentPlan(plan) && !catalog.available" class="mt-5 text-center text-sm text-secondary-500 py-2">
+                Tu plan actual
+              </p>
               <a
-                v-if="!canChoose(plan)"
-                :href="whatsappUrl(`Hola, quiero cambiar mi plan a ${plan.name}`)"
+                v-else-if="!catalog.available || !canChoose(plan)"
+                :href="whatsappUrl(changePlanMessage(plan))"
                 target="_blank"
                 rel="noopener"
                 class="mt-5 inline-flex justify-center items-center gap-2 rounded-md border border-primary px-4 py-2 text-sm font-medium text-primary hover:bg-primary/5"
@@ -139,7 +206,7 @@
             </div>
           </div>
 
-          <p v-if="catalog.current && !catalog.current.can_change_plan" class="text-sm text-secondary-500 mt-6">
+          <p v-if="catalog.current && !catalog.current.can_change_plan && !catalog.upgrade?.available" class="text-sm text-secondary-500 mt-6">
             Para cambiar de plan antes de que venza el actual, escríbenos y te pasamos hoy mismo.
           </p>
           <p class="text-sm text-secondary-500 mt-2">
@@ -217,11 +284,20 @@
           <!-- Resumen -->
           <div class="bg-white rounded-lg shadow p-6 h-fit">
             <h2 class="text-lg font-semibold text-secondary mb-4">Resumen</h2>
-            <div class="flex justify-between text-sm mb-2">
+            <template v-if="selectedUpgrade">
+              <div class="flex justify-between text-sm mb-1">
+                <span class="text-secondary-600">Cambio a plan {{ selected.name }}</span>
+                <span class="font-medium text-secondary">{{ money(selectedUpgrade.price) }}</span>
+              </div>
+              <p class="text-xs text-secondary-500">
+                Diferencia de tarifa por los {{ selectedUpgrade.remaining_days }} días que quedan de tu período.
+              </p>
+            </template>
+            <div v-else class="flex justify-between text-sm mb-2">
               <span class="text-secondary-600">Plan {{ selected.name }} · {{ intervalLabel(interval) }}</span>
               <span class="font-medium text-secondary">{{ money(selectedOption!.list_price) }}</span>
             </div>
-            <div v-if="selectedOption!.list_price > selectedOption!.price" class="flex justify-between text-sm mb-2 text-primary">
+            <div v-if="!selectedUpgrade && selectedOption!.list_price > selectedOption!.price" class="flex justify-between text-sm mb-2 text-primary">
               <span>Descuento {{ catalog.program_discount?.program }}</span>
               <span>−{{ money(selectedOption!.list_price - selectedOption!.price) }}</span>
             </div>
@@ -230,7 +306,11 @@
               <span class="text-xl font-bold text-secondary">{{ money(selectedOption!.price) }}</span>
             </div>
             <p class="text-xs text-secondary-500 mt-1">Incluye IGV.</p>
-            <p v-if="startsLaterNote" class="text-xs text-secondary-600 bg-gray-50 rounded p-3 mt-4">
+            <p v-if="selectedUpgrade" class="text-xs text-secondary-600 bg-gray-50 rounded p-3 mt-4">
+              El plan {{ selected.name }} se activa al instante y tu plan sigue venciendo el {{ formatDate(selectedUpgrade.expires_at) }}.
+              Desde esa renovación pagas la tarifa de {{ selected.name }}.
+            </p>
+            <p v-else-if="startsLaterNote" class="text-xs text-secondary-600 bg-gray-50 rounded p-3 mt-4">
               {{ startsLaterNote }}
             </p>
           </div>
@@ -242,11 +322,12 @@
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import ProgressSpinner from 'primevue/progressspinner'
 import { AppBadge, AppButton, AppErrorState, AppInput } from '@/components/ui'
 import { planPurchaseApi } from '@/api/plan-purchase.api'
-import type { PlanPurchaseCatalog, PlanPurchaseResult, PurchasablePlan, PlanBillingData } from '@/api/plan-purchase.api'
+import type { PlanPurchaseCatalog, PlanPurchaseResult, PurchasablePlan, PlanBillingData, PlanPriceOption } from '@/api/plan-purchase.api'
+import { MODULE_ROUTE_MAP } from '@/config/plan-modules.config'
 import { usePlanStore } from '@/stores/plan.store'
 import { useBroadcastsStore } from '@/stores/broadcasts.store'
 import { buildSupportWhatsAppUrl } from '@/config/support'
@@ -259,6 +340,7 @@ type Receipt = 'boleta' | 'factura'
 const RECOMMENDED_PLAN_ID = 2
 
 const router = useRouter()
+const route = useRoute()
 const planStore = usePlanStore()
 const broadcastsStore = useBroadcastsStore()
 
@@ -268,6 +350,8 @@ const catalog = ref<PlanPurchaseCatalog | null>(null)
 
 const interval = ref<Interval>('monthly')
 const selected = ref<PurchasablePlan | null>(null)
+/** true = subir de plan ya pagando la diferencia; false = compra o renovación */
+const upgrading = ref(false)
 const receipt = ref<Receipt>('boleta')
 const billing = reactive<PlanBillingData>({
   document_number: '',
@@ -294,7 +378,49 @@ const receiptOptions: { value: Receipt; label: string }[] = [
 
 const visiblePlans = computed(() => (catalog.value?.plans ?? []).filter(p => optionFor(p)))
 
-const selectedOption = computed(() => (selected.value ? optionFor(selected.value) : null))
+const selectedUpgrade = computed(() => (selected.value && upgrading.value ? upgradeFor(selected.value) : null))
+
+const selectedOption = computed<PlanPriceOption | null>(() => {
+  if (!selected.value) return null
+  if (selectedUpgrade.value) {
+    return { plandetalle_id: 0, price: selectedUpgrade.value.price, list_price: selectedUpgrade.value.price }
+  }
+  return optionFor(selected.value)
+})
+
+/** Módulo que pidió el candado (`?modulo=`), si lo trae algún plan. */
+const moduleCode = computed(() => (typeof route.query.modulo === 'string' ? route.query.modulo : ''))
+
+const requestedModule = computed(() => {
+  if (!moduleCode.value) return null
+  for (const p of catalog.value?.plans ?? []) {
+    const m = (p.modules ?? []).find(mod => mod.code === moduleCode.value)
+    if (m) return m
+  }
+  return null
+})
+
+/** El plan más chico que incluye el módulo pedido. */
+const requiredPlan = computed(() =>
+  requestedModule.value
+    ? visiblePlans.value.find(p => (p.modules ?? []).some(m => m.code === moduleCode.value)) ?? null
+    : null
+)
+
+const highlightedPlanId = computed(() => requiredPlan.value?.plan_id ?? RECOMMENDED_PLAN_ID)
+
+const moduleRoute = computed(() => MODULE_ROUTE_MAP[moduleCode.value]?.[0] ?? null)
+
+/** Hay planes que mostrar aunque no pueda comprar aquí: al menos los compara y escribe a Ventas. */
+const showGrid = computed(() => !!catalog.value && catalog.value.blocked_reason !== 'no_plan' && visiblePlans.value.length > 0)
+
+/** Por qué no puede comprar o subir aquí, sin tapar la página. */
+const noticeMessage = computed(() => {
+  const c = catalog.value
+  if (!c) return null
+  if (c.upgrade?.available) return null
+  return c.upgrade?.blocked_message ?? (c.available ? null : c.blocked_message)
+})
 
 /** Mayor ahorro del anual frente a 12 meses, para el texto del selector. */
 const annualSavings = computed(() => {
@@ -337,6 +463,44 @@ function optionFor(plan: PurchasablePlan) {
   return interval.value === 'annual' ? plan.annual : plan.monthly
 }
 
+function upgradeFor(plan: PurchasablePlan) {
+  return catalog.value?.upgrade?.options.find(o => o.plan_id === plan.plan_id) ?? null
+}
+
+function isTopPlan(plan: PurchasablePlan) {
+  const plans = visiblePlans.value
+  return plans.length > 0 && plans[plans.length - 1].plan_id === plan.plan_id
+}
+
+function previousPlan(plan: PurchasablePlan) {
+  const plans = visiblePlans.value
+  const i = plans.findIndex(p => p.plan_id === plan.plan_id)
+  return i > 0 ? plans[i - 1] : null
+}
+
+/** Lo que este plan agrega sobre el anterior (o todo, en el primero). */
+function addedModules(plan: PurchasablePlan) {
+  const prev = previousPlan(plan)
+  const prevCodes = new Set((prev?.modules ?? []).map(m => m.code))
+  return (plan.modules ?? []).filter(m => !prevCodes.has(m.code))
+}
+
+const MODULES_SHOWN = 6
+
+/** Los primeros del plan, con el módulo pedido siempre a la vista. */
+function shownModules(plan: PurchasablePlan) {
+  const list = addedModules(plan)
+  const wanted = list.find(m => m.code === moduleCode.value)
+  const rest = list.filter(m => m !== wanted)
+  return (wanted ? [wanted, ...rest] : rest).slice(0, MODULES_SHOWN)
+}
+
+function changePlanMessage(plan: PurchasablePlan) {
+  return requestedModule.value
+    ? `Hola, quiero cambiar mi plan a ${plan.name} para usar ${requestedModule.value.name}`
+    : `Hola, quiero cambiar mi plan a ${plan.name}`
+}
+
 function isCurrentPlan(plan: PurchasablePlan) {
   const current = catalog.value?.current
   return !!current && !current.is_trial && current.plan_id === plan.plan_id
@@ -348,7 +512,15 @@ function canChoose(plan: PurchasablePlan) {
   return !current || current.can_change_plan || current.plan_id === plan.plan_id
 }
 
+function chooseUpgrade(plan: PurchasablePlan) {
+  upgrading.value = true
+  selected.value = plan
+  payError.value = null
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
 function choose(plan: PurchasablePlan) {
+  upgrading.value = false
   selected.value = plan
   payError.value = null
   window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -416,7 +588,9 @@ async function pay() {
     const fingerprint = await prepare3DS(publicKey)
     const checkout = await openCardCheckout({
       publicKey,
-      title: `Plan ${selected.value.name} ${intervalLabel(interval.value).toLowerCase()}`,
+      title: selectedUpgrade.value
+        ? `Cambio a plan ${selected.value.name}`
+        : `Plan ${selected.value.name} ${intervalLabel(interval.value).toLowerCase()}`,
       amount: option.price,
       currency: catalog.value.currency,
       email: billing.email.trim()
@@ -427,7 +601,9 @@ async function pay() {
     }
 
     const base = {
-      plandetalle_id: option.plandetalle_id,
+      ...(selectedUpgrade.value
+        ? { upgrade: true, plan_id: selected.value.plan_id }
+        : { plandetalle_id: option.plandetalle_id }),
       token: checkout.token,
       device_finger_print_id: fingerprint,
       billing: billingPayload()

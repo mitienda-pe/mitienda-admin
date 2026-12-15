@@ -90,7 +90,10 @@ const planPillClasses = computed(() => {
 })
 
 function openPlans() {
+  // El módulo viaja a la página de planes: ahí se resalta el plan que lo trae
+  // y, si la tienda ya paga uno, se ofrece subir pagando solo la diferencia.
+  const modulo = planStore.upgradeModalModule?.code
   planStore.hideUpgradeModal()
-  router.push('/store/plans')
+  router.push({ path: '/store/plans', query: modulo ? { modulo } : {} })
 }
 </script>

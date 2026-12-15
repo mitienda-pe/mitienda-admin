@@ -20,6 +20,17 @@ export interface PurchasablePlan {
   users: number
   monthly: PlanPriceOption | null
   annual: PlanPriceOption | null
+  /** Módulos que incluye el plan */
+  modules: { code: string; name: string }[]
+}
+
+/** Subir de plan ya, sin mover el vencimiento: se paga la diferencia por los días que quedan. */
+export interface PlanUpgradeOption {
+  plan_id: number
+  price: number
+  interval: 'monthly' | 'annual'
+  remaining_days: number
+  expires_at: string
 }
 
 export interface PlanBillingData {
@@ -48,6 +59,13 @@ export interface PlanPurchaseCatalog {
     can_change_plan: boolean
   } | null
   program_discount: { program: string; percent: number } | null
+  upgrade: {
+    available: boolean
+    blocked_reason: string | null
+    /** Solo cuando conviene decírselo (auto-renovación, fuera de Perú, período adelantado) */
+    blocked_message: string | null
+    options: PlanUpgradeOption[]
+  }
   plans: PurchasablePlan[]
   billing_defaults: PlanBillingData | null
   culqi_public_key: string
@@ -75,11 +93,15 @@ export interface PlanPurchaseResult {
     price: number
     starts_at: string
     expires_at: string
+    upgrade?: boolean
   }
 }
 
 export interface PlanPurchasePayload {
-  plandetalle_id: number
+  /** Compra o renovación; en una subida de plan va `upgrade` + `plan_id` */
+  plandetalle_id?: number
+  upgrade?: boolean
+  plan_id?: number
   token: string
   device_finger_print_id?: string | null
   authentication_3DS?: Record<string, unknown> | null
