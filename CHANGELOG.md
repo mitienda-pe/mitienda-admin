@@ -3,6 +3,29 @@
 Generado con `scripts/changelog.sh` desde los conventional commits.
 No editar a mano: los cambios se pierden en la siguiente regeneracion.
 
+## [v2.102.2] - 2026-12-15
+
+### Novedades
+
+- **analytics:** PostHog en el panel, agrupado por tienda ([`9b2fafd`](https://github.com/mitienda-pe/mitienda-admin/commit/9b2fafd779e72ad3459e96216202bf0616720abc))
+- **planes:** el candado de un módulo lleva a subir de plan pagando la diferencia ([`c72f359`](https://github.com/mitienda-pe/mitienda-admin/commit/c72f3598d904c814082ffb64a4b4744237012799))
+- **billing:** el paso 2 de Facturación MiTienda enlaza a los permisos del usuario SOL ([`9859f01`](https://github.com/mitienda-pe/mitienda-admin/commit/9859f01b5290c5ed32e2e8ea9dd4cfa7858db8db))
+- **inventario:** con el kardex encendido el stock solo cambia por movimientos; CSV de movimientos y costo en la carga masiva ([`35b10b9`](https://github.com/mitienda-pe/mitienda-admin/commit/35b10b959fb46cdd8821f9a35868e1a5e55539ed))
+- **chazki:** CC en los correos de preparación ([`48ce9fd`](https://github.com/mitienda-pe/mitienda-admin/commit/48ce9fddf658fc60a85356320525dc48930cc2d9))
+- **chazki:** correos de preparación en la config del courier ([`3d74676`](https://github.com/mitienda-pe/mitienda-admin/commit/3d746766bdb9a2cecb01d8faae2df7d0fe322228))
+- **costos:** pregunta si la tienda cobra IGV y adapta costo y ganancia ([`139b0b6`](https://github.com/mitienda-pe/mitienda-admin/commit/139b0b6218f32af6f7cd5c2480985aa63e6b43e6))
+- **costos:** costo de compra sin IGV en el producto y venta sin IGV en el reporte ([`cebf908`](https://github.com/mitienda-pe/mitienda-admin/commit/cebf908f0892b4d263c96d8d617781b29c8644bf))
+- **compras:** pantallas de compras y proveedores, y costo opcional en ingresos ([`d22d18b`](https://github.com/mitienda-pe/mitienda-admin/commit/d22d18bc4c991b3a30fd4e5826dbb7171bb7b73a))
+- **envios:** interruptor de la promesa de entrega y aviso de corte 00:00 ([`e956c59`](https://github.com/mitienda-pe/mitienda-admin/commit/e956c598817a252a40130f29fdd0949f7a02c7d3))
+- **despacho:** asignar el courier de un pedido desde el detalle; las reglas solo ofrecen couriers configurados ([`f7aae95`](https://github.com/mitienda-pe/mitienda-admin/commit/f7aae9535b16207ded959e9feb16ac723e821053))
+
+### Correcciones
+
+- **inventario:** líneas de producto en dos filas y modales sin arrastre ([`6bd39f9`](https://github.com/mitienda-pe/mitienda-admin/commit/6bd39f92bc4f669d100c885d7f046616973924bf))
+- **inventario:** transferencias ofrece activar el inventario en vez de fallar con 403 ([`4903406`](https://github.com/mitienda-pe/mitienda-admin/commit/490340695c8fa997eb6c5daea6db9e63ea6bf742))
+- **almacen:** pedir confirmación antes de reenviar un pedido que quedó incierto en el WMS ([`82ea4dd`](https://github.com/mitienda-pe/mitienda-admin/commit/82ea4dd00c3bba353715daa75a30d9db6208b390))
+- **stock:** mostrar el total de las variantes en la fila del producto ([`b38f01d`](https://github.com/mitienda-pe/mitienda-admin/commit/b38f01dc40ddba8b01e44d58bd8b007f5c7b4f92))
+
 ## [v2.102.1] - 2026-12-14
 
 ### Novedades
