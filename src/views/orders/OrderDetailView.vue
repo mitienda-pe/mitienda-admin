@@ -3418,7 +3418,7 @@ const handleRetryErpSync = async () => {
                       outlined
                       size="small"
                       class="w-full"
-                      @click="$router.push(`/billing/documents/${order.billing_document?.id}`)"
+                      @click="$router.push(`/billing/documents/${order.id}`)"
                     />
                   </div>
                 </div>
