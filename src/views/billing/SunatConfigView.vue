@@ -43,6 +43,28 @@
         {{ certWarning }}
       </Message>
 
+      <!-- Emisión automática: a la vista y fuera del asistente. Estaba al
+           final del paso 3 y nadie la encontraba; quien recibía correos de
+           error no sabía que podía pasar a emisión manual. -->
+      <div v-if="isConfigured" class="flex items-start justify-between gap-4 p-4 rounded-lg border border-gray-200 bg-white">
+        <div>
+          <label for="auto_emission" class="font-medium text-gray-800 cursor-pointer">
+            Emisión automática de comprobantes
+          </label>
+          <p class="text-sm text-gray-500 mt-1">
+            {{ autoEmission
+              ? 'Cada venta sale con su boleta o factura al confirmarse el pago.'
+              : 'Apagada: emite cada comprobante a mano desde el pedido con «Emitir comprobante».' }}
+          </p>
+        </div>
+        <InputSwitch
+          inputId="auto_emission"
+          :modelValue="autoEmission"
+          :disabled="guardandoAuto"
+          @update:modelValue="cambiarEmisionAutomatica"
+        />
+      </div>
+
       <Steps :model="pasos" :activeStep="paso - 1" class="mb-2" />
 
       <!-- Paso 1: datos fiscales -->
@@ -288,12 +310,16 @@
               </small>
             </div>
 
-            <Divider />
+            <!-- Ya configurada, el interruptor vive arriba, a la vista, y se guarda
+                 solo. Acá queda para el alta, donde se guarda con el resto. -->
+            <template v-if="!isConfigured">
+              <Divider />
 
-            <div class="flex items-center gap-3">
-              <InputSwitch v-model="autoEmission" inputId="auto" />
-              <label for="auto" class="text-sm">Emitir automáticamente al confirmarse el pago</label>
-            </div>
+              <div class="flex items-center gap-3">
+                <InputSwitch v-model="autoEmission" inputId="auto" />
+                <label for="auto" class="text-sm">Emitir automáticamente al confirmarse el pago</label>
+              </div>
+            </template>
           </div>
         </template>
       </Card>
@@ -743,6 +769,24 @@ async function guardarPaso(n: 1 | 2) {
     form.cert_password = ''
     certFileName.value = ''
     certInfo.value = null
+  }
+}
+
+const guardandoAuto = ref(false)
+
+/** Se guarda solo el interruptor: no exige pasar por el asistente. */
+async function cambiarEmisionAutomatica(activa: boolean) {
+  const anterior = form.blocked
+  form.blocked = !activa
+  guardandoAuto.value = true
+  const result = await billingStore.saveSunatCompany({ blocked: !activa }, true)
+  guardandoAuto.value = false
+  if (result.success) {
+    billingStore.successMessage = activa
+      ? 'Emisión automática activada'
+      : 'Emisión automática apagada: emite los comprobantes a mano desde cada pedido'
+  } else {
+    form.blocked = anterior
   }
 }
 
