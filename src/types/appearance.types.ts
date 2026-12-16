@@ -227,6 +227,7 @@ export interface CatalogPreferences {
   pdp_layout: number // qué se fija: 0 = la info (default), 1 = las fotos, 2 = nada
   pdp_description: number // 0 = bajo las fotos (default), 1 = bajo la info
   pdp_gallery: number // 0 = miniaturas (default), 1 = apilada, 2 = mosaico
+  pdp_mobile: number // ficha en móvil: 0 = clásica (default), 1 = miniaturas al costado, 2 = carrusel
   pdp_ar: number // visor 3D/AR: 0 = en la descripcion (default), 1 = bajo las fotos
   pdp_recommended_count: number // cuantos productos muestra "Tambien te puede interesar" (0 = ocultar)
   pdp_recommended_source: number // de donde salen: ver PDP_RECOMMENDED_SOURCE
@@ -248,6 +249,7 @@ export const DEFAULT_CATALOG_PREFERENCES: CatalogPreferences = {
   pdp_layout: 0,
   pdp_description: 0,
   pdp_gallery: 0,
+  pdp_mobile: 0,
   pdp_ar: 0,
   pdp_recommended_count: 12,
   pdp_recommended_source: 0,
@@ -346,6 +348,30 @@ export const PDP_GALLERY_OPTIONS: PdpGalleryOption[] = [
     label: 'En mosaico',
     description: 'Todas las fotos en grande, en dos columnas',
     icon: 'pi pi-th-large',
+  },
+]
+
+// Ficha en móvil. La clásica pone la foto a todo el ancho y el nombre queda
+// debajo del pliegue; las otras dos achican la galería para que el nombre y el
+// precio entren en la primera pantalla. Solo cambia el móvil.
+export const PDP_MOBILE_OPTIONS: PdpGalleryOption[] = [
+  {
+    value: 0,
+    label: 'Clásica',
+    description: 'La foto a todo el ancho; el nombre queda más abajo',
+    icon: 'pi pi-mobile',
+  },
+  {
+    value: 1,
+    label: 'Miniaturas al costado',
+    description: 'Foto más chica con las miniaturas a la izquierda',
+    icon: 'pi pi-images',
+  },
+  {
+    value: 2,
+    label: 'Carrusel',
+    description: 'Las fotos se deslizan con el dedo, sin migas de pan',
+    icon: 'pi pi-arrows-h',
   },
 ]
 

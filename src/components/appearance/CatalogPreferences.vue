@@ -15,6 +15,7 @@ import {
   PDP_DESCRIPTION_OPTIONS,
   PDP_AR_OPTIONS,
   PDP_GALLERY_OPTIONS,
+  PDP_MOBILE_OPTIONS,
   PDP_RECOMMENDED_COUNT_OPTIONS,
   PDP_RECENTLY_VIEWED_COUNT_OPTIONS,
   PDP_RECOMMENDED_SOURCE_OPTIONS,
@@ -72,6 +73,19 @@ const pdpSummary = computed(() => {
   }
   const stickyText = sticky === 1 ? 'las fotos acompañan el scroll' : 'la info acompaña el scroll'
   return { text: `Resultado: ${stickyText} y ${descText}.`, muted: false }
+})
+
+// "Miniaturas al costado" necesita la tira de miniaturas, que solo existe en la
+// galería con miniaturas: con apilada o mosaico el storefront usa el carrusel.
+const pdpMobileNote = computed(() => {
+  const { pdp_mobile: mobile, pdp_gallery: gallery } = props.preferences
+  if (mobile === 1 && gallery !== 0) {
+    return 'Con la galería apilada o en mosaico no hay miniaturas: en móvil se usa el carrusel.'
+  }
+  if (mobile === 0) {
+    return 'En móvil la foto ocupa todo el ancho y para ver el nombre del producto hay que hacer scroll.'
+  }
+  return 'El nombre y el precio del producto entran en la primera pantalla del celular.'
 })
 
 // El visor 3D/AR es un add-on que activa MiTienda (el proveedor lo licencia por
@@ -539,6 +553,57 @@ const showTaxBreakdownBool = computed({
           />
         </button>
       </div>
+    </div>
+
+    <!-- Divider -->
+    <hr class="border-gray-100" />
+
+    <!-- Ficha en móvil -->
+    <div>
+      <label class="block text-sm font-medium text-gray-700 mb-1">
+        Ficha en móvil
+      </label>
+      <p class="text-xs text-gray-400 mb-3">
+        Cómo se acomodan las fotos en el celular. En escritorio no cambia nada.
+      </p>
+      <div class="grid grid-cols-3 gap-3 max-w-md">
+        <button
+          v-for="option in PDP_MOBILE_OPTIONS"
+          :key="option.value"
+          type="button"
+          class="relative p-4 border-2 rounded-lg text-center transition-all cursor-pointer"
+          :class="
+            preferences.pdp_mobile === option.value
+              ? 'border-primary bg-primary/5 ring-1 ring-primary/20'
+              : 'border-gray-200 bg-white hover:border-gray-300'
+          "
+          @click="emit('update:field', 'pdp_mobile', option.value)"
+        >
+          <i
+            :class="option.icon"
+            class="text-2xl mb-2 block"
+            :style="{
+              color: preferences.pdp_mobile === option.value ? '#00b2a6' : '#6B7280',
+            }"
+          />
+          <div
+            class="text-sm font-medium"
+            :class="
+              preferences.pdp_mobile === option.value
+                ? 'text-primary'
+                : 'text-gray-600'
+            "
+          >
+            {{ option.label }}
+          </div>
+          <p class="text-xs text-gray-400 mt-1">{{ option.description }}</p>
+          <i
+            v-if="preferences.pdp_mobile === option.value"
+            class="pi pi-check-circle absolute top-2 right-2 text-primary text-sm"
+          />
+        </button>
+      </div>
+      <p class="text-xs text-gray-500 mt-2">{{ pdpMobileNote }}</p>
     </div>
 
     <!-- Divider -->
