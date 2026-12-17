@@ -19,10 +19,13 @@
             <i :class="option.icon" v-tooltip.bottom="option.label"></i>
           </template>
         </SelectButton>
+        <!-- En móvil solo el ícono (el tooltip y aria-label dicen qué hace) -->
         <Button
           label="Reindexar buscador"
           icon="pi pi-sync"
           outlined
+          aria-label="Reindexar buscador"
+          class="[&_.p-button-label]:hidden sm:[&_.p-button-label]:block"
           :loading="reindexing"
           @click="handleReindex"
           v-tooltip.bottom="'Actualiza el buscador con los últimos cambios de tu catálogo'"

@@ -36,18 +36,19 @@ Convenciones para vistas nuevas:
 - Encabezado "título + botones": `flex flex-wrap gap-3 justify-between`.
 - Grillas de formulario: `grid-cols-1 sm:grid-cols-2` (y un hijo que ocupa
   dos columnas, `sm:col-span-2`, nunca `col-span-2` a secas).
+- Listado en tarjetas para móvil: ver `OrdersListView` (columna-tarjeta
+  dentro del mismo DataTable, así no se duplica paginación ni orden).
+- Barra lateral visible desde `xl` (1280). `isNarrowViewport()` (1024) es
+  otra cosa: "celular" para el formulario simplificado y las métricas.
 
 ## Pendientes
 
 | Prioridad | Vista / componente | Problema | Idea |
 |-----------|--------------------|----------|------|
-| Alta | Pedidos (`OrdersListView`) | En móvil la tabla hace scroll horizontal; el cliente ocupa 4 líneas y el estado de pago queda fuera de la vista | Vista de tarjetas bajo `md` (n.º, fecha, cliente, total, estado) |
-| Alta | Diálogos, uno por uno | La regla global ya evita que desborden, pero no se revisó el contenido de cada uno (tablas y formularios de varias columnas dentro del modal) | Recorrer los ~100 `<Dialog>`, empezando por los de Pedidos, Productos y Facturación |
 | Media | Plantilla (`/content/template`) | Editor de arrastrar en dos columnas apretadas a 375px | En móvil, panel de bloques como drawer o pestaña aparte; o avisar que se edita mejor en escritorio |
-| Media | Otras tablas de listado (Clientes, Despacho, Comprobantes, Stock, Precios) | Mismo caso que Pedidos: scroll horizontal correcto, pero se lee mal en móvil | Tarjetas bajo `md` en las 3 o 4 más usadas desde el celular |
+| Media | Otras tablas de listado (Clientes, Despacho, Comprobantes, Stock, Precios) | Mismo caso que tenía Pedidos: scroll horizontal correcto, pero se lee mal en móvil | Tarjetas bajo `md` con el patrón de `OrdersListView`: una columna `md:hidden` con la tarjeta y `class="hidden md:table-cell"` en las demás |
+| Baja | Mapa de inventario NetSuite (diálogo) | Grilla de 12 columnas con lote, cantidades y fechas en una fila | Solo lo usa San Jorge y desde escritorio; atacar si lo piden |
 | Media | Listas que no tenían datos en la 265 | Opiniones, Reclamaciones, Links de pago, Compras, Páginas y Blog no tenían filas, así que no se revisó su detalle; en Categorías y Marcas el detector no encontró fila para hacer clic | Revisarlas con una tienda que tenga datos |
-| Baja | Encabezado de Productos | En móvil "Reindexar buscador" y "Crear producto" ocupan una línea cada uno | Solo ícono en móvil para "Reindexar" |
-| Baja | Recorrido de la interfaz (`tour-interface.ts`) | El paso "Menú de navegación" apunta a la barra lateral, que bajo 1280px está oculta (antes de este trabajo, bajo 1024px) | Que ese paso apunte al botón hamburguesa cuando la barra no se ve |
 
 ## Revisado sin desbordes a 375px
 

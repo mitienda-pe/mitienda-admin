@@ -30,10 +30,18 @@ export function currentDeviceClass(): DeviceClass {
   })
 }
 
-/** Ancho desde el que el panel muestra el menú lateral (`lg` de Tailwind). */
-export const SIDEBAR_BREAKPOINT = 1024
+/**
+ * Bajo este ancho el panel se trata como celular/tablet vertical: formulario
+ * de alta simplificado, recorrido angosto y `celular: true` en las métricas.
+ *
+ * NO es el corte de la barra lateral: esa se muestra desde `xl` (1280) en
+ * DashboardLayout. Entre 1024 y 1279 no hay barra pero tampoco es celular; el
+ * recorrido de escritorio ahí se salta solo el paso del menú (isStepVisible).
+ * Subir este valor a 1280 contaría las laptops chicas como celulares.
+ */
+export const NARROW_BREAKPOINT = 1024
 
-/** ¿El panel se ve en su versión angosta (sin menú lateral)? */
+/** ¿El panel se ve en su versión angosta (celular o tablet vertical)? */
 export function isNarrowViewport(): boolean {
-  return window.innerWidth < SIDEBAR_BREAKPOINT
+  return window.innerWidth < NARROW_BREAKPOINT
 }
