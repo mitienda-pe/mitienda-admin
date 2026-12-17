@@ -234,7 +234,7 @@ const goToDetail = (id: number) => {
 
     <!-- Search & Filters -->
     <div class="flex flex-wrap gap-3 items-center">
-      <div class="relative flex-1 max-w-md">
+      <div class="relative w-full sm:w-auto sm:flex-1 sm:max-w-md">
         <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
         <InputText
           v-model="searchQuery"
@@ -249,7 +249,7 @@ const goToDetail = (id: number) => {
         option-label="label"
         option-value="value"
         placeholder="Estado"
-        class="w-36"
+        class="flex-1 min-w-0 sm:flex-none sm:w-36"
       />
       <Dropdown
         v-model="selectedType"
@@ -257,7 +257,7 @@ const goToDetail = (id: number) => {
         option-label="label"
         option-value="value"
         placeholder="Tipo"
-        class="w-36"
+        class="flex-1 min-w-0 sm:flex-none sm:w-36"
       />
       <Button
         v-if="searchQuery"
@@ -314,7 +314,7 @@ const goToDetail = (id: number) => {
     <!-- Table -->
     <div
       v-else
-      class="bg-white rounded-lg shadow overflow-hidden"
+      class="complaints-table bg-white rounded-lg shadow overflow-hidden"
     >
       <DataTable
         :value="complaintsStore.complaints"
@@ -338,7 +338,39 @@ const goToDetail = (id: number) => {
         @sort="onSort"
         @row-click="(e: any) => goToDetail(e.data.id)"
       >
-        <Column
+        <!-- Celular: una tarjeta por reclamo -->
+        <Column header="" class="md:hidden">
+          <template #body="{ data }">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="min-w-0 flex-1 space-y-1">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="font-mono font-semibold text-primary">{{ data.code }}</span>
+                  <span
+                    v-if="!data.seen"
+                    class="inline-block w-2 h-2 bg-primary rounded-full shrink-0"
+                    aria-label="No visto"
+                  />
+                  <span class="ml-auto text-xs text-gray-500 shrink-0">{{ formatDate(data.date) }}</span>
+                </div>
+                <p class="font-semibold text-gray-900 truncate">{{ data.name }}</p>
+                <div class="flex flex-wrap gap-1.5">
+                  <Tag
+                    :value="data.complaint_type"
+                    :severity="data.complaint_type_id === 1 ? 'warning' : 'info'"
+                    class="text-xs"
+                  />
+                  <Tag
+                    :value="data.status === 'attended' ? 'Atendido' : 'Pendiente'"
+                    :severity="data.status === 'attended' ? 'success' : 'warning'"
+                    class="text-xs"
+                  />
+                </div>
+              </div>
+              <i class="pi pi-chevron-right text-gray-400 shrink-0" />
+            </div>
+          </template>
+        </Column>
+        <Column class="hidden md:table-cell"
           field="code"
           header="Código"
           sortable
@@ -356,7 +388,7 @@ const goToDetail = (id: number) => {
           </template>
         </Column>
 
-        <Column
+        <Column class="hidden md:table-cell"
           field="name"
           header="Nombre"
           sortable
@@ -369,7 +401,7 @@ const goToDetail = (id: number) => {
           </template>
         </Column>
 
-        <Column
+        <Column class="hidden md:table-cell"
           header="Documento"
           style="width: 160px"
         >
@@ -381,7 +413,7 @@ const goToDetail = (id: number) => {
           </template>
         </Column>
 
-        <Column
+        <Column class="hidden md:table-cell"
           header="Email"
           style="min-width: 160px"
         >
@@ -390,7 +422,7 @@ const goToDetail = (id: number) => {
           </template>
         </Column>
 
-        <Column
+        <Column class="hidden md:table-cell"
           field="complaint_type"
           header="Tipo"
           sortable
@@ -405,7 +437,7 @@ const goToDetail = (id: number) => {
           </template>
         </Column>
 
-        <Column
+        <Column class="hidden md:table-cell"
           header="Estado"
           style="width: 110px"
         >
@@ -418,7 +450,7 @@ const goToDetail = (id: number) => {
           </template>
         </Column>
 
-        <Column
+        <Column class="hidden md:table-cell"
           field="date"
           header="Fecha"
           sortable
@@ -429,7 +461,7 @@ const goToDetail = (id: number) => {
           </template>
         </Column>
 
-        <Column style="width: 60px">
+        <Column class="hidden md:table-cell" style="width: 60px">
           <template #body>
             <i class="pi pi-chevron-right text-gray-400" />
           </template>
@@ -524,3 +556,16 @@ const goToDetail = (id: number) => {
     </Dialog>
   </div>
 </template>
+
+<style scoped>
+/* Celular: la tarjeta ocupa la fila y no hace falta el encabezado. Con el
+   layout automático el truncate ensancharía la celda en vez de cortar. */
+@media (max-width: 767px) {
+  .complaints-table :deep(.p-datatable-thead) {
+    display: none;
+  }
+  .complaints-table :deep(.p-datatable-table) {
+    table-layout: fixed;
+  }
+}
+</style>

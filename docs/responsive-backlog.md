@@ -49,7 +49,7 @@ Convenciones para vistas nuevas:
 |-----------|--------------------|----------|------|
 | Baja | Precios (`ProductPricesView`) | En móvil se ve el primer precio (sin IGV); "con IGV", afectación y estado quedan a un scroll horizontal | Tarjeta con los dos precios como inputs; ojo: la edición en línea y las variantes expandibles viven en las columnas actuales |
 | Baja | Mapa de inventario NetSuite (diálogo) | Grilla de 12 columnas con lote, cantidades y fechas en una fila | Solo lo usa San Jorge y desde escritorio; atacar si lo piden |
-| Media | Listas que no tenían datos en la 265 | Opiniones, Reclamaciones, Links de pago, Compras, Páginas y Blog no tenían filas, así que no se revisó su detalle; en Categorías y Marcas el detector no encontró fila para hacer clic | Revisarlas con una tienda que tenga datos |
+| Baja | Reclamaciones, Compras, Links de pago | La 265 no tiene reclamos, compras ni links activos. Reclamaciones ya tiene tarjeta en el celular (mismo patrón que Pedidos), pero no se vio con filas reales; Compras y Links de pago siguen sin revisar con datos. En Categorías y Marcas el detector no encontró fila para hacer clic | Revisarlas con una tienda con datos, p. ej. la 8379 (26 reclamos) o la 23575 (19 links de pago) |
 
 ## Revisado sin desbordes a 375px
 
@@ -58,4 +58,5 @@ Pedidos (lista y detalle), Despacho (lista y detalle), Productos (lista,
 detalle y alta), Precios, Stock, Compras, Inventario, Transferencias, todo
 Catálogo, todo Marketing, todo Contenido y Apariencia, Facturación, Reparto,
 Tu Tienda, Integraciones, POS, Perfil, Mis tiendas, y 26 formularios de alta
-(`/new`).
+(`/new`). Con datos reales de la 265: Opiniones (con tarjeta), editor de
+Plantilla, editores de Páginas (HTML, WYSIWYG y Visual Builder) y de Blog.

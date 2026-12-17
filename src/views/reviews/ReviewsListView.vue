@@ -209,7 +209,7 @@ const truncate = (text: string | null, len = 80) => {
 
     <!-- Search & Filters -->
     <div class="flex flex-wrap gap-3 items-center">
-      <div class="relative flex-1 max-w-md">
+      <div class="relative w-full sm:w-auto sm:flex-1 sm:max-w-md">
         <i class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
         <InputText
           v-model="searchQuery"
@@ -224,7 +224,7 @@ const truncate = (text: string | null, len = 80) => {
         optionLabel="label"
         optionValue="value"
         placeholder="Estado"
-        class="w-40"
+        class="flex-1 min-w-0 sm:flex-none sm:w-40"
       />
       <Dropdown
         v-model="selectedRating"
@@ -232,7 +232,7 @@ const truncate = (text: string | null, len = 80) => {
         optionLabel="label"
         optionValue="value"
         placeholder="Calificación"
-        class="w-40"
+        class="flex-1 min-w-0 sm:flex-none sm:w-40"
       />
       <Button
         v-if="searchQuery"
@@ -325,7 +325,7 @@ const truncate = (text: string | null, len = 80) => {
     </div>
 
     <!-- Table -->
-    <div v-else class="bg-white rounded-lg shadow overflow-hidden">
+    <div v-else class="reviews-table bg-white rounded-lg shadow overflow-hidden">
       <DataTable
         :value="reviewsStore.reviews"
         :loading="reviewsStore.isLoading"
@@ -349,7 +349,60 @@ const truncate = (text: string | null, len = 80) => {
       >
         <Column selectionMode="multiple" style="width: 40px" />
 
-        <Column field="product_name" header="Producto" sortable style="min-width: 180px">
+        <!-- Celular: una tarjeta por opinión, con las acciones a mano -->
+        <Column header="" class="md:hidden">
+          <template #body="{ data }">
+            <div class="min-w-0 space-y-1.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="font-semibold text-gray-900 truncate">{{ data.product_name || '-' }}</p>
+                  <p class="text-xs text-gray-500 truncate">
+                    {{ [data.customer_name, formatDate(data.created_at)].filter(Boolean).join(' · ') }}
+                  </p>
+                </div>
+                <Tag
+                  :value="statusLabel(data.status)"
+                  :severity="statusSeverity(data.status)"
+                  class="text-xs shrink-0"
+                />
+              </div>
+              <StarRating :rating="data.rating" size="sm" />
+              <p v-if="data.comment" class="text-sm text-gray-600 break-words">{{ truncate(data.comment) }}</p>
+              <div class="flex gap-1 -ml-2">
+                <Button
+                  v-if="data.status !== 'approved'"
+                  icon="pi pi-check"
+                  label="Aprobar"
+                  text
+                  severity="success"
+                  size="small"
+                  @click.stop="handleApprove(data)"
+                />
+                <Button
+                  v-if="data.status !== 'rejected'"
+                  icon="pi pi-times"
+                  label="Rechazar"
+                  text
+                  severity="warning"
+                  size="small"
+                  @click.stop="handleReject(data)"
+                />
+                <Button
+                  icon="pi pi-trash"
+                  text
+                  rounded
+                  severity="danger"
+                  size="small"
+                  aria-label="Eliminar"
+                  class="ml-auto"
+                  @click.stop="confirmDelete(data)"
+                />
+              </div>
+            </div>
+          </template>
+        </Column>
+
+        <Column class="hidden md:table-cell" field="product_name" header="Producto" sortable style="min-width: 180px">
           <template #body="{ data }">
             <div>
               <p class="font-semibold text-gray-900">{{ data.product_name || '-' }}</p>
@@ -358,25 +411,25 @@ const truncate = (text: string | null, len = 80) => {
           </template>
         </Column>
 
-        <Column field="customer_name" header="Cliente" sortable style="min-width: 150px">
+        <Column class="hidden md:table-cell" field="customer_name" header="Cliente" sortable style="min-width: 150px">
           <template #body="{ data }">
             <p class="text-gray-900">{{ data.customer_name }}</p>
           </template>
         </Column>
 
-        <Column field="rating" header="Calificación" sortable style="width: 140px">
+        <Column class="hidden md:table-cell" field="rating" header="Calificación" sortable style="width: 140px">
           <template #body="{ data }">
             <StarRating :rating="data.rating" size="sm" />
           </template>
         </Column>
 
-        <Column field="comment" header="Comentario" style="min-width: 200px">
+        <Column class="hidden md:table-cell" field="comment" header="Comentario" style="min-width: 200px">
           <template #body="{ data }">
             <p class="text-sm text-gray-600">{{ truncate(data.comment) }}</p>
           </template>
         </Column>
 
-        <Column field="status" header="Estado" sortable style="width: 110px">
+        <Column class="hidden md:table-cell" field="status" header="Estado" sortable style="width: 110px">
           <template #body="{ data }">
             <Tag
               :value="statusLabel(data.status)"
@@ -386,13 +439,13 @@ const truncate = (text: string | null, len = 80) => {
           </template>
         </Column>
 
-        <Column field="created_at" header="Fecha" sortable style="width: 120px">
+        <Column class="hidden md:table-cell" field="created_at" header="Fecha" sortable style="width: 120px">
           <template #body="{ data }">
             <span class="text-sm text-gray-600">{{ formatDate(data.created_at) }}</span>
           </template>
         </Column>
 
-        <Column header="Acciones" style="width: 130px">
+        <Column class="hidden md:table-cell" header="Acciones" style="width: 130px">
           <template #body="{ data }">
             <div class="flex gap-1">
               <Button
@@ -447,3 +500,13 @@ const truncate = (text: string | null, len = 80) => {
     </Dialog>
   </div>
 </template>
+
+<style scoped>
+/* Celular: la tarjeta ocupa la fila; con el layout automático el truncate
+   ensancharía la celda en vez de cortar el texto. */
+@media (max-width: 767px) {
+  .reviews-table :deep(.p-datatable-table) {
+    table-layout: fixed;
+  }
+}
+</style>
