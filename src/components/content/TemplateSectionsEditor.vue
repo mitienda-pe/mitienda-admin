@@ -1,5 +1,5 @@
 <template>
-  <div class="flex gap-6">
+  <div class="flex flex-col lg:flex-row gap-4 lg:gap-6">
     <!-- Main: Zones editor -->
     <div class="flex-1 min-w-0 space-y-6">
       <slot name="before" />
@@ -15,7 +15,7 @@
 
         <!-- Drop zone container -->
         <div
-          class="border-2 border-dashed rounded-xl p-4 min-h-36 transition-colors"
+          class="border-2 border-dashed rounded-xl p-2 sm:p-4 min-h-36 transition-colors"
           :class="
             zoneSections(zone.ubicacion).length
               ? 'border-primary/25 bg-primary-50/20'
@@ -41,10 +41,10 @@
               class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden"
             >
               <!-- Toolbar -->
-              <div class="flex items-center gap-1 px-3 py-1.5 bg-gray-50 border-b border-gray-100">
-                <span class="text-xs text-secondary-400 font-medium flex-1">
-                  Sección {{ sIdx + 1 }} — {{ cols.length }}
-                  {{ cols.length === 1 ? 'columna' : 'columnas' }}
+              <div class="flex items-center gap-1 px-2 sm:px-3 py-1.5 bg-gray-50 border-b border-gray-100">
+                <span class="text-xs text-secondary-400 font-medium flex-1 min-w-0 truncate">
+                  Sección {{ sIdx + 1 }}<span class="hidden sm:inline"> — {{ cols.length }}
+                  {{ cols.length === 1 ? 'columna' : 'columnas' }}</span>
                 </span>
                 <Dropdown
                   v-tooltip.top="'Ancho de la sección'"
@@ -52,7 +52,7 @@
                   :options="SECTION_WIDTH_OPTIONS"
                   option-label="label"
                   option-value="value"
-                  class="w-36 text-xs"
+                  class="w-36 text-xs shrink-0 [&_.p-dropdown-trigger]:w-8 [&_.p-dropdown-label]:px-2 sm:[&_.p-dropdown-label]:text-xs"
                   @update:model-value="sectionsStore.setSectionWidth(page, zone.ubicacion, sIdx, $event)"
                 >
                   <template #option="{ option }">
@@ -88,7 +88,7 @@
               </div>
 
               <!-- Columns -->
-              <div class="flex gap-2 p-3">
+              <div class="flex flex-col sm:flex-row gap-2 p-2 sm:p-3">
                 <div
                   v-for="(col, cIdx) in cols"
                   :key="cIdx"
@@ -159,8 +159,9 @@
                   <!-- Empty slot -->
                   <div v-else class="flex flex-col items-center justify-center h-24 text-secondary-300 gap-1">
                     <i class="pi pi-arrow-down text-base opacity-50"></i>
-                    <span class="text-xs">Arrastra un bloque</span>
-                    <span class="text-xs opacity-60">o click para componente</span>
+                    <span class="text-xs hidden lg:inline">Arrastra un bloque</span>
+                    <span class="text-xs opacity-60 hidden lg:inline">o click para componente</span>
+                    <span class="text-xs lg:hidden">Toca para elegir un bloque</span>
                   </div>
                 </div>
               </div>
@@ -180,11 +181,11 @@
     </div>
 
     <!-- Right panel -->
-    <div class="w-64 shrink-0 space-y-4">
+    <div class="w-full lg:w-64 shrink-0 space-y-4">
       <slot name="aside" />
 
       <!-- Predefined Blocks -->
-      <div v-if="showPredefinedBlocks" class="bg-white rounded-xl border border-gray-200 shadow-sm">
+      <div v-if="showPredefinedBlocks" class="hidden lg:block bg-white rounded-xl border border-gray-200 shadow-sm">
         <div class="px-4 py-3 border-b border-gray-100">
           <h3 class="text-sm font-semibold text-secondary">Bloques predefinidos</h3>
           <p class="text-xs text-secondary-400 mt-0.5">Arrastra al área de contenido</p>
@@ -212,7 +213,7 @@
     </div>
 
     <!-- User Components -->
-    <div class="bg-white rounded-xl border border-gray-200 shadow-sm">
+    <div class="hidden lg:block bg-white rounded-xl border border-gray-200 shadow-sm">
       <div class="px-4 py-3 border-b border-gray-100">
         <h3 class="text-sm font-semibold text-secondary">Componentes HTML</h3>
         <p class="text-xs text-secondary-400 mt-0.5">Click en columna para asignar</p>
@@ -276,20 +277,20 @@
     <!-- ── Component Selector Dialog ─────────────────────────────────── -->
     <Dialog
       v-model:visible="selectorVisible"
-      header="Asignar componente HTML"
+:header="showPredefinedBlocks ? 'Elegir bloque' : 'Asignar componente HTML'"
       :modal="true"
       :style="{ width: '440px' }"
       :draggable="false"
     >
-      <p class="text-xs text-secondary-400 mb-3">
-        Para bloques predefinidos (carrusel, categorías, etc.) arrastra desde el panel derecho.
+      <p v-if="showPredefinedBlocks" class="text-xs text-secondary-400 mb-3 hidden lg:block">
+        También puedes arrastrar los bloques predefinidos desde el panel derecho.
       </p>
       <div class="mb-3">
         <IconField iconPosition="left">
           <InputIcon class="pi pi-search" />
           <InputText
             v-model="selectorSearch"
-            placeholder="Buscar componente..."
+            :placeholder="showPredefinedBlocks ? 'Buscar bloque o componente...' : 'Buscar componente...'"
             class="w-full"
             size="small"
           />
@@ -306,6 +307,30 @@
           <span class="text-sm text-red-500 font-medium">Vaciar columna</span>
         </button>
         <div class="h-px bg-gray-100 my-1"></div>
+
+        <!-- Predefined blocks -->
+        <template v-if="filteredBlocks.length">
+          <p class="px-3 pt-1 pb-0.5 text-xs font-semibold uppercase tracking-wider text-secondary-400">
+            Bloques predefinidos
+          </p>
+          <button
+            v-for="block in filteredBlocks"
+            :key="block.codigo"
+            class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-primary-50 hover:text-primary text-left transition-colors"
+            @click="applyBlock(block.codigo)"
+          >
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-primary/10 text-primary shrink-0">
+              <i :class="block.icon" class="text-sm"></i>
+            </span>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-medium text-secondary">{{ block.label }}</p>
+              <p class="text-xs text-secondary-400 truncate">{{ block.descripcion }}</p>
+            </div>
+          </button>
+          <p class="px-3 pt-2 pb-0.5 text-xs font-semibold uppercase tracking-wider text-secondary-400">
+            Componentes HTML
+          </p>
+        </template>
 
         <!-- Component list (HTML type only) -->
         <button
@@ -605,9 +630,13 @@ function clearDragOver(key: string) {
 function handleDrop(ubicacion: ZoneKey, sIdx: number, cIdx: number) {
   if (!draggedBlock.value) return
   const codigo = draggedBlock.value
-  sectionsStore.assignBlock(props.page, ubicacion, sIdx, cIdx, codigo)
   draggedBlock.value = null
   dragOverKey.value = null
+  placePredefinedBlock(ubicacion, sIdx, cIdx, codigo)
+}
+
+function placePredefinedBlock(ubicacion: ZoneKey, sIdx: number, cIdx: number, codigo: string) {
+  sectionsStore.assignBlock(props.page, ubicacion, sIdx, cIdx, codigo)
   // Un bloque de producto sin producto elegido no se pinta en la tienda: se abre
   // la configuración de una vez para que no quede una columna vacía sin aviso.
   if (getPredefinedBlock(codigo)?.productoUnico) {
@@ -694,6 +723,24 @@ function openSelector(ubicacion: ZoneKey, sIdx: number, cIdx: number) {
   pendingCol.value = { ubicacion, sIdx, cIdx }
   selectorSearch.value = ''
   selectorVisible.value = true
+}
+
+const filteredBlocks = computed(() => {
+  if (!props.showPredefinedBlocks) return []
+  const q = selectorSearch.value.toLowerCase().trim()
+  return availableBlocks.value.filter(
+    b => !q || b.label.toLowerCase().includes(q) || b.descripcion.toLowerCase().includes(q)
+  )
+})
+
+// Arrastrar no existe en pantallas táctiles: desde el selector de la columna
+// también se puede poner un bloque predefinido.
+function applyBlock(codigo: string) {
+  if (!pendingCol.value) return
+  const { ubicacion, sIdx, cIdx } = pendingCol.value
+  selectorVisible.value = false
+  pendingCol.value = null
+  placePredefinedBlock(ubicacion, sIdx, cIdx, codigo)
 }
 
 function applyComponent(componentId: number) {

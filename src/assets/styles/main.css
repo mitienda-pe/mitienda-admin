@@ -986,11 +986,11 @@ iframe.ql-video {
   input:not([type='checkbox']):not([type='radio']):not([type='range']),
   select,
   textarea,
-  .p-inputtext,
-  .p-dropdown-label,
   .ql-editor {
     font-size: 16px;
   }
+  /* La etiqueta de un Dropdown no editable es un <span class="p-inputtext">:
+     no recibe foco de texto, así que no hace zoom y sigue la tipografía. */
 
   /* Título de página: las vistas mezclan text-2xl y text-3xl; en móvil
      ambos quedan en el mismo tamaño moderado. */
