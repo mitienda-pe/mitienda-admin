@@ -417,16 +417,19 @@ const first = computed(
         </Column>
 
         <!-- SKU -->
-        <Column field="sku" header="SKU" sortable style="min-width: 100px">
+        <Column field="sku" header="SKU" sortable style="min-width: 100px" class="hidden md:table-cell">
           <template #body="{ data }">
             <span class="text-sm font-mono text-gray-600">{{ data.sku || '-' }}</span>
           </template>
         </Column>
 
         <!-- Producto -->
-        <Column field="name" header="Producto" sortable style="min-width: 200px">
+        <!-- En móvil el SKU va debajo del nombre y el nombre cede ancho, para que
+             el campo editable entre en pantalla sin scroll horizontal. -->
+        <Column field="name" header="Producto" sortable class="min-w-[8rem] md:min-w-[200px]">
           <template #body="{ data }">
             <span class="font-medium text-gray-900">{{ data.name }}</span>
+            <span v-if="data.sku" class="md:hidden block text-xs font-mono text-gray-500">{{ data.sku }}</span>
           </template>
         </Column>
 

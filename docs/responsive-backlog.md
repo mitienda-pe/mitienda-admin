@@ -37,7 +37,9 @@ Convenciones para vistas nuevas:
 - Grillas de formulario: `grid-cols-1 sm:grid-cols-2` (y un hijo que ocupa
   dos columnas, `sm:col-span-2`, nunca `col-span-2` a secas).
 - Listado en tarjetas para móvil: ver `OrdersListView` (columna-tarjeta
-  dentro del mismo DataTable, así no se duplica paginación ni orden).
+  dentro del mismo DataTable, así no se duplica paginación ni orden) y
+  `table-layout: fixed` bajo md, o un `truncate` ensancha la tarjeta.
+  Ya lo usan Pedidos, Despacho, Clientes y Comprobantes.
 - Barra lateral visible desde `xl` (1280). `isNarrowViewport()` (1024) es
   otra cosa: "celular" para el formulario simplificado y las métricas.
 
@@ -46,7 +48,7 @@ Convenciones para vistas nuevas:
 | Prioridad | Vista / componente | Problema | Idea |
 |-----------|--------------------|----------|------|
 | Media | Plantilla (`/content/template`) | Editor de arrastrar en dos columnas apretadas a 375px | En móvil, panel de bloques como drawer o pestaña aparte; o avisar que se edita mejor en escritorio |
-| Media | Otras tablas de listado (Clientes, Despacho, Comprobantes, Stock, Precios) | Mismo caso que tenía Pedidos: scroll horizontal correcto, pero se lee mal en móvil | Tarjetas bajo `md` con el patrón de `OrdersListView`: una columna `md:hidden` con la tarjeta y `class="hidden md:table-cell"` en las demás |
+| Baja | Precios (`ProductPricesView`) | En móvil se ve el primer precio (sin IGV); "con IGV", afectación y estado quedan a un scroll horizontal | Tarjeta con los dos precios como inputs; ojo: la edición en línea y las variantes expandibles viven en las columnas actuales |
 | Baja | Mapa de inventario NetSuite (diálogo) | Grilla de 12 columnas con lote, cantidades y fechas en una fila | Solo lo usa San Jorge y desde escritorio; atacar si lo piden |
 | Media | Listas que no tenían datos en la 265 | Opiniones, Reclamaciones, Links de pago, Compras, Páginas y Blog no tenían filas, así que no se revisó su detalle; en Categorías y Marcas el detector no encontró fila para hacer clic | Revisarlas con una tienda que tenga datos |
 
