@@ -523,13 +523,44 @@ onMounted(() => {
 
           <Column selection-mode="multiple" header-style="width: 3rem" @click.stop />
 
-          <Column field="order_code" header="Pedido">
+          <!-- Móvil: tarjeta por pedido junto al checkbox. Las demás columnas se
+               esconden bajo md (mismo patrón que OrdersListView). -->
+          <Column header="Pedidos" class="md:hidden">
+            <template #body="{ data }">
+              <div class="min-w-0 space-y-1">
+                <div class="flex items-start justify-between gap-2">
+                  <span class="font-medium text-secondary truncate">#{{ data.order_code }}</span>
+                  <Tag
+                    class="shrink-0"
+                    :value="data.dispatch_state.name"
+                    :severity="dispatchStateConfig(data.dispatch_state.id).severity"
+                    :icon="`pi ${dispatchStateConfig(data.dispatch_state.id).icon}`"
+                  />
+                </div>
+                <p class="text-sm font-medium text-gray-900 truncate">{{ data.customer_name }}</p>
+                <p v-if="data.delivery_address" class="text-xs text-gray-500 line-clamp-2">
+                  {{ data.delivery_address }}<template v-if="data.ubigeo"> · {{ data.ubigeo }}</template>
+                </p>
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-600">
+                  <span class="inline-flex items-center gap-1">
+                    <i :class="`pi ${deliveryTypeIcon(data.delivery_type)}`"></i>
+                    {{ data.service_type?.name || deliveryTypeLabel(data.delivery_type) }}
+                  </span>
+                  <span>{{ formatDate(sortedDate(data)) }}</span>
+                  <span v-if="data.delivery_date">Entrega {{ formatDate(data.delivery_date) }}</span>
+                  <span>{{ data.items_count }} {{ data.items_count === 1 ? 'ítem' : 'ítems' }}</span>
+                </div>
+              </div>
+            </template>
+          </Column>
+
+          <Column field="order_code" header="Pedido" class="hidden md:table-cell">
             <template #body="{ data }">
               <span class="font-medium text-secondary">#{{ data.order_code }}</span>
             </template>
           </Column>
 
-          <Column field="order_date" :header="dateColumnHeader">
+          <Column field="order_date" :header="dateColumnHeader" class="hidden md:table-cell">
             <template #body="{ data }">
               <div class="flex flex-col">
                 <span class="text-sm text-gray-700">{{ formatDate(sortedDate(data)) }}</span>
@@ -540,7 +571,7 @@ onMounted(() => {
             </template>
           </Column>
 
-          <Column field="customer_name" header="Cliente">
+          <Column field="customer_name" header="Cliente" class="hidden md:table-cell">
             <template #body="{ data }">
               <div class="flex flex-col">
                 <span class="font-medium text-gray-900">{{ data.customer_name }}</span>
@@ -551,19 +582,19 @@ onMounted(() => {
             </template>
           </Column>
 
-          <Column field="ubigeo" header="Ubicación">
+          <Column field="ubigeo" header="Ubicación" class="hidden md:table-cell">
             <template #body="{ data }">
               <span class="text-sm text-gray-700">{{ data.ubigeo || '-' }}</span>
             </template>
           </Column>
 
-          <Column field="delivery_date" header="F. entrega">
+          <Column field="delivery_date" header="F. entrega" class="hidden md:table-cell">
             <template #body="{ data }">
               <span class="text-sm text-gray-700">{{ data.delivery_date ? formatDate(data.delivery_date) : '-' }}</span>
             </template>
           </Column>
 
-          <Column field="delivery_type" header="Tipo" header-style="width: 6rem; text-align: center" body-style="text-align: center">
+          <Column field="delivery_type" header="Tipo" header-style="width: 6rem; text-align: center" body-style="text-align: center" class="hidden md:table-cell">
             <template #body="{ data }">
               <i
                 :class="`pi ${deliveryTypeIcon(data.delivery_type)}`"
@@ -577,13 +608,13 @@ onMounted(() => {
             </template>
           </Column>
 
-          <Column field="items_count" header="Items" header-style="width: 5rem; text-align: center" body-style="text-align: center">
+          <Column field="items_count" header="Items" header-style="width: 5rem; text-align: center" body-style="text-align: center" class="hidden md:table-cell">
             <template #body="{ data }">
               <span class="text-sm font-medium">{{ data.items_count }}</span>
             </template>
           </Column>
 
-          <Column field="dispatch_state" header="Estado">
+          <Column field="dispatch_state" header="Estado" class="hidden md:table-cell">
             <template #body="{ data }">
               <Tag
                 :value="data.dispatch_state.name"
@@ -593,7 +624,7 @@ onMounted(() => {
             </template>
           </Column>
 
-          <Column header-style="width: 4rem" body-style="text-align: center" @click.stop>
+          <Column header-style="width: 4rem" body-style="text-align: center" @click.stop class="hidden md:table-cell">
             <template #body="{ data }">
               <Button
                 icon="pi pi-eye"
@@ -674,3 +705,14 @@ onMounted(() => {
     </Dialog>
   </div>
 </template>
+
+<style scoped>
+/* Bajo md: columna del checkbox + columna-tarjeta, con layout fijo para que
+   la tarjeta tome el ancho disponible (el encabezado se queda: tiene el
+   "seleccionar todos"). */
+@media (max-width: 767px) {
+  :deep(.p-datatable-table) {
+    table-layout: fixed;
+  }
+}
+</style>

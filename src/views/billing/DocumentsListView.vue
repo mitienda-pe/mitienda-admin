@@ -114,7 +114,82 @@
           </div>
         </template>
 
-        <Column field="order_code" header="Origen" :sortable="true">
+        <!-- Móvil: una tarjeta por comprobante (mismo patrón que OrdersListView).
+             XML y CDR quedan en el detalle. -->
+        <Column header="" class="md:hidden">
+          <template #body="{ data }">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-2 min-w-0">
+                  <Tag
+                    :value="data.document_type"
+                    :severity="data.document_type === 'Factura' ? 'info' : 'success'"
+                  />
+                  <span class="font-mono font-medium truncate">{{ data.serie }}-{{ data.correlative }}</span>
+                </span>
+                <span class="font-semibold shrink-0">{{ currencySymbol }} {{ parseFloat(data.total).toFixed(2) }}</span>
+              </div>
+              <p class="text-sm text-gray-900 truncate">
+                {{ data.customer_name }}
+                <span v-if="data.customer_document" class="font-mono text-xs text-gray-500">· {{ data.customer_document }}</span>
+              </p>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs text-gray-500">
+                  {{ formatDate(data.emission_date) }} ·
+                  <router-link v-if="data.order_code" :to="`/orders/${data.id}`" class="text-primary font-medium">
+                    {{ data.order_code }}
+                  </router-link>
+                  <template v-else>Manual</template>
+                </span>
+                <div class="flex items-center shrink-0">
+                  <Button
+                    v-if="data.files?.pdf"
+                    icon="pi pi-file-pdf"
+                    severity="danger"
+                    text
+                    rounded
+                    size="small"
+                    aria-label="Descargar PDF"
+                    @click="downloadFile(data.files.pdf)"
+                  />
+                  <Button
+                    v-else-if="!data.files?.xml && data.provider_id === 1"
+                    icon="pi pi-file-pdf"
+                    severity="danger"
+                    text
+                    rounded
+                    size="small"
+                    aria-label="Recuperar PDF (sistema anterior)"
+                    :loading="legacyLoadingKey === `${data.id}-pdf`"
+                    @click="handleLegacyDownload(data, 'pdf')"
+                  />
+                  <Button
+                    v-if="data.customer_email"
+                    icon="pi pi-envelope"
+                    severity="info"
+                    text
+                    rounded
+                    size="small"
+                    :aria-label="`Enviar por email a ${data.customer_email}`"
+                    :loading="sendingEmailKey === emailKey(data)"
+                    @click="handleSendEmail(data)"
+                  />
+                  <Button
+                    icon="pi pi-eye"
+                    severity="info"
+                    text
+                    rounded
+                    size="small"
+                    aria-label="Ver detalle"
+                    @click="viewDetail(data)"
+                  />
+                </div>
+              </div>
+            </div>
+          </template>
+        </Column>
+
+        <Column field="order_code" header="Origen" :sortable="true" class="hidden md:table-cell">
           <template #body="{ data }">
             <template v-if="data.order_code">
               <router-link
@@ -130,7 +205,7 @@
           </template>
         </Column>
 
-        <Column field="document_type" header="Tipo" :sortable="true">
+        <Column field="document_type" header="Tipo" :sortable="true" class="hidden md:table-cell">
           <template #body="{ data }">
             <Tag
               :value="data.document_type"
@@ -139,39 +214,39 @@
           </template>
         </Column>
 
-        <Column field="serie" header="Serie" :sortable="true">
+        <Column field="serie" header="Serie" :sortable="true" class="hidden md:table-cell">
           <template #body="{ data }">
             <span class="font-mono font-medium">{{ data.serie }}</span>
           </template>
         </Column>
 
-        <Column field="correlative" header="Correlativo" :sortable="true">
+        <Column field="correlative" header="Correlativo" :sortable="true" class="hidden md:table-cell">
           <template #body="{ data }">
             <span class="font-mono font-medium">{{ data.correlative }}</span>
           </template>
         </Column>
 
-        <Column field="customer_name" header="Cliente" :sortable="true" />
+        <Column field="customer_name" header="Cliente" :sortable="true" class="hidden md:table-cell" />
 
-        <Column field="customer_document" header="Documento" :sortable="true">
+        <Column field="customer_document" header="Documento" :sortable="true" class="hidden md:table-cell">
           <template #body="{ data }">
             <span class="font-mono text-sm">{{ data.customer_document }}</span>
           </template>
         </Column>
 
-        <Column field="total" header="Total" :sortable="true">
+        <Column field="total" header="Total" :sortable="true" class="hidden md:table-cell">
           <template #body="{ data }">
             <span class="font-medium">{{ currencySymbol }} {{ parseFloat(data.total).toFixed(2) }}</span>
           </template>
         </Column>
 
-        <Column field="emission_date" header="Fecha" :sortable="true">
+        <Column field="emission_date" header="Fecha" :sortable="true" class="hidden md:table-cell">
           <template #body="{ data }">
             {{ formatDate(data.emission_date) }}
           </template>
         </Column>
 
-        <Column header="Archivos">
+        <Column header="Archivos" class="hidden md:table-cell">
           <template #body="{ data }">
             <div class="flex gap-2 items-center">
               <Button
@@ -223,7 +298,7 @@
           </template>
         </Column>
 
-        <Column header="CDR" :sortable="false">
+        <Column header="CDR" :sortable="false" class="hidden md:table-cell">
           <template #body="{ data }">
             <Button
               v-if="data.files?.cdr"
@@ -239,7 +314,7 @@
           </template>
         </Column>
 
-        <Column header="Acciones">
+        <Column header="Acciones" class="hidden md:table-cell">
           <template #body="{ data }">
             <div class="flex gap-2">
               <Button
@@ -450,3 +525,18 @@ const handleSendEmail = async (document: any) => {
   }
 }
 </script>
+
+<style scoped>
+/* Bajo md la tabla muestra solo la columna-tarjeta: sin encabezado, y con
+   layout fijo para que la tarjeta tome el ancho disponible (en auto, un texto
+   con truncate ensancha la celda a su largo completo y la tarjeta se corta). */
+@media (max-width: 767px) {
+  :deep(.p-datatable-thead) {
+    display: none;
+  }
+
+  :deep(.p-datatable-table) {
+    table-layout: fixed;
+  }
+}
+</style>

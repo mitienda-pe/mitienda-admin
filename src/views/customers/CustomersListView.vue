@@ -289,7 +289,34 @@ const totalCustomers = computed(() => customersStore.pagination.total)
         stripedRows
         removableSort
       >
-        <Column field="name" header="Cliente" sortable style="min-width: 200px">
+        <!-- Móvil: una tarjeta por cliente (mismo patrón que OrdersListView) -->
+        <Column header="" class="md:hidden">
+          <template #body="{ data }">
+            <div class="flex items-start gap-3">
+              <div class="w-9 h-9 bg-gradient-to-br from-primary to-primary-600 rounded-full flex items-center justify-center text-white font-semibold text-sm flex-shrink-0">
+                {{ data.name.charAt(0).toUpperCase() }}
+              </div>
+              <div class="min-w-0 flex-1 space-y-0.5">
+                <div class="flex items-baseline justify-between gap-2">
+                  <p class="font-semibold text-gray-900 truncate">{{ data.name }}</p>
+                  <span class="text-xs text-gray-600 shrink-0">
+                    {{ data.total_orders || 0 }} {{ (data.total_orders || 0) === 1 ? 'pedido' : 'pedidos' }}
+                  </span>
+                </div>
+                <p v-if="data.email" class="text-sm text-gray-500 truncate">{{ data.email }}</p>
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-600">
+                  <span v-if="data.document_number" class="font-mono">{{ data.document_number }}</span>
+                  <span v-if="data.phone">{{ data.phone }}</span>
+                  <span v-if="data.last_order_date">Última compra {{ formatDate(data.last_order_date) }}</span>
+                  <Tag v-if="data.blocked" value="Bloqueado" severity="danger" class="text-xs" />
+                  <Tag v-else-if="data.verified" value="Verificado" severity="success" class="text-xs" />
+                </div>
+              </div>
+            </div>
+          </template>
+        </Column>
+
+        <Column field="name" header="Cliente" sortable style="min-width: 200px" class="hidden md:table-cell">
           <template #body="{ data }">
             <div class="flex items-center gap-3">
               <div class="w-10 h-10 bg-gradient-to-br from-primary to-primary-600 rounded-full flex items-center justify-center text-white font-semibold text-sm flex-shrink-0">
@@ -303,25 +330,25 @@ const totalCustomers = computed(() => customersStore.pagination.total)
           </template>
         </Column>
 
-        <Column field="document_number" header="Documento" style="width: 140px">
+        <Column field="document_number" header="Documento" style="width: 140px" class="hidden md:table-cell">
           <template #body="{ data }">
             <span class="font-mono text-sm">{{ data.document_number || '-' }}</span>
           </template>
         </Column>
 
-        <Column field="phone" header="Teléfono" style="width: 130px">
+        <Column field="phone" header="Teléfono" style="width: 130px" class="hidden md:table-cell">
           <template #body="{ data }">
             <span class="text-sm">{{ data.phone || '-' }}</span>
           </template>
         </Column>
 
-        <Column field="total_orders" header="Pedidos" sortable style="width: 100px">
+        <Column field="total_orders" header="Pedidos" sortable style="width: 100px" class="hidden md:table-cell">
           <template #body="{ data }">
             <span class="font-semibold text-gray-900">{{ data.total_orders || 0 }}</span>
           </template>
         </Column>
 
-        <Column field="last_order_date" header="Última Compra" sortable style="width: 140px">
+        <Column field="last_order_date" header="Última Compra" sortable style="width: 140px" class="hidden md:table-cell">
           <template #body="{ data }">
             <span class="text-sm text-gray-600">
               {{ data.last_order_date ? formatDate(data.last_order_date) : '-' }}
@@ -329,7 +356,7 @@ const totalCustomers = computed(() => customersStore.pagination.total)
           </template>
         </Column>
 
-        <Column field="verified" header="Estado" style="width: 120px">
+        <Column field="verified" header="Estado" style="width: 120px" class="hidden md:table-cell">
           <template #body="{ data }">
             <div class="flex gap-1">
               <Tag
@@ -354,7 +381,7 @@ const totalCustomers = computed(() => customersStore.pagination.total)
           </template>
         </Column>
 
-        <Column style="width: 60px">
+        <Column style="width: 60px" class="hidden md:table-cell">
           <template #body>
             <i class="pi pi-chevron-right text-gray-400"></i>
           </template>
@@ -448,3 +475,18 @@ const totalCustomers = computed(() => customersStore.pagination.total)
     <BenefitSlot class="mt-6" placement="customers" />
   </div>
 </template>
+
+<style scoped>
+/* Bajo md la tabla muestra solo la columna-tarjeta: sin encabezado, y con
+   layout fijo para que la tarjeta tome el ancho disponible (en auto, un texto
+   con truncate ensancha la celda a su largo completo y la tarjeta se corta). */
+@media (max-width: 767px) {
+  :deep(.p-datatable-thead) {
+    display: none;
+  }
+
+  :deep(.p-datatable-table) {
+    table-layout: fixed;
+  }
+}
+</style>

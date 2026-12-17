@@ -580,10 +580,16 @@ const billingType = (order: Order) => {
 </template>
 
 <style scoped>
-/* Bajo md la tabla muestra solo la columna-tarjeta: sin encabezado. */
+/* Bajo md la tabla muestra solo la columna-tarjeta: sin encabezado, y con
+   layout fijo para que la tarjeta tome el ancho disponible (en auto, un texto
+   con truncate ensancha la celda a su largo completo y la tarjeta se corta). */
 @media (max-width: 767px) {
   :deep(.p-datatable-thead) {
     display: none;
+  }
+
+  :deep(.p-datatable-table) {
+    table-layout: fixed;
   }
 }
 
