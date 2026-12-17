@@ -42,6 +42,14 @@ interface EditForm {
   areas: EditArea[]
 }
 
+// Claves de `routine-icons.ts` en el storefront: agregar una acá exige dibujarla allá.
+const AREA_ICONS = [
+  { value: '', label: 'Sin ícono' },
+  { value: 'rostro', label: 'Rostro' },
+  { value: 'cuerpo', label: 'Cuerpo' },
+  { value: 'suplementos', label: 'Suplementos' },
+]
+
 let keySeq = 1
 const nextKey = () => keySeq++
 
@@ -168,9 +176,9 @@ function applyAltearPreset() {
     steps.map(([nombre, subtitulo]) => ({ key: nextKey(), nombre, subtitulo, productos: [] }))
 
   form.areas = [
-    { key: nextKey(), nombre: 'Rostro', subtitulo: 'Cuidado facial día y noche', icono: '', pasos: mk(facialSteps) },
-    { key: nextKey(), nombre: 'Cuerpo', subtitulo: 'Higiene, hidratación y tratamiento corporal', icono: '', pasos: mk(bodySteps) },
-    { key: nextKey(), nombre: 'Suplementos dietéticos', subtitulo: 'Complementa tu rutina desde adentro', icono: '', pasos: mk(suppSteps) },
+    { key: nextKey(), nombre: 'Rostro', subtitulo: 'Cuidado facial día y noche', icono: 'rostro', pasos: mk(facialSteps) },
+    { key: nextKey(), nombre: 'Cuerpo', subtitulo: 'Higiene, hidratación y tratamiento corporal', icono: 'cuerpo', pasos: mk(bodySteps) },
+    { key: nextKey(), nombre: 'Suplementos dietéticos', subtitulo: 'Complementa tu rutina desde adentro', icono: 'suplementos', pasos: mk(suppSteps) },
   ]
 }
 
@@ -391,7 +399,7 @@ onMounted(loadList)
       </div>
 
       <div v-for="(area, ai) in form.areas" :key="area.key" class="rounded border border-gray-200 p-4">
-        <div class="mb-3 grid grid-cols-1 gap-3 md:grid-cols-2">
+        <div class="mb-3 grid grid-cols-1 gap-3 md:grid-cols-3">
           <label class="block">
             <span class="mb-1 block text-xs font-medium text-gray-500">Área</span>
             <input v-model="area.nombre" type="text" placeholder="Ej. Rostro" class="w-full rounded border border-gray-300 px-3 py-2 text-sm focus:border-primary focus:outline-none" />
@@ -399,6 +407,12 @@ onMounted(loadList)
           <label class="block">
             <span class="mb-1 block text-xs font-medium text-gray-500">Subtítulo</span>
             <input v-model="area.subtitulo" type="text" placeholder="Ej. Cuidado facial día y noche" class="w-full rounded border border-gray-300 px-3 py-2 text-sm focus:border-primary focus:outline-none" />
+          </label>
+          <label class="block">
+            <span class="mb-1 block text-xs font-medium text-gray-500">Ícono</span>
+            <select v-model="area.icono" class="w-full rounded border border-gray-300 bg-white px-3 py-2 text-sm focus:border-primary focus:outline-none">
+              <option v-for="icon in AREA_ICONS" :key="icon.value" :value="icon.value">{{ icon.label }}</option>
+            </select>
           </label>
         </div>
         <div class="mb-3 flex items-center gap-3 text-xs">
