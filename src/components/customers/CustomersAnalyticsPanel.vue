@@ -6,7 +6,7 @@
   </div>
   <div v-else-if="analytics" class="space-y-4">
     <!-- Fila 1: segmentos de la cartera -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
       <MetricsCard
         title="Clientes totales"
         :value="String(analytics.scorecards.total_customers)"
@@ -37,7 +37,7 @@
     </div>
 
     <!-- Fila 2: valor y volumen -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
       <MetricsCard
         title="Sin compras"
         :value="String(analytics.scorecards.customers_without_orders)"

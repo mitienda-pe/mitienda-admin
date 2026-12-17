@@ -1,18 +1,18 @@
 <template>
   <Card class="shadow-sm hover:shadow-md transition-shadow">
     <template #content>
-      <div class="flex items-start justify-between">
-        <div class="flex-1">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex-1 min-w-0">
           <p class="text-sm text-secondary-500 mb-1">{{ title }}</p>
-          <h3 class="text-2xl font-bold text-secondary mb-2">{{ value }}</h3>
+          <h3 class="text-xl sm:text-2xl font-bold text-secondary mb-2 break-words">{{ value }}</h3>
           <div v-if="change" class="flex items-center gap-1" :class="changeColorClass">
             <i :class="['pi text-xs', changeIcon]"></i>
             <span class="text-sm font-medium">{{ changeText }}</span>
           </div>
           <p v-if="subtitle" class="text-xs text-secondary-400 mt-1">{{ subtitle }}</p>
         </div>
-        <div v-if="icon" class="w-12 h-12 rounded-lg flex items-center justify-center" :class="iconBgClass">
-          <i :class="['pi text-xl', icon, iconColorClass]"></i>
+        <div v-if="icon" class="w-9 h-9 sm:w-12 sm:h-12 shrink-0 rounded-lg flex items-center justify-center" :class="iconBgClass">
+          <i :class="['pi text-base sm:text-xl', icon, iconColorClass]"></i>
         </div>
       </div>
     </template>

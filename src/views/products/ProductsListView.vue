@@ -3,7 +3,7 @@
     <!-- Header -->
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
       <h1 class="text-3xl font-bold text-secondary">Productos</h1>
-      <div class="flex items-center gap-4">
+      <div class="flex flex-wrap items-center gap-2 sm:gap-4">
         <span class="text-sm text-secondary-500">
           {{ productsStore.pagination.total }} productos
         </span>
