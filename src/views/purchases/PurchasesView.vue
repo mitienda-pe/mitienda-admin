@@ -770,7 +770,7 @@ onMounted(async () => {
           label="Nombre o razón social"
           required
         />
-        <div class="grid grid-cols-3 gap-2">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
           <div>
             <label class="block text-xs font-medium text-gray-600 mb-1">Documento</label>
             <Dropdown
@@ -779,7 +779,7 @@ onMounted(async () => {
               class="w-full"
             />
           </div>
-          <div class="col-span-2">
+          <div class="sm:col-span-2">
             <AppInput
               v-model="sNumero"
               label="Número (opcional)"

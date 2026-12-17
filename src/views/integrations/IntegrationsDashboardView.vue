@@ -476,7 +476,7 @@ function refreshAll() {
       <template v-else-if="selectedEvent">
         <div class="space-y-4">
           <!-- Meta -->
-          <div class="grid grid-cols-2 gap-4 text-sm">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
             <div>
               <span class="text-gray-500">Tipo:</span>
               <span class="ml-2 font-mono">{{ selectedEvent.event_type }}</span>
