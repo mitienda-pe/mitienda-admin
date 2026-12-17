@@ -3,6 +3,12 @@
 Generado con `scripts/changelog.sh` desde los conventional commits.
 No editar a mano: los cambios se pierden en la siguiente regeneracion.
 
+## [v2.102.7] - 2026-12-17
+
+### Novedades
+
+- **rutinas:** cada área de la rutina puede elegir su ícono ([`00615a6`](https://github.com/mitienda-pe/mitienda-admin/commit/00615a683515385bba4f9ea496d2a2817983d242))
+
 ## [v2.102.6] - 2026-12-17
 
 ### Novedades
