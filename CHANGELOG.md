@@ -3,6 +3,12 @@
 Generado con `scripts/changelog.sh` desde los conventional commits.
 No editar a mano: los cambios se pierden en la siguiente regeneracion.
 
+## [v2.102.6] - 2026-12-17
+
+### Novedades
+
+- **responsive:** Opiniones y Reclamaciones como tarjetas en el celular ([`d2e8423`](https://github.com/mitienda-pe/mitienda-admin/commit/d2e8423cd4f523263098e49942f422a1220af781))
+
 ## [v2.102.5] - 2026-12-17
 
 ### Novedades
