@@ -617,6 +617,10 @@ body {
 
 .p-selectbutton {
   display: inline-flex;
+  /* Si las opciones no caben (móvil), scroll horizontal en vez de desbordar */
+  max-width: 100%;
+  overflow-x: auto;
+  white-space: nowrap;
 }
 
 .p-selectbutton .p-button {
@@ -931,4 +935,110 @@ iframe.ql-video {
   height: auto;
   margin: 1em 0;
   border: 0;
+}
+/* ============================================
+   Responsivo (mobile first) — reglas globales
+   ============================================
+   Muchos <Dialog> fijan `width: 600px` inline sin `breakpoints`. El
+   `max-width` gana al ancho inline, así que en pantallas angostas el
+   diálogo se ajusta al viewport en vez de desbordarlo. Lo mismo para
+   el Toast (25rem fijo en el tema) y los menús popup. */
+.p-dialog {
+  max-width: calc(100vw - 1rem);
+}
+
+.p-toast {
+  max-width: calc(100vw - 2rem);
+}
+
+.p-sidebar-left,
+.p-sidebar-right {
+  max-width: 100vw;
+}
+
+.p-menu.p-menu-overlay,
+.p-overlaypanel,
+.p-dropdown-panel,
+.p-multiselect-panel,
+.p-autocomplete-panel {
+  max-width: calc(100vw - 1rem);
+}
+
+/* Paginador: que los controles bajen de línea en vez de desbordar */
+.p-paginator {
+  flex-wrap: wrap;
+  row-gap: 0.5rem;
+}
+
+/* Footer de diálogo: los botones bajan de línea si no caben */
+.p-dialog .p-dialog-footer {
+  flex-wrap: wrap;
+}
+
+/* En móvil todo un poco más compacto: bajar la raíz achica en proporción el
+   texto, paddings y márgenes en rem (Tailwind y PrimeVue). Los campos se
+   quedan en 16px: con menos, Safari de iOS hace zoom al enfocarlos. */
+@media (max-width: 639px) {
+  html {
+    font-size: 14px;
+  }
+
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  select,
+  textarea,
+  .p-inputtext,
+  .p-dropdown-label,
+  .ql-editor {
+    font-size: 16px;
+  }
+
+  /* Título de página: las vistas mezclan text-2xl y text-3xl; en móvil
+     ambos quedan en el mismo tamaño moderado. */
+  main h1.text-2xl,
+  main h1.text-3xl {
+    font-size: 1.5rem;
+    line-height: 1.25;
+  }
+}
+
+@media (max-width: 639px) {
+  .p-dialog .p-dialog-header,
+  .p-dialog .p-dialog-content,
+  .p-dialog .p-dialog-footer {
+    padding: 1rem;
+  }
+
+  .p-dialog .p-dialog-footer {
+    gap: 0.5rem;
+  }
+
+  .p-card .p-card-title {
+    padding: 1rem 1rem 0 1rem;
+  }
+
+  .p-card .p-card-content,
+  .p-card:has(.p-card-content:first-child) .p-card-content {
+    padding: 1rem;
+  }
+
+  .p-tabview .p-tabview-nav li .p-tabview-nav-link {
+    padding: 0.75rem 1rem;
+  }
+
+  .p-datatable .p-datatable-thead > tr > th {
+    padding: 0.625rem 0.75rem;
+  }
+
+  .p-datatable .p-datatable-tbody > tr > td {
+    padding: 0.625rem 0.75rem;
+  }
+
+  .p-datatable .p-paginator {
+    padding: 0.5rem;
+  }
+
+  .p-paginator .p-paginator-first,
+  .p-paginator .p-paginator-last {
+    display: none;
+  }
 }

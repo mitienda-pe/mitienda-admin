@@ -8,21 +8,21 @@
       data-tour="header"
       class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-40"
     >
-      <div class="px-4 py-3 flex items-center justify-between">
+      <div class="px-3 sm:px-4 py-3 flex items-center justify-between gap-2">
         <!-- Logo y menú móvil -->
-        <div class="flex items-center gap-4">
+        <div class="flex items-center gap-2 sm:gap-4 min-w-0">
           <Button
             icon="pi pi-bars"
-            class="lg:hidden"
+            class="xl:hidden"
             text
             aria-label="Abrir menú de navegación"
             @click="sidebarVisible = true"
           />
-          <img :src="brand.logo" :alt="brand.name" class="h-8" />
+          <img :src="brand.logo" :alt="brand.name" class="h-7 sm:h-8 shrink-0" />
         </div>
 
         <!-- Tienda actual y usuario -->
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2 sm:gap-3 min-w-0">
           <!-- Pastilla de impersonación (super-admin) -->
           <ImpersonationPill
             :show="adminStore.isImpersonating"
@@ -32,22 +32,22 @@
           />
 
           <!-- Tienda seleccionada -->
-          <div v-if="authStore.selectedStore" class="hidden md:flex items-center gap-2">
+          <div v-if="authStore.selectedStore" class="hidden md:flex items-center gap-2 min-w-0">
             <i class="pi pi-shop text-secondary-400"></i>
             <a
               v-if="authStore.selectedStore.url"
               :href="authStore.selectedStore.url"
               target="_blank"
               rel="noopener noreferrer"
-              class="text-sm font-medium text-gray-900 hover:text-primary transition-colors inline-flex items-center gap-1"
+              class="text-sm font-medium text-gray-900 hover:text-primary transition-colors inline-flex items-center gap-1 min-w-0"
               v-tooltip.bottom="'Abrir tienda en una nueva pestaña'"
             >
-              {{ authStore.selectedStore.name }}
-              <i class="pi pi-external-link text-xs"></i>
+              <span class="truncate max-w-[12rem] lg:max-w-[20rem]">{{ authStore.selectedStore.name }}</span>
+              <i class="pi pi-external-link text-xs shrink-0"></i>
             </a>
-            <span v-else class="text-sm font-medium">{{ authStore.selectedStore.name }}</span>
+            <span v-else class="text-sm font-medium truncate max-w-[12rem] lg:max-w-[20rem]">{{ authStore.selectedStore.name }}</span>
             <span
-              class="text-xs font-mono text-gray-500 bg-gray-100 px-1.5 py-0.5 rounded"
+              class="text-xs font-mono text-gray-500 bg-gray-100 px-1.5 py-0.5 rounded shrink-0"
               v-tooltip.bottom="'ID de tienda (útil para soporte)'"
             >
               #{{ authStore.selectedStore.id }}
@@ -55,10 +55,13 @@
           </div>
 
           <!-- Usuario -->
+          <!-- En móvil solo el ícono: el nombre completo empujaba el header -->
           <Button
             :label="authStore.user?.name"
             icon="pi pi-user"
             text
+            class="shrink-0 max-w-[16rem] [&_.p-button-label]:hidden sm:[&_.p-button-label]:block [&_.p-button-label]:truncate"
+            :aria-label="authStore.user?.name || 'Menú de usuario'"
             @click="toggleUserMenu"
           />
           <Menu ref="userMenu" :model="userMenuItems" popup />
@@ -70,7 +73,7 @@
       <!-- Sidebar Desktop -->
       <aside
         data-tour="sidebar"
-        class="hidden lg:block w-64 bg-white border-r border-gray-200 sticky top-[60px] h-[calc(100vh-60px)] overflow-y-auto flex flex-col"
+        class="hidden xl:block w-64 bg-white border-r border-gray-200 sticky top-[60px] h-[calc(100vh-60px)] overflow-y-auto flex flex-col"
         role="navigation"
         aria-label="Navegación principal"
       >
@@ -568,7 +571,7 @@
       </aside>
 
       <!-- Sidebar Mobile -->
-      <Sidebar v-model:visible="sidebarVisible" class="w-80">
+      <Sidebar v-model:visible="sidebarVisible" class="w-80 max-w-[85vw]">
         <template #header>
           <div class="flex items-center gap-2">
             <img :src="brand.logo" :alt="brand.name" class="h-8" />
@@ -576,7 +579,55 @@
         </template>
 
         <nav @click.capture="handleNavClick">
-          <ul class="space-y-1">
+          <!-- SuperAdmin SIN impersonación (igual que en escritorio) -->
+          <ul v-if="isSuperAdminWithoutImpersonation" class="space-y-1">
+            <li>
+              <router-link
+                to="/admin/stores"
+                class="flex items-center gap-3 px-4 py-3 rounded-lg text-purple-600 hover:bg-purple-50 hover:text-purple-700 transition-colors font-medium"
+                active-class="bg-purple-50 text-purple-700"
+                @click="sidebarVisible = false"
+              >
+                <i class="pi pi-shield"></i>
+                <span>Gestión de Tiendas</span>
+              </router-link>
+            </li>
+
+            <li v-if="authStore.isStaff">
+              <router-link
+                to="/admin/s3-migration"
+                class="flex items-center gap-3 px-4 py-3 rounded-lg text-primary hover:bg-primary/5 hover:text-primary transition-colors font-medium"
+                active-class="bg-primary/5 text-primary"
+                @click="sidebarVisible = false"
+              >
+                <i class="pi pi-cloud-upload"></i>
+                <span>Migración S3 → Cloudflare</span>
+              </router-link>
+            </li>
+
+            <li>
+              <router-link
+                to="/debug/superadmin"
+                class="flex items-center gap-3 px-4 py-3 rounded-lg text-gray-600 hover:bg-gray-50 transition-colors"
+                active-class="bg-gray-50 text-gray-900 font-medium"
+                @click="sidebarVisible = false"
+              >
+                <i class="pi pi-wrench"></i>
+                <span>Debug</span>
+              </router-link>
+            </li>
+
+            <li class="pt-4">
+              <div class="px-4 py-2 text-xs text-gray-500 uppercase font-semibold">
+                Modo Super-Admin
+              </div>
+              <div class="px-4 py-2 text-sm text-gray-600">
+                Selecciona una tienda para acceder a sus opciones
+              </div>
+            </li>
+          </ul>
+
+          <ul v-else class="space-y-1">
             <!-- Items simples -->
             <li v-for="item in simpleMenuItems" :key="item.to">
               <router-link
@@ -1012,11 +1063,31 @@
             </li>
           </ul>
         </nav>
+        <!-- Volver a Administración (solo si está impersonando) -->
+        <div v-if="adminStore.isImpersonating" class="border-t border-gray-200 mt-4 pt-4">
+          <button
+            @click="handleExitImpersonation"
+            class="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-purple-600 hover:bg-purple-50 hover:text-purple-700 transition-colors font-medium"
+          >
+            <i class="pi pi-arrow-left"></i>
+            <span>Volver a Admin</span>
+          </button>
+        </div>
         <BenefitSlot class="mt-4" placement="sidebar" @click="sidebarVisible = false" />
+        <button
+          type="button"
+          class="w-full mt-4 px-4 py-2 text-left text-[11px] text-gray-400 border-t border-gray-100 hover:text-primary transition-colors"
+          title="Ver novedades"
+          @click="changelogVisible = true; sidebarVisible = false"
+        >
+          v{{ appVersion }}
+        </button>
       </Sidebar>
 
       <!-- Main Content -->
-      <main data-tour="main-content" class="flex-1 p-4 lg:p-6">
+      <!-- min-w-0: sin esto, una tabla ancha estira el flex item y la página
+           entera se desborda en vez de que la tabla haga scroll propio -->
+      <main data-tour="main-content" class="flex-1 min-w-0 p-3 sm:p-4 lg:p-6">
         <router-view />
       </main>
     </div>
