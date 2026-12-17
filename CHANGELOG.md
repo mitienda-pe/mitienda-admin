@@ -3,6 +3,20 @@
 Generado con `scripts/changelog.sh` desde los conventional commits.
 No editar a mano: los cambios se pierden en la siguiente regeneracion.
 
+## [v2.102.3] - 2026-12-16
+
+### Novedades
+
+- **apariencia:** selector "Ficha en móvil" en preferencias del catálogo ([`9fe93d6`](https://github.com/mitienda-pe/mitienda-admin/commit/9fe93d64626b65bd6119d0a2a0e63bb1f757c4ca))
+
+### Correcciones
+
+- **responsive:** Productos y Clientes más cómodos en móvil ([`0995eab`](https://github.com/mitienda-pe/mitienda-admin/commit/0995eabbc84fd60f740c8645904054a770a87e09))
+- **responsive:** formularios, encabezados y detalles se adaptan a móvil ([`49a9a36`](https://github.com/mitienda-pe/mitienda-admin/commit/49a9a3604356869eac8da6b73b9583888cb702e6))
+- **responsive:** layout y reglas globales para móvil y laptops chicas ([`3f1a344`](https://github.com/mitienda-pe/mitienda-admin/commit/3f1a344b01bfcca423c462e66b9325cc8eb8b52c))
+- **facturacion:** el interruptor de emisión automática de Facturación MiTienda queda a la vista ([`a65bd94`](https://github.com/mitienda-pe/mitienda-admin/commit/a65bd9446e17a5041b33a450c6369b411cecd3b4))
+- **pedidos:** 'Ver Comprobante' abre el comprobante de la orden, no el id del proveedor ([`4772ab1`](https://github.com/mitienda-pe/mitienda-admin/commit/4772ab144e9c36401e68d45262207af8adb888a5))
+
 ## [v2.102.2] - 2026-12-15
 
 ### Novedades
