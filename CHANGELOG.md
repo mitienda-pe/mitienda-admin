@@ -3,6 +3,19 @@
 Generado con `scripts/changelog.sh` desde los conventional commits.
 No editar a mano: los cambios se pierden en la siguiente regeneracion.
 
+## [v2.102.4] - 2026-12-16
+
+### Novedades
+
+- **responsive:** Despacho, Clientes y Comprobantes como tarjetas en el celular ([`90e12de`](https://github.com/mitienda-pe/mitienda-admin/commit/90e12deec9bfa39e45173cfd4970bed21c04d7e9))
+- **pedidos:** el listado se ve como tarjetas en el celular ([`7e82039`](https://github.com/mitienda-pe/mitienda-admin/commit/7e820392de0f0e6965ff10c185a472d631979e3c))
+
+### Correcciones
+
+- **responsive:** Precios y Stock dejan el campo editable a la vista en el celular ([`1707edd`](https://github.com/mitienda-pe/mitienda-admin/commit/1707edda5c9a794195b241dfc31782abeb963a41))
+- **responsive:** "Reindexar" solo ícono en móvil y el corte de "celular" documentado ([`deff780`](https://github.com/mitienda-pe/mitienda-admin/commit/deff780443698751672d845160db369d0e02243b))
+- **responsive:** el contenido de los diálogos se apila en móvil ([`6555787`](https://github.com/mitienda-pe/mitienda-admin/commit/6555787f4ba0d921736d09b4bd6cb6e6e8f40d6d))
+
 ## [v2.102.3] - 2026-12-16
 
 ### Novedades
