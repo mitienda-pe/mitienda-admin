@@ -1001,6 +1001,16 @@ iframe.ql-video {
   }
 }
 
+/* Laptops y tablets: con la barra lateral, las tablas de 7-8 columnas se
+   pasaban por unos pocos px. Menos padding horizontal en las celdas. */
+@media (max-width: 1535px) {
+  .p-datatable .p-datatable-thead > tr > th,
+  .p-datatable .p-datatable-tbody > tr > td {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+}
+
 @media (max-width: 639px) {
   .p-dialog .p-dialog-header,
   .p-dialog .p-dialog-content,

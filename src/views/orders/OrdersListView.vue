@@ -374,8 +374,73 @@ const billingType = (order: Order) => {
           </div>
         </template>
 
+        <!-- Móvil: una tarjeta por pedido en una sola columna. Va dentro del mismo
+             DataTable para conservar paginación, orden y clic en la fila; bajo md
+             se esconden las demás columnas y el encabezado (ver <style>). -->
+        <Column header="" class="md:hidden">
+          <template #body="{ data }">
+            <div class="flex items-start gap-3">
+              <div v-if="isAttendableService(data)" class="pt-0.5" @click.stop>
+                <Checkbox
+                  :model-value="selectedIds.has(data.id)"
+                  binary
+                  :aria-label="`Seleccionar pedido ${data.order_number}`"
+                  @update:model-value="toggleSelected(data.id)"
+                />
+              </div>
+              <div class="min-w-0 flex-1 space-y-1.5">
+                <div class="flex items-baseline justify-between gap-2">
+                  <span class="inline-flex items-center gap-2 min-w-0">
+                    <span
+                      v-if="data.viewed === false"
+                      class="w-2 h-2 rounded-full bg-primary shrink-0"
+                      aria-label="No visto"
+                    ></span>
+                    <span class="font-medium text-secondary truncate">#{{ data.order_number }}</span>
+                  </span>
+                  <span class="font-semibold text-secondary shrink-0">{{ formatCurrency(data.total) }}</span>
+                </div>
+                <div class="flex items-baseline justify-between gap-2 text-sm">
+                  <span class="text-gray-900 truncate">{{ customerDisplay(data).primary }}</span>
+                  <span class="text-xs text-gray-500 shrink-0">{{ formatDateTime(data.created_at) }}</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <Tag
+                    :value="statusConfig(data.status).label"
+                    :severity="statusConfig(data.status).severity"
+                    :icon="`pi ${statusConfig(data.status).icon}`"
+                  />
+                  <Tag
+                    v-if="showDispatchColumn && data.dispatch_state?.name"
+                    :value="data.dispatch_state.name"
+                    :severity="dispatchSeverity(data.dispatch_state.id)"
+                  />
+                  <Tag
+                    v-if="showSyncColumn && data.sync"
+                    :value="data.sync.status_label"
+                    :severity="syncSeverity(data.sync.status)"
+                    :icon="syncIcon(data.sync.status)"
+                  />
+                  <Tag
+                    v-if="data.billing_document?.status === 1"
+                    :value="billingNumber(data) ? `${billingType(data)} ${billingNumber(data)}` : 'Facturado'"
+                    severity="success"
+                    icon="pi pi-check-circle"
+                  />
+                  <span
+                    v-if="data.partial_payment && data.partial_payment.balance > 0"
+                    class="text-xs text-gray-600"
+                  >
+                    Debe {{ formatCurrency(data.partial_payment.balance) }}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </template>
+        </Column>
+
         <!-- Selección: solo para pedidos de servicios por atender -->
-        <Column v-if="attendableOrders.length > 0" header="" style="width: 3rem">
+        <Column v-if="attendableOrders.length > 0" header="" style="width: 3rem" class="hidden md:table-cell">
           <template #body="{ data }">
             <div v-if="isAttendableService(data)" @click.stop>
               <Checkbox
@@ -388,7 +453,7 @@ const billingType = (order: Order) => {
           </template>
         </Column>
 
-        <Column field="code" header="Pedido" :sortable="true">
+        <Column field="code" header="Pedido" :sortable="true" class="hidden md:table-cell">
           <template #body="{ data }">
             <span class="inline-flex items-center gap-2">
               <span
@@ -401,13 +466,13 @@ const billingType = (order: Order) => {
           </template>
         </Column>
 
-        <Column field="date" header="Fecha" :sortable="true">
+        <Column field="date" header="Fecha" :sortable="true" class="hidden md:table-cell">
           <template #body="{ data }">
             <span class="text-sm text-gray-700">{{ formatDateTime(data.created_at) }}</span>
           </template>
         </Column>
 
-        <Column field="customer" header="Cliente" :sortable="true">
+        <Column field="customer" header="Cliente" :sortable="true" class="hidden md:table-cell">
           <template #body="{ data }">
             <div class="flex flex-col">
               <span class="font-medium text-gray-900">{{ customerDisplay(data).primary }}</span>
@@ -418,7 +483,7 @@ const billingType = (order: Order) => {
           </template>
         </Column>
 
-        <Column field="status" header="Pago" :sortable="true">
+        <Column field="status" header="Pago" :sortable="true" class="hidden md:table-cell">
           <template #body="{ data }">
             <div class="flex flex-col items-start gap-1">
               <Tag
@@ -439,7 +504,7 @@ const billingType = (order: Order) => {
 
         <!-- Estado de despacho: se factura cuando el pedido figura entregado, así
              que verlo acá evita entrar orden por orden o cruzar contra Despacho. -->
-        <Column v-if="showDispatchColumn" field="dispatch_state" header="Despacho">
+        <Column v-if="showDispatchColumn" field="dispatch_state" header="Despacho" class="hidden md:table-cell">
           <template #body="{ data }">
             <Tag
               v-if="data.dispatch_state?.name"
@@ -453,7 +518,7 @@ const billingType = (order: Order) => {
         <!-- Estado del envío de la orden al ERP/WMS. Una venta que no llegó al
              ERP no está en la contabilidad del vendedor, y hasta ahora eso solo
              se veía entrando orden por orden. -->
-        <Column v-if="showSyncColumn" field="sync" header="Sync">
+        <Column v-if="showSyncColumn" field="sync" header="Sync" class="hidden md:table-cell">
           <template #body="{ data }">
             <Tag
               v-if="data.sync"
@@ -466,7 +531,7 @@ const billingType = (order: Order) => {
           </template>
         </Column>
 
-        <Column field="billed" header="Facturación" :sortable="true">
+        <Column field="billed" header="Facturación" :sortable="true" class="hidden md:table-cell">
           <template #body="{ data }">
             <div v-if="data.billing_document?.status === 1" class="flex flex-col">
               <Tag value="Facturado" severity="success" icon="pi pi-check-circle" />
@@ -478,7 +543,7 @@ const billingType = (order: Order) => {
           </template>
         </Column>
 
-        <Column field="total" header="Total" :sortable="true">
+        <Column field="total" header="Total" :sortable="true" class="hidden md:table-cell">
           <template #body="{ data }">
             <span class="font-semibold text-secondary">{{ formatCurrency(data.total) }}</span>
           </template>
@@ -515,6 +580,13 @@ const billingType = (order: Order) => {
 </template>
 
 <style scoped>
+/* Bajo md la tabla muestra solo la columna-tarjeta: sin encabezado. */
+@media (max-width: 767px) {
+  :deep(.p-datatable-thead) {
+    display: none;
+  }
+}
+
 /* Negrita en toda la fila, incluido lo que trae font-medium/font-semibold. */
 :deep(.order-unread td),
 :deep(.order-unread td *) {
