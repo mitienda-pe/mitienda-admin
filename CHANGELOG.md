@@ -3,6 +3,12 @@
 Generado con `scripts/changelog.sh` desde los conventional commits.
 No editar a mano: los cambios se pierden en la siguiente regeneracion.
 
+## [v2.102.5] - 2026-12-17
+
+### Novedades
+
+- **responsive:** la Plantilla se edita desde el celular ([`61be9e3`](https://github.com/mitienda-pe/mitienda-admin/commit/61be9e3e31089bb51a595741d957841399b0fdea))
+
 ## [v2.102.4] - 2026-12-16
 
 ### Novedades
