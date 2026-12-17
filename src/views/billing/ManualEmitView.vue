@@ -142,9 +142,9 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="p-4 max-w-5xl mx-auto">
+  <div class="md:p-4 max-w-5xl mx-auto">
     <!-- Header -->
-    <div class="flex items-center justify-between mb-6">
+    <div class="flex items-center justify-between flex-wrap gap-3 mb-6">
       <div>
         <h1 class="text-2xl font-semibold text-gray-900">Emitir Comprobante Manual</h1>
         <p class="text-gray-500 mt-1">Crea facturas, boletas o notas de crédito sin una orden preexistente</p>
@@ -179,7 +179,7 @@ onUnmounted(() => {
         </div>
 
         <!-- Credit Note Type (only for NC) -->
-        <div v-if="store.documentType === 3" class="mt-4 grid grid-cols-2 gap-4">
+        <div v-if="store.documentType === 3" class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Tipo de Nota de Crédito</label>
             <Dropdown
@@ -204,7 +204,7 @@ onUnmounted(() => {
         <!-- Reference Document (only for NC) -->
         <div v-if="store.documentType === 3" class="mt-4">
           <label class="block text-sm font-medium text-gray-700 mb-2">Documento de Referencia</label>
-          <div class="grid grid-cols-3 gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label class="block text-xs text-gray-500 mb-1">Tipo</label>
               <Dropdown

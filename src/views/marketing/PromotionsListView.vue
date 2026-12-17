@@ -33,7 +33,7 @@
     </div>
 
     <!-- Header -->
-    <div class="mb-6 flex items-center justify-between">
+    <div class="mb-6 flex items-center justify-between flex-wrap gap-3">
       <div>
         <h1 class="text-2xl font-bold text-gray-900">Promociones</h1>
         <p class="mt-1 text-sm text-gray-500">Gestiona las promociones y descuentos de tu tienda</p>
@@ -163,7 +163,7 @@
     </div>
 
     <!-- Promotions Table -->
-    <div v-else class="overflow-hidden rounded-lg bg-white shadow">
+    <div v-else class="overflow-x-auto rounded-lg bg-white shadow">
       <table class="min-w-full divide-y divide-gray-200">
         <thead class="bg-gray-50">
           <tr>

@@ -1,6 +1,6 @@
 <template>
   <div class="space-y-4">
-    <div class="flex justify-between items-center">
+    <div class="flex justify-between flex-wrap gap-3 items-center">
       <h1 class="text-2xl font-bold text-gray-900">Documentos de Facturación</h1>
       <div class="flex gap-2">
         <Button

@@ -281,7 +281,7 @@ async function handleDelete() {
 </script>
 
 <template>
-  <div class="p-6 max-w-6xl mx-auto">
+  <div class="md:p-6 max-w-6xl mx-auto">
     <!-- Back button -->
     <div class="mb-4">
       <AppButton variant="text" @click="router.push('/integrations/providers')">
@@ -309,7 +309,7 @@ async function handleDelete() {
       <!-- Main form (2/3) -->
       <div class="lg:col-span-2 space-y-6">
         <!-- Header -->
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between flex-wrap gap-3">
           <div class="flex items-center gap-3">
             <h1 class="text-2xl font-bold text-gray-800">{{ provider.name }}</h1>
             <span

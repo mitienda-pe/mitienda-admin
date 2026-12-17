@@ -1695,8 +1695,8 @@ const handleRetryErpSync = async () => {
     </div>
 
     <!-- Header -->
-    <div class="flex items-center justify-between">
-      <div class="flex items-center gap-4">
+    <div class="flex flex-col 2xl:flex-row 2xl:items-center justify-between gap-3">
+      <div class="flex items-center gap-2 sm:gap-4 min-w-0">
         <Button
           icon="pi pi-arrow-left"
           text
@@ -1704,7 +1704,7 @@ const handleRetryErpSync = async () => {
           @click="goBack"
         />
         <div>
-          <h1 class="text-3xl font-bold text-gray-900">
+          <h1 class="text-3xl font-bold text-gray-900 break-words">
             Pedido #{{ order?.order_number }}
           </h1>
           <p v-if="order" class="text-gray-600 mt-1">
@@ -1712,7 +1712,7 @@ const handleRetryErpSync = async () => {
           </p>
         </div>
       </div>
-      <div class="flex items-center gap-3">
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
         <!-- Download Menu -->
         <Button
           v-if="order"
@@ -2176,7 +2176,7 @@ const handleRetryErpSync = async () => {
                         </p>
                       </div>
                       <div v-if="payment.reference && payment.reference !== payment.authorization_number" class="mt-1">
-                        <p class="text-xs text-gray-500">
+                        <p class="text-xs text-gray-500 break-all">
                           Ref: {{ payment.reference }}
                         </p>
                       </div>
@@ -2227,7 +2227,7 @@ const handleRetryErpSync = async () => {
                       </button>
                     </p>
                     <p v-if="attempt.reference" class="text-xs text-gray-500 flex items-center gap-1">
-                      Referencia: <span class="font-mono text-gray-800">{{ attempt.reference }}</span>
+                      Referencia: <span class="font-mono text-gray-800 break-all min-w-0">{{ attempt.reference }}</span>
                       <button type="button" class="text-primary hover:opacity-80" title="Copiar referencia" aria-label="Copiar referencia" @click="copyToClipboard(attempt.reference)">
                         <i class="pi pi-copy text-xs"></i>
                       </button>

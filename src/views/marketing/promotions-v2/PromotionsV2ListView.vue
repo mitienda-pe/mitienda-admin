@@ -1,7 +1,7 @@
 <template>
   <div class="promotions-v2-list-view">
     <!-- Header -->
-    <div class="mb-6 flex items-center justify-between">
+    <div class="mb-6 flex items-center justify-between flex-wrap gap-3">
       <div>
         <h1 class="text-2xl font-bold text-gray-900">{{ pageTitle }}</h1>
         <p class="mt-1 text-sm text-gray-500">{{ pageSubtitle }}</p>
@@ -97,7 +97,7 @@
     </div>
 
     <!-- Table -->
-    <div v-else class="rounded-lg bg-white shadow">
+    <div v-else class="overflow-x-auto rounded-lg bg-white shadow">
       <table class="min-w-full divide-y divide-gray-200">
         <thead class="bg-gray-50">
           <tr>

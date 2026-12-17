@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-6">
     <!-- Header -->
-    <div class="flex items-center justify-between">
+    <div class="flex items-center justify-between flex-wrap gap-3">
       <div>
         <h1 class="text-2xl font-bold text-gray-900">Tarifas de Envío</h1>
         <p class="text-gray-600 mt-1">Configura los costos de envío por ubicación</p>
@@ -457,7 +457,7 @@
           >
             <p class="font-medium text-sm mb-1">{{ st.service_type_nombre }}</p>
             <p class="text-xs text-gray-500 mb-3">{{ st.service_type_descripcion }}</p>
-            <div class="grid grid-cols-3 gap-2 items-end">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 items-end">
               <div>
                 <label class="block text-xs text-gray-500 mb-1">Precio</label>
                 <InputGroup>

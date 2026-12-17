@@ -186,8 +186,8 @@ function refreshAll() {
 </script>
 
 <template>
-  <div class="p-6 max-w-6xl mx-auto">
-    <div class="flex items-center justify-between mb-6">
+  <div class="md:p-6 max-w-6xl mx-auto">
+    <div class="flex items-center justify-between flex-wrap gap-3 mb-6">
       <div>
         <h1 class="text-2xl font-bold text-gray-800">Monitor de Integraciones</h1>
         <p class="text-gray-500 mt-1">Observabilidad de eventos, proveedores y webhooks</p>

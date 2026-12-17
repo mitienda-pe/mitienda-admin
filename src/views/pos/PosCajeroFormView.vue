@@ -223,7 +223,7 @@ function handleCancel() {
 </script>
 
 <template>
-  <div class="p-6 max-w-4xl mx-auto space-y-6">
+  <div class="md:p-6 max-w-4xl mx-auto space-y-6">
     <!-- Header -->
     <div class="flex items-center gap-3">
       <Button

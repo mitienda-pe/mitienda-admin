@@ -202,8 +202,8 @@ watch(hasPickupPoint, (has) => {
 </script>
 
 <template>
-  <div class="max-w-4xl mx-auto p-6 space-y-6">
-    <div class="flex items-center justify-between">
+  <div class="max-w-4xl mx-auto md:p-6 space-y-6">
+    <div class="flex items-center justify-between flex-wrap gap-3">
       <div>
         <h1 class="text-2xl font-bold text-gray-900">Configuración de Envío</h1>
         <p class="text-sm text-gray-500 mt-1">
@@ -526,7 +526,7 @@ watch(hasPickupPoint, (has) => {
 
         <!-- Formato de fecha -->
         <div class="border-t border-gray-100 pt-4">
-          <div class="grid grid-cols-2 gap-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div>
               <label class="block text-sm font-medium text-secondary-700 mb-1">
                 Formato de selección de fecha
@@ -612,7 +612,7 @@ watch(hasPickupPoint, (has) => {
 
         <!-- Formato de fecha y días -->
         <div class="border-t border-gray-100 pt-4">
-          <div class="grid grid-cols-2 gap-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div>
               <label class="block text-sm font-medium text-secondary-700 mb-1">
                 Formato de selección de fecha

@@ -73,20 +73,46 @@ const handleClear = () => {
   emit('clear')
 }
 
-const hasActiveFilters = () => {
-  return (
-    localFilters.value.status !== 'all' ||
-    localFilters.value.dateFrom !== null ||
-    localFilters.value.dateTo !== null ||
+const activeFiltersCount = () =>
+  [
+    localFilters.value.status !== 'all',
+    localFilters.value.dateFrom !== null,
+    localFilters.value.dateTo !== null,
     localFilters.value.billed !== 'all'
-  )
-}
+  ].filter(Boolean).length
+
+const hasActiveFilters = () => activeFiltersCount() > 0
+
+// En móvil los cuatro filtros ocupaban la pantalla entera antes del primer
+// pedido: arrancan plegados detrás de un botón. En md+ siempre visibles.
+const expandedOnMobile = ref(false)
 </script>
 
 <template>
   <!-- Layout horizontal en desktop, vertical en móvil -->
-  <div class="bg-white border border-gray-200 rounded-lg p-4">
-    <div class="flex flex-col md:flex-row md:items-end gap-4">
+  <div class="bg-white border border-gray-200 rounded-lg p-3 md:p-4">
+    <button
+      type="button"
+      class="md:hidden w-full flex items-center justify-between text-sm font-medium text-gray-700"
+      :aria-expanded="expandedOnMobile"
+      @click="expandedOnMobile = !expandedOnMobile"
+    >
+      <span class="flex items-center gap-2">
+        <i class="pi pi-filter"></i>
+        Filtros
+        <span
+          v-if="hasActiveFilters()"
+          class="inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 text-xs font-semibold text-white bg-primary rounded-full"
+        >
+          {{ activeFiltersCount() }}
+        </span>
+      </span>
+      <i :class="expandedOnMobile ? 'pi pi-chevron-up' : 'pi pi-chevron-down'" class="text-xs"></i>
+    </button>
+    <div
+      class="md:flex flex-col md:flex-row md:items-end gap-4 mt-3 md:mt-0"
+      :class="expandedOnMobile ? 'flex' : 'hidden'"
+    >
       <!-- Estado -->
       <div class="flex-1">
         <label class="block text-sm font-medium text-gray-700 mb-2">Estado de Pago</label>

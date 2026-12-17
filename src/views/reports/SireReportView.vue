@@ -1,5 +1,5 @@
 <template>
-  <div class="p-6">
+  <div class="md:p-6">
     <!-- Page Header -->
     <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
       <div>

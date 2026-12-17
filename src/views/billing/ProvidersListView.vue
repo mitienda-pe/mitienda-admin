@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-6">
     <!-- Header -->
-    <div class="flex items-center justify-between">
+    <div class="flex items-center justify-between flex-wrap gap-3">
       <div>
         <h1 class="text-2xl font-bold text-gray-900">Proveedores de Facturación</h1>
         <p class="text-gray-600 mt-1">Configura tus proveedores de facturación electrónica</p>

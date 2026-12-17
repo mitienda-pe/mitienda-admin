@@ -118,7 +118,7 @@ onMounted(load)
 </script>
 
 <template>
-  <div class="p-6">
+  <div class="md:p-6">
     <div class="mb-6 flex items-start justify-between gap-4">
       <div>
         <router-link
@@ -281,7 +281,7 @@ onMounted(load)
           label="Persona de contacto"
           @update:model-value="(v: string) => (form.contacto = v)"
         />
-        <div class="grid grid-cols-2 gap-2">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <AppInput
             :model-value="form.telefono ?? ''"
             label="Teléfono"

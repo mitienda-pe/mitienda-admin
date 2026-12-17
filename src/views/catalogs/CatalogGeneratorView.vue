@@ -1,5 +1,5 @@
 <template>
-  <div class="p-4 md:p-6 max-w-6xl mx-auto">
+  <div class="md:p-6 max-w-6xl mx-auto">
     <!-- Header -->
     <div class="mb-6">
       <h1 class="text-2xl font-bold text-gray-900">Catálogos PDF</h1>

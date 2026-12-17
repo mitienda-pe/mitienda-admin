@@ -77,7 +77,7 @@
                   <label class="block text-sm font-medium text-secondary-700 mb-2">ID de Cuenta (idCuenta) <span class="text-red-500">*</span></label>
                   <InputText v-model="formData.account_id" placeholder="Cuenta donde se acreditan los cobros" class="w-full" />
                 </div>
-                <div class="grid grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label class="block text-sm font-medium text-secondary-700 mb-2">Código de comercio</label>
                     <InputText v-model="formData.merchant_code" placeholder="4829" class="w-full" />

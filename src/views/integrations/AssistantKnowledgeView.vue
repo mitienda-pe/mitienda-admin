@@ -194,7 +194,7 @@ onMounted(load)
 </script>
 
 <template>
-  <div class="p-6 max-w-5xl mx-auto">
+  <div class="md:p-6 max-w-5xl mx-auto">
     <div class="mb-4">
       <AppButton variant="text" @click="router.push('/integrations/providers/shopping_chat')">
         <i class="pi pi-arrow-left mr-2" />
@@ -202,7 +202,7 @@ onMounted(load)
       </AppButton>
     </div>
 
-    <div class="flex items-start justify-between gap-4 mb-6">
+    <div class="flex items-start justify-between flex-wrap gap-4 mb-6">
       <div>
         <h1 class="text-2xl font-bold text-gray-800">Base de conocimiento</h1>
         <p class="text-sm text-gray-500 mt-1 max-w-2xl">

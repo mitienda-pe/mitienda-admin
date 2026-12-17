@@ -83,7 +83,7 @@
               </div>
 
               <!-- SKU + Barcode -->
-              <div class="grid grid-cols-2 gap-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label for="edit-sku" class="block text-sm font-medium text-secondary-700 mb-1">SKU</label>
                   <InputText id="edit-sku" v-model="form.sku" class="w-full" />

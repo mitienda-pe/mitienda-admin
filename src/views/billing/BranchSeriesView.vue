@@ -1,7 +1,7 @@
 <template>
-  <div class="p-4 md:p-6">
+  <div class="md:p-6">
     <!-- Header -->
-    <div class="flex items-center justify-between mb-4">
+    <div class="flex items-center justify-between flex-wrap gap-3 mb-4">
       <div>
         <h1 class="text-xl font-semibold text-secondary-800">Series por sucursal</h1>
         <p class="text-sm text-secondary-500 mt-1">

@@ -672,7 +672,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="p-6 max-w-[1400px] mx-auto">
+  <div class="md:p-6 max-w-[1400px] mx-auto">
     <!-- Loading -->
     <div v-if="isLoading && !order" class="py-20 text-center">
       <ProgressSpinner style="width: 50px; height: 50px" />
@@ -682,8 +682,8 @@ onMounted(() => {
     <!-- Content -->
     <template v-else-if="order">
       <!-- Header -->
-      <div class="flex items-center justify-between mb-6">
-        <div class="flex items-center gap-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <div class="flex flex-wrap items-center gap-2 sm:gap-4 min-w-0">
           <Button icon="pi pi-arrow-left" text rounded @click="goBack" />
           <div>
             <h1 class="text-2xl font-bold text-gray-900">
@@ -698,7 +698,7 @@ onMounted(() => {
             {{ order.dispatch_state.name }}
           </span>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <!-- Picking y etiqueta: el despacho es donde se arma la caja, así que
                ambos documentos se imprimen desde acá sin pasar por Pedidos. -->
           <Button

@@ -161,7 +161,7 @@ function handleGoToProducts() {
 </script>
 
 <template>
-  <div class="p-6 max-w-6xl mx-auto">
+  <div class="md:p-6 max-w-6xl mx-auto">
     <!-- Header -->
     <div class="mb-6">
       <div class="flex items-center gap-3 mb-2">

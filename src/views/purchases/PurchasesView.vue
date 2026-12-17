@@ -411,8 +411,8 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="p-6">
-    <div class="mb-6 flex items-start justify-between gap-4">
+  <div class="md:p-6">
+    <div class="mb-6 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
       <div>
         <h1 class="text-2xl font-bold text-gray-800">
           Compras

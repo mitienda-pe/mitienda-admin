@@ -109,7 +109,7 @@
       <div v-if="selectedTagIds.length > 0" class="border-t pt-4">
         <h4 class="text-sm font-medium text-secondary-700 mb-3">Opciones de asignación</h4>
 
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <!-- Prioridad -->
           <div>
             <label class="block text-xs text-secondary-600 mb-1">Prioridad</label>
@@ -125,7 +125,7 @@
           </div>
 
           <!-- Fecha fin -->
-          <div class="col-span-2">
+          <div class="sm:col-span-2">
             <label class="block text-xs text-secondary-600 mb-1">Fecha fin (opcional)</label>
             <Calendar v-model="assignmentOptions.fecha_fin" dateFormat="yy-mm-dd" showTime hourFormat="24"
               class="w-full" />

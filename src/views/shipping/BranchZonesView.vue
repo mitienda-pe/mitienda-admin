@@ -1,7 +1,7 @@
 <template>
   <div>
     <!-- Header -->
-    <div class="flex items-center justify-between mb-6">
+    <div class="flex items-center justify-between flex-wrap gap-3 mb-6">
       <div>
         <h1 class="text-3xl font-bold text-secondary">Sucursal que despacha por zona</h1>
         <p class="text-sm text-secondary-500 mt-1">
@@ -173,7 +173,7 @@
           <InputNumber v-model="form.priority" :min="0" :max="99" class="w-full" showButtons />
         </div>
 
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-sm font-medium text-secondary-700 mb-2">Costo envío (opcional)</label>
             <InputNumber

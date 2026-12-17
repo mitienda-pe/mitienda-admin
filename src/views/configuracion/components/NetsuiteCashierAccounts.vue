@@ -131,7 +131,7 @@
           />
         </div>
 
-        <div v-if="form.scope === 'caja'" class="grid grid-cols-2 gap-3">
+        <div v-if="form.scope === 'caja'" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-sm font-medium text-secondary-700 mb-1">N° de caja *</label>
             <InputNumber v-model="form.caja_numero" :min="1" :max="50" class="w-full" />

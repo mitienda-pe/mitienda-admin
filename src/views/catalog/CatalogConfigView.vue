@@ -40,7 +40,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="p-6 max-w-4xl">
+  <div class="md:p-6 max-w-4xl">
     <h1 class="text-xl font-semibold text-gray-800 mb-1">Configuración del Catálogo</h1>
     <p class="text-sm text-gray-500 mb-6">
       Configuración de la vista de productos en tu tienda

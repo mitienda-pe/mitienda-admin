@@ -167,8 +167,8 @@ function copyToClipboard(text: string) {
 </script>
 
 <template>
-  <div class="p-6 max-w-6xl mx-auto">
-    <div class="flex items-center justify-between mb-6">
+  <div class="md:p-6 max-w-6xl mx-auto">
+    <div class="flex items-center justify-between flex-wrap gap-3 mb-6">
       <div>
         <h1 class="text-2xl font-bold text-gray-800">Webhook Subscriptions</h1>
         <p class="text-gray-500 mt-1">Configura endpoints para recibir eventos de tu tienda en tiempo real</p>

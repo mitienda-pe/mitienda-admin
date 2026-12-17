@@ -192,7 +192,7 @@ async function handleTest() {
 </script>
 
 <template>
-  <div class="p-6 max-w-4xl mx-auto">
+  <div class="md:p-6 max-w-4xl mx-auto">
     <!-- Back button -->
     <div class="mb-4">
       <AppButton variant="text" @click="router.push('/integrations/providers')">

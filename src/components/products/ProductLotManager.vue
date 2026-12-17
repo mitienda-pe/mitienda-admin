@@ -296,7 +296,7 @@ onMounted(() => { if (props.managed) { loadLots(); loadVariants() } })
         <label class="block text-sm font-medium text-secondary-700 mb-1">Fecha de producción (opcional)</label>
         <Calendar v-model="newLot.fecha_produccion" dateFormat="yy-mm-dd" showIcon class="w-full" />
       </div>
-      <div class="grid grid-cols-2 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label class="block text-sm font-medium text-secondary-700 mb-1">Código de lote</label>
           <InputText v-model="newLot.codigo" class="w-full" />

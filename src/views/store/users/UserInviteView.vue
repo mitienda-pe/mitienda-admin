@@ -319,7 +319,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="p-6 space-y-6">
+  <div class="md:p-6 space-y-6">
     <!-- Back button -->
     <router-link
       to="/store/users"

@@ -82,9 +82,9 @@ onMounted(() => {
     </div>
 
     <!-- Content -->
-    <div v-else class="flex gap-6 items-start">
+    <div v-else class="flex flex-col-reverse lg:flex-row gap-6 lg:items-start">
       <!-- Left: Configuration -->
-      <div class="flex-1 space-y-6">
+      <div class="flex-1 min-w-0 space-y-6">
         <!-- Card Style -->
         <div class="bg-white border border-gray-200 rounded-lg overflow-hidden">
           <div class="px-6 py-4 bg-gray-50 border-b border-gray-200">
@@ -194,7 +194,8 @@ onMounted(() => {
       </div>
 
       <!-- Right: Live Preview (sticky) -->
-      <div class="w-72 shrink-0 sticky top-24">
+      <!-- En móvil la vista previa va arriba (flex-col-reverse) y no es sticky -->
+      <div class="w-full max-w-xs mx-auto lg:mx-0 lg:w-72 shrink-0 lg:sticky lg:top-24">
         <div class="bg-white border border-gray-200 rounded-lg overflow-hidden">
           <div class="px-6 py-4 bg-gray-50 border-b border-gray-200">
             <h2 class="text-base font-semibold text-gray-800">Vista previa</h2>

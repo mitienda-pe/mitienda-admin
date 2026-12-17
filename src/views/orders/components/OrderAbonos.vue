@@ -350,7 +350,7 @@ defineExpose({ reload: load, resolveBeforeCancel })
             class="w-full"
           />
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label for="abono-date" class="block text-sm font-medium text-gray-700 mb-1">Fecha del pago</label>
             <Calendar
@@ -413,7 +413,7 @@ defineExpose({ reload: load, resolveBeforeCancel })
         </div>
 
         <template v-if="resolution.outcome === 'devuelto'">
-          <div class="grid grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label for="refund-date" class="block text-sm font-medium text-gray-700 mb-1">Fecha</label>
               <Calendar

@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-4">
     <!-- Header -->
-    <div class="flex justify-between items-center">
+    <div class="flex justify-between flex-wrap gap-3 items-center">
       <div>
         <h1 class="text-2xl font-bold text-secondary-800">Anuncios</h1>
         <p class="text-secondary-600 mt-1">Barras arriba o abajo de tu tienda, tipo HelloBar</p>

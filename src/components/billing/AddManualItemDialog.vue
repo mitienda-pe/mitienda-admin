@@ -157,7 +157,7 @@ function onCancel() {
       </div>
 
       <!-- Unit and Quantity Row -->
-      <div class="grid grid-cols-2 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">Unidad de Medida</label>
           <Dropdown
@@ -182,7 +182,7 @@ function onCancel() {
       </div>
 
       <!-- Price and Affectation Row -->
-      <div class="grid grid-cols-2 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">
             Precio Unitario (c/IGV) <span class="text-red-500">*</span>

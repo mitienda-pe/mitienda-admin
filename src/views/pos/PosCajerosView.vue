@@ -109,9 +109,9 @@ async function handleDelete() {
 </script>
 
 <template>
-  <div class="p-6 space-y-6">
+  <div class="md:p-6 space-y-6">
     <!-- Header -->
-    <div class="flex items-center justify-between">
+    <div class="flex items-center justify-between flex-wrap gap-3">
       <div>
         <h1 class="text-2xl font-bold text-gray-800">Cajeros POS</h1>
         <p class="text-sm text-gray-500 mt-1">

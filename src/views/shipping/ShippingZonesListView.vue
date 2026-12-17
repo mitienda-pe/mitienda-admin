@@ -1,7 +1,7 @@
 <template>
   <div>
     <!-- Header -->
-    <div class="flex items-center justify-between mb-6">
+    <div class="flex items-center justify-between flex-wrap gap-3 mb-6">
       <div>
         <h1 class="text-3xl font-bold text-secondary">Zonas de Reparto</h1>
         <p class="text-sm text-secondary-500 mt-1">

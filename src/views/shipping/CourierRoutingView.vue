@@ -198,8 +198,8 @@ onMounted(loadData)
 </script>
 
 <template>
-  <div class="max-w-5xl mx-auto p-6 space-y-6">
-    <div class="flex items-center justify-between">
+  <div class="max-w-5xl mx-auto md:p-6 space-y-6">
+    <div class="flex items-center justify-between flex-wrap gap-3">
       <div>
         <h1 class="text-2xl font-bold text-gray-900">Reglas de Courier</h1>
         <p class="text-gray-600 mt-1">

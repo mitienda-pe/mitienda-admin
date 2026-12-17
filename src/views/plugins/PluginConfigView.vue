@@ -58,7 +58,7 @@ onMounted(loadConfig)
 </script>
 
 <template>
-  <section class="p-6">
+  <section class="md:p-6">
     <header class="mb-6 flex items-center justify-between">
       <div>
         <button type="button" class="text-sm text-primary hover:underline" @click="router.push({ name: 'PluginList' })">

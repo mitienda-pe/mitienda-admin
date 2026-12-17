@@ -1,5 +1,5 @@
 <template>
-  <div class="p-6">
+  <div class="md:p-6">
     <div class="mb-6">
       <h1 class="text-2xl font-bold text-secondary-900">Ventas por Darwin AI</h1>
       <p class="text-secondary-600 mt-1">

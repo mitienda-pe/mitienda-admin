@@ -331,7 +331,7 @@ function getStatusVariant(provider: IntegrationProvider): BadgeVariant {
 </script>
 
 <template>
-  <div class="p-6 max-w-6xl mx-auto">
+  <div class="md:p-6 max-w-6xl mx-auto">
     <div class="mb-6">
       <h1 class="text-2xl font-bold text-gray-800">Integraciones</h1>
       <p class="text-gray-500 mt-1">

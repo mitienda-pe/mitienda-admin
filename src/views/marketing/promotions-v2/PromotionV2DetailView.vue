@@ -237,7 +237,7 @@
           <label class="mb-1 block text-sm font-medium text-secondary-700">Descripción</label>
           <Textarea v-model="editForm.description" :rows="3" class="w-full" />
         </div>
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="mb-1 block text-sm font-medium text-secondary-700">Prioridad</label>
             <InputNumber v-model="editForm.priority" :min="0" class="w-full" inputClass="w-full" />
@@ -286,7 +286,7 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="mb-1 block text-sm font-medium text-secondary-700">Fecha inicio</label>
             <Calendar

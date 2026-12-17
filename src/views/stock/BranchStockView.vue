@@ -196,7 +196,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="p-6">
+  <div class="md:p-6">
     <div class="mb-6">
       <h1 class="text-2xl font-bold text-gray-800">Stock por almacén</h1>
       <p v-if="erpData" class="text-sm text-gray-500 mt-1">

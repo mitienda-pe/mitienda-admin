@@ -53,7 +53,7 @@ function onSelectPreset(preset: ColorPreset) {
         <i class="pi pi-arrow-left text-xs" />
         Volver al Editor
       </router-link>
-      <div class="flex items-center justify-between">
+      <div class="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 class="text-2xl font-bold text-gray-900">Biblioteca de Presets</h1>
           <p class="mt-1 text-sm text-gray-500">

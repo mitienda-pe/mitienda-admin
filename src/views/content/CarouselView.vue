@@ -211,7 +211,7 @@ async function handleMoveDown(slide: CarouselSlide) {
 <template>
   <div class="max-w-4xl mx-auto py-6 px-4">
     <!-- Header -->
-    <div class="flex justify-between items-center mb-6">
+    <div class="flex justify-between flex-wrap gap-3 items-center mb-6">
       <div>
         <h1 class="text-2xl font-bold text-gray-900">Carrusel de Portada</h1>
         <p class="text-sm text-gray-500 mt-1">

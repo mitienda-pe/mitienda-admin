@@ -105,7 +105,7 @@ watch(() => props.documentType, (newType) => {
   <div class="space-y-4">
     <!-- Document Type and Number Row -->
     <div class="grid grid-cols-12 gap-4">
-      <div class="col-span-3">
+      <div class="col-span-12 sm:col-span-4 md:col-span-3">
         <label class="block text-sm font-medium text-gray-700 mb-1">Tipo de Documento</label>
         <Dropdown
           :modelValue="client.document_type"
@@ -118,7 +118,7 @@ watch(() => props.documentType, (newType) => {
         />
       </div>
 
-      <div class="col-span-4">
+      <div class="col-span-12 sm:col-span-8 md:col-span-4">
         <label class="block text-sm font-medium text-gray-700 mb-1">
           Número de Documento
           <span v-if="client.document_type === 1" class="text-gray-400">(8 dígitos)</span>
@@ -146,7 +146,7 @@ watch(() => props.documentType, (newType) => {
         </div>
       </div>
 
-      <div class="col-span-5">
+      <div class="col-span-12 md:col-span-5">
         <template v-if="client.document_type === 2">
           <label class="block text-sm font-medium text-gray-700 mb-1">Razón Social <span class="text-red-500">*</span></label>
           <InputText
@@ -175,7 +175,7 @@ watch(() => props.documentType, (newType) => {
 
     <!-- Additional Fields Row -->
     <div class="grid grid-cols-12 gap-4">
-      <div v-if="client.document_type !== 2" class="col-span-4">
+      <div v-if="client.document_type !== 2" class="col-span-12 md:col-span-4">
         <label class="block text-sm font-medium text-gray-700 mb-1">Apellidos</label>
         <InputText
           :modelValue="client.last_names"
@@ -185,7 +185,7 @@ watch(() => props.documentType, (newType) => {
         />
       </div>
 
-      <div :class="client.document_type === 2 ? 'col-span-8' : 'col-span-4'">
+      <div :class="client.document_type === 2 ? 'col-span-12 md:col-span-8' : 'col-span-12 md:col-span-4'">
         <label class="block text-sm font-medium text-gray-700 mb-1">Dirección</label>
         <InputText
           :modelValue="client.address"
@@ -195,7 +195,7 @@ watch(() => props.documentType, (newType) => {
         />
       </div>
 
-      <div class="col-span-4">
+      <div class="col-span-12 md:col-span-4">
         <label class="block text-sm font-medium text-gray-700 mb-1">Email (opcional)</label>
         <InputText
           :modelValue="client.email"
