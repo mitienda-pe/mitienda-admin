@@ -11,6 +11,7 @@ import { useToast } from 'primevue/usetoast'
 import { shippingApi } from '@/api/shipping.api'
 import { normalizeCsvHeader, parseCsvNumber, parseCsvString } from '@/utils/csv-helpers'
 import { formatPrice } from '@/types/shipping.types'
+import { useStoreConfigStore } from '@/stores/store-config.store'
 import type {
   CountryCode,
   ShippingRateImportAction,
@@ -30,6 +31,7 @@ const emit = defineEmits<{
 }>()
 
 const toast = useToast()
+const storeConfig = useStoreConfigStore()
 
 const step = ref<1 | 2 | 3>(1)
 const analyzing = ref(false)
@@ -192,7 +194,7 @@ function close() {
         <p class="font-semibold">Columnas:</p>
         <ul class="space-y-1 list-disc list-inside">
           <li><strong>ubigeo</strong>: obligatorio. El código de la ubicación, el mismo que ves en la columna <em>Código</em> (p. ej. 150101).</li>
-          <li><strong>precio</strong>: obligatorio. Si lo dejas vacío, la fila se ignora.</li>
+          <li><strong>precio</strong>: obligatorio. Es el precio final que paga el cliente<template v-if="storeConfig.chargesTax">, con {{ storeConfig.taxLabel }} incluido</template>. Si lo dejas vacío, la fila se ignora.</li>
           <li><strong>tiempo</strong>: opcional, número entero (por defecto 1).</li>
           <li><strong>unidad</strong>: opcional, <code>dias</code>, <code>horas</code> o <code>minutos</code> (por defecto días).</li>
         </ul>

@@ -213,6 +213,7 @@
               <li>* Las tarifas en niveles superiores (ej. departamento) aplican a todas las ubicaciones hijas sin tarifa propia</li>
               <li>* Puedes configurar tarifas a nivel de {{ level1Label.toLowerCase() }}, {{ level2Label.toLowerCase() }} o {{ level3Label.toLowerCase() }}</li>
               <li>* El tiempo de entrega puede especificarse en días u horas</li>
+              <li>* {{ priceTaxNote }}</li>
             </ul>
           </div>
         </div>
@@ -247,6 +248,7 @@
               class="w-full"
             />
           </InputGroup>
+          <p class="text-xs text-gray-500 mt-1">{{ priceTaxNote }}</p>
         </div>
 
         <div>
@@ -418,6 +420,7 @@
               class="w-full"
             />
           </InputGroup>
+          <p class="text-xs text-gray-500 mt-1">{{ priceTaxNote }}</p>
         </div>
 
         <div>
@@ -485,7 +488,7 @@
             <p class="text-xs text-gray-500 mb-3">{{ st.service_type_descripcion }}</p>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 items-end">
               <div>
-                <label class="block text-xs text-gray-500 mb-1">Precio</label>
+                <label class="block text-xs text-gray-500 mb-1">Precio {{ priceTaxShort }}</label>
                 <InputGroup>
                   <InputGroupAddon class="text-xs !px-2">{{ storeCurrencySymbol }}</InputGroupAddon>
                   <InputNumber
@@ -641,6 +644,20 @@ const timeUnitOptions = [
 // La tarifa se cobra en la moneda de la TIENDA, no en la del país de destino
 // (Altea Costa Rica cobra en dólares, no en colones).
 const storeCurrencySymbol = computed(() => useStoreConfigStore().currentCurrencySymbol)
+
+// La tarifa es lo que paga el comprador: el envío es un servicio gravado y el
+// impuesto se separa de adentro (base = tarifa / 1.18), nunca se suma encima.
+// Una tienda que no cobra IGV (Nuevo RUS / sin RUC) no tiene nada que separar.
+const priceTaxNote = computed(() => {
+  const cfg = useStoreConfigStore()
+  return cfg.chargesTax
+    ? `Es el precio final que paga el cliente, con ${cfg.taxLabel} incluido.`
+    : 'Es el precio final que paga el cliente.'
+})
+const priceTaxShort = computed(() => {
+  const cfg = useStoreConfigStore()
+  return cfg.chargesTax ? `(${cfg.taxLabel} incl.)` : ''
+})
 
 const countries = computed(() => store.enabledCountries)
 const currentCountry = computed(() => countries.value[activeTabIndex.value])
