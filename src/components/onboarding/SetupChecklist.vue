@@ -13,14 +13,6 @@
       Revisando la configuración de tu tienda…
     </div>
 
-    <!-- Error -->
-    <AppErrorState
-      v-else-if="onboardingStore.error && !onboardingStore.progress"
-      title="No pudimos revisar tu tienda"
-      :message="onboardingStore.error"
-      @retry="onboardingStore.fetchProgress()"
-    />
-
     <!-- Todo listo -->
     <div
       v-else-if="onboardingStore.isAllComplete"
@@ -169,7 +161,7 @@
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useToast } from 'primevue/usetoast'
-import { AppBadge, AppButton, AppErrorState } from '@/components/ui'
+import { AppBadge, AppButton } from '@/components/ui'
 import { useOnboardingStore, type OnboardingChecklistStep } from '@/stores/onboarding.store'
 import { useAuthStore } from '@/stores/auth.store'
 import { useOnboarding } from '@/composables/useOnboarding'
@@ -182,7 +174,12 @@ const authStore = useAuthStore()
 const { startTour, dismissOnboarding } = useOnboarding()
 const { openVideo, hasVideo } = useOnboardingVideo()
 
-const visible = computed(() => !onboardingStore.isDismissed)
+// Si el progreso no carga (tras el reintento del store) la tarjeta se oculta:
+// es una ayuda opcional y un bloque rojo arriba del dashboard alarmaba a
+// tiendas que no tenían nada roto.
+const visible = computed(
+  () => !onboardingStore.isDismissed && !(onboardingStore.error && !onboardingStore.progress)
+)
 
 /** El primer paso pendiente se resalta y lleva el botón principal. */
 const currentKey = computed(

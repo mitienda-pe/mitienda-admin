@@ -123,14 +123,36 @@ describe('onboarding.store', () => {
     expect(onboardingApi.getProgress).toHaveBeenCalledTimes(1)
   })
 
-  it('expone el error si el API falla', async () => {
+  it('expone el error si el API falla también en el reintento', async () => {
+    vi.useFakeTimers()
     vi.mocked(onboardingApi.getProgress).mockRejectedValue(new Error('network'))
     const store = useOnboardingStore()
 
-    await store.fetchProgress()
+    const pending = store.fetchProgress()
+    await vi.runAllTimersAsync()
+    await pending
+    vi.useRealTimers()
 
+    expect(onboardingApi.getProgress).toHaveBeenCalledTimes(2)
     expect(store.error).toBeTruthy()
     expect(store.steps).toEqual([])
+  })
+
+  it('reintenta una vez y se recupera sin dejar error', async () => {
+    vi.useFakeTimers()
+    vi.mocked(onboardingApi.getProgress)
+      .mockRejectedValueOnce(new Error('network'))
+      .mockResolvedValueOnce({ success: true, data: makeProgress() })
+    const store = useOnboardingStore()
+
+    const pending = store.fetchProgress()
+    await vi.runAllTimersAsync()
+    await pending
+    vi.useRealTimers()
+
+    expect(onboardingApi.getProgress).toHaveBeenCalledTimes(2)
+    expect(store.error).toBeNull()
+    expect(store.progress).not.toBeNull()
   })
 
   it('usa el dismissedAt viejo de localStorage solo como respaldo si el API falla', async () => {

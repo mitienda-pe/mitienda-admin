@@ -11,6 +11,9 @@ import type {
 } from '@/types/onboarding.types'
 import { trackEvent } from '@/utils/analytics'
 
+/** Espera antes del único reintento de GET /onboarding/progress. */
+export const PROGRESS_RETRY_DELAY_MS = 1500
+
 export interface OnboardingChecklistStep extends OnboardingStepDefinition {
   done: boolean
   /** Recomendado (logo): se muestra pero no cuenta para el progreso. */
@@ -96,14 +99,22 @@ export const useOnboardingStore = defineStore('onboarding', () => {
     error.value = null
     inFlight = (async () => {
       try {
-        const res = await onboardingApi.getProgress()
-        if (res.success && res.data) {
-          progress.value = res.data
-        } else {
-          error.value = res.message || 'No se pudo cargar el progreso de tu tienda'
+        // Un reintento callado antes de rendirse: casi todas las fallas son
+        // cortes de red del lado del comercio (el request ni llega al API).
+        for (let attempt = 0; attempt < 2; attempt++) {
+          if (attempt > 0) await new Promise((r) => setTimeout(r, PROGRESS_RETRY_DELAY_MS))
+          try {
+            const res = await onboardingApi.getProgress()
+            if (res.success && res.data) {
+              progress.value = res.data
+              error.value = null
+              return
+            }
+            error.value = res.message || 'No se pudo cargar el progreso de tu tienda'
+          } catch (e: any) {
+            error.value = e?.response?.data?.message || 'No se pudo cargar el progreso de tu tienda'
+          }
         }
-      } catch (e: any) {
-        error.value = e?.response?.data?.message || 'No se pudo cargar el progreso de tu tienda'
       } finally {
         loading.value = false
         inFlight = null
