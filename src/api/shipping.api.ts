@@ -13,7 +13,10 @@ import type {
   ShippingSchedule,
   ShippingScheduleDay,
   ShippingServiceType,
-  ServiceTypeRate
+  ServiceTypeRate,
+  ShippingRateCsvRow,
+  ShippingRateImportRow,
+  ShippingRateImportResult
 } from '@/types/shipping.types'
 import { SUPPORTED_COUNTRIES } from '@/types/shipping.types'
 import { useStoreConfigStore } from '@/stores/store-config.store'
@@ -658,6 +661,36 @@ export const shippingApi = {
     // Toggle is just an update of the enabled field — not yet supported for base rates
     // For now, treat as no-op success
     return { success: true }
+  },
+
+  /**
+   * Filas para el CSV de tarifas base. Con `todas` trae cada ubicación del país
+   * aunque no tenga tarifa (plantilla para llenar y volver a subir).
+   */
+  async exportRates(countryCode: CountryCode, todas: boolean): Promise<ApiResponse<ShippingRateCsvRow[]>> {
+    const codPais = COUNTRY_COD_PAIS[countryCode] || 1
+    const response = await apiClient.get('/shipping-rates/export', {
+      params: { codPais, todas: todas ? 1 : 0 }
+    })
+    return response.data?.success
+      ? { success: true, data: response.data.data ?? [] }
+      : { success: false, data: [], message: response.data?.message || 'Error al exportar tarifas' }
+  },
+
+  /**
+   * Importa tarifas base por código de ubigeo. Con `dryRun` solo devuelve qué
+   * haría cada fila; sin él aplica las válidas.
+   */
+  async importRates(
+    countryCode: CountryCode,
+    rows: ShippingRateImportRow[],
+    dryRun: boolean
+  ): Promise<ApiResponse<ShippingRateImportResult>> {
+    const codPais = COUNTRY_COD_PAIS[countryCode] || 1
+    const response = await apiClient.post('/shipping-rates/import', { codPais, rows, dryRun })
+    return response.data?.success
+      ? { success: true, data: response.data.data }
+      : { success: false, message: response.data?.message || 'Error al importar tarifas' }
   },
 
   /**

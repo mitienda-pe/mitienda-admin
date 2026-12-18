@@ -41,16 +41,35 @@
         <!-- Contenido del tab -->
         <div class="space-y-4">
           <!-- Toolbar -->
-          <div class="flex items-center justify-between">
-            <Button
-              data-tour="shipping-add-location"
-              label="Agregar ubicación"
-              icon="pi pi-plus"
-              @click="openAddDialog"
-            />
+          <div class="flex items-center justify-between flex-wrap gap-3">
+            <div class="flex items-center gap-2 flex-wrap">
+              <Button
+                data-tour="shipping-add-location"
+                label="Agregar ubicación"
+                icon="pi pi-plus"
+                @click="openAddDialog"
+              />
+              <Button
+                label="Exportar"
+                icon="pi pi-download"
+                severity="secondary"
+                outlined
+                :loading="exporting"
+                aria-haspopup="true"
+                aria-controls="shipping-export-menu"
+                @click="toggleExportMenu"
+              />
+              <Button
+                label="Importar"
+                icon="pi pi-upload"
+                severity="secondary"
+                outlined
+                @click="importDialogVisible = true"
+              />
+            </div>
             <IconField>
               <InputIcon class="pi pi-search" />
-              <InputText v-model="searchQuery" placeholder="Buscar ubicación..." class="w-64" />
+              <InputText v-model="searchQuery" placeholder="Buscar ubicación o código..." class="w-64" />
             </IconField>
           </div>
 
@@ -78,6 +97,13 @@
                   </span>
                   <Tag v-if="!node.data.hasRate" value="Sin tarifa" severity="secondary" class="text-xs" />
                 </div>
+              </template>
+            </Column>
+
+            <Column field="ubigeoCode" header="Código" style="width: 110px">
+              <template #body="{ node }">
+                <span v-if="node.data.ubigeoCode" class="font-mono text-sm text-gray-600">{{ node.data.ubigeoCode }}</span>
+                <span v-else class="text-gray-400">—</span>
               </template>
             </Column>
 
@@ -509,7 +535,15 @@
       </template>
     </Dialog>
 
-    <!-- Confirm Delete Dialog -->
+    <Menu id="shipping-export-menu" ref="exportMenu" :model="exportMenuItems" :popup="true" />
+
+    <ShippingRatesImportDialog
+      v-if="currentCountry"
+      v-model:visible="importDialogVisible"
+      :country-code="currentCountry.code"
+      :country-name="currentCountry.name"
+      @imported="store.fetchRates(currentCountry.code)"
+    />
   </div>
 </template>
 
@@ -525,9 +559,11 @@ import {
   formatPrice as formatPriceHelper
 } from '@/types/shipping.types'
 import type { CountryCode, RateTreeNode, DeliveryTimeUnit, Location, ShippingServiceType } from '@/types/shipping.types'
-import { shippingServiceTypesApi, serviceRatesApi } from '@/api/shipping.api'
+import { shippingApi, shippingServiceTypesApi, serviceRatesApi } from '@/api/shipping.api'
 import { useShippingConfigStore } from '@/stores/shipping-config.store'
 import { useStoreConfigStore } from '@/stores/store-config.store'
+import { generateCsvString, downloadCsv } from '@/utils/csv-helpers'
+import ShippingRatesImportDialog from '@/components/shipping/ShippingRatesImportDialog.vue'
 
 // PrimeVue Components
 import TabView from 'primevue/tabview'
@@ -550,6 +586,7 @@ import Dialog from 'primevue/dialog'
 import Divider from 'primevue/divider'
 import Message from 'primevue/message'
 import ProgressSpinner from 'primevue/progressspinner'
+import Menu from 'primevue/menu'
 
 const toast = useToast()
 const confirm = useConfirm()
@@ -679,6 +716,7 @@ const canSaveEdit = computed(() => {
 function filterTreeNodes(nodes: RateTreeNode[], query: string): RateTreeNode[] {
   return nodes.reduce((acc: RateTreeNode[], node) => {
     const matches = node.data.name.toLowerCase().includes(query)
+      || (!!node.data.ubigeoCode && node.data.ubigeoCode.startsWith(query))
     const filteredChildren = node.children ? filterTreeNodes(node.children, query) : []
 
     if (matches || filteredChildren.length > 0) {
@@ -989,6 +1027,74 @@ function confirmDelete(node: RateTreeNode) {
       }
     }
   })
+}
+
+// --- CSV: exportar / importar ---
+const importDialogVisible = ref(false)
+const exporting = ref(false)
+const exportMenu = ref<InstanceType<typeof Menu> | null>(null)
+
+const exportMenuItems = computed(() => [
+  {
+    label: 'Tarifas configuradas',
+    icon: 'pi pi-file',
+    command: () => exportRates(false)
+  },
+  {
+    label: 'Plantilla con todas las ubicaciones',
+    icon: 'pi pi-table',
+    command: () => exportRates(true)
+  }
+])
+
+function toggleExportMenu(event: Event) {
+  exportMenu.value?.toggle(event)
+}
+
+async function exportRates(todas: boolean) {
+  const country = currentCountry.value
+  if (!country) return
+
+  exporting.value = true
+  try {
+    const res = await shippingApi.exportRates(country.code, todas)
+    if (!res.success || !res.data) {
+      toast.add({ severity: 'error', summary: 'Error', detail: res.message, life: 4000 })
+      return
+    }
+    if (res.data.length === 0) {
+      toast.add({ severity: 'info', summary: `No hay tarifas configuradas para ${country.name}`, life: 4000 })
+      return
+    }
+
+    // Columnas de nombre con los niveles del país (provincia, municipio,
+    // cantón…). Al importar solo cuentan ubigeo, precio, tiempo y unidad.
+    const headers = [
+      'ubigeo',
+      level1Label.value.toLowerCase(),
+      level2Label.value.toLowerCase(),
+      level3Label.value.toLowerCase(),
+      'precio',
+      'tiempo',
+      'unidad'
+    ]
+    const rows = res.data.map(r => [
+      r.ubigeo,
+      r.departamento,
+      r.provincia,
+      r.distrito,
+      r.precio !== null ? r.precio.toFixed(2) : '',
+      r.tiempo !== null ? String(r.tiempo) : '',
+      r.unidad ?? ''
+    ])
+    const suffix = todas ? 'plantilla' : 'tarifas'
+    const date = new Date().toISOString().slice(0, 10)
+    downloadCsv(generateCsvString(headers, rows), `envio_${suffix}_${country.code.toLowerCase()}_${date}.csv`)
+  } catch {
+    toast.add({ severity: 'error', summary: 'No se pudo exportar', life: 4000 })
+  } finally {
+    exporting.value = false
+  }
 }
 
 // --- Service Rates Dialog ---

@@ -83,6 +83,7 @@ export interface RateTreeNodeData {
   id?: number               // ID de la tarifa (si existe)
   locationId: number
   code: string
+  ubigeoCode?: string       // Código de ubigeo legible (150101); vacío en "Todo el país"
   name: string
   fullName?: string         // Nombre completo con padres
   level: 0 | 1 | 2 | 3      // 0=País, 1=Depto, 2=Provincia, 3=Distrito
@@ -92,6 +93,53 @@ export interface RateTreeNodeData {
   enabled?: boolean
   hasRate: boolean          // Si tiene tarifa configurada
   hasChildren: boolean      // Si tiene ubicaciones hijo
+}
+
+// ── CSV de tarifas base ──
+
+/** Fila de GET /shipping-rates/export (precio/tiempo/unidad null = sin tarifa) */
+export interface ShippingRateCsvRow {
+  ubigeo: string
+  departamento: string
+  provincia: string
+  distrito: string
+  precio: number | null
+  tiempo: number | null
+  unidad: 'dias' | 'horas' | 'minutos' | null
+}
+
+/** Fila leída del CSV que se manda a POST /shipping-rates/import */
+export interface ShippingRateImportRow {
+  linea: number
+  ubigeo: string
+  precio: string
+  tiempo: string
+  unidad: string
+}
+
+export type ShippingRateImportAction = 'crear' | 'actualizar' | 'sin_cambios' | 'ignorar' | 'error'
+
+export interface ShippingRateImportResult {
+  aplicado: boolean
+  resumen: {
+    total: number
+    crear: number
+    actualizar: number
+    sin_cambios: number
+    ignoradas: number
+    errores: number
+  }
+  filas: Array<{
+    linea: number
+    ubigeo: string
+    nombre: string | null
+    precio: number | null
+    precio_actual: number | null
+    tiempo: number | null
+    unidad: string | null
+    accion: ShippingRateImportAction
+    mensaje: string
+  }>
 }
 
 // Request para crear/actualizar tarifa
