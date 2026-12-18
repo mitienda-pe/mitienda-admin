@@ -102,6 +102,31 @@
             <Divider />
 
             <div>
+              <h3 class="text-lg font-semibold text-secondary-800 mb-2">Cómo paga tu cliente</h3>
+              <div class="space-y-3">
+                <div class="flex items-start gap-2">
+                  <RadioButton v-model="formData.display_mode" inputId="pp_mode_redirect" value="redirect" />
+                  <label for="pp_mode_redirect" class="cursor-pointer">
+                    <span class="font-medium text-secondary-800">Redirigir a ProntoPaga</span>
+                    <span class="block text-xs text-secondary-500">Tu cliente completa el pago en la página de ProntoPaga y vuelve a tu tienda.</span>
+                  </label>
+                </div>
+                <div class="flex items-start gap-2">
+                  <RadioButton v-model="formData.display_mode" inputId="pp_mode_embedded" value="embedded" />
+                  <label for="pp_mode_embedded" class="cursor-pointer">
+                    <span class="font-medium text-secondary-800">Sin salir de tu tienda</span>
+                    <span class="block text-xs text-secondary-500">
+                      El QR, el código de pago BCP y PagoEfectivo se muestran dentro de tu checkout.
+                      La tarjeta siempre se paga en la página de ProntoPaga, porque la verificación del banco (3D Secure) puede requerirlo.
+                    </span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <Divider />
+
+            <div>
               <h3 class="text-lg font-semibold text-secondary-800 mb-4">Ambiente</h3>
               <div class="flex items-center gap-4">
                 <div class="flex items-center gap-2">
@@ -210,7 +235,11 @@ interface ProntoPagaFormData {
   secret_key: string
   environment: GatewayEnvironment
   payment_methods: Record<MethodKey, boolean>
+  display_mode: DisplayMode
 }
+
+// Llaves del campo display_mode (options en PaymentGatewayMap).
+type DisplayMode = 'redirect' | 'embedded'
 
 function defaultMethods(): Record<MethodKey, boolean> {
   return { tarjeta: true, qr: false, pagoefectivo: false, codigo_bcp: false }
@@ -221,6 +250,7 @@ const formData = reactive<ProntoPagaFormData>({
   secret_key: '',
   environment: 'prueba',
   payment_methods: defaultMethods(),
+  display_mode: 'redirect',
 })
 
 const { isDirty, reset: resetDirty } = useDirtyForm(() => formData)
@@ -244,6 +274,7 @@ watch(() => store.currentConfig, (config) => {
       }
     }
     formData.payment_methods = methods
+    formData.display_mode = c.display_mode === 'embedded' ? 'embedded' : 'redirect'
   }
   resetDirty()
 }, { immediate: true })
